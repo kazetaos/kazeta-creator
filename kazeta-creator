@@ -845,6 +845,10 @@ if not is_runtime:
             file.write('Path={}\n'.format(game['path']))
         if 'gamescope' in game:
             file.write('GamescopeOptions={}\n'.format(game['gamescope']))
+        # Kazeta merges gamescope options with those below (the display resolution, the base game);
+        # this drops them instead
+        if game.get('gamescope_replace'):
+            file.write('ReplaceGamescopeOptions=true\n')
         if 'runtime' in game and game['runtime'] != 'none':
             file.write('Runtime={}\n'.format(game['runtime']))
         # one Env line per variable, set by the runtime for the game (Linux) or Proton (Windows)
