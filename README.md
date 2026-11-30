@@ -70,6 +70,10 @@ To generate a cart for Mina the Hollower from Steam:
 DLC is built the same way, with `./kazeta-creator <dlc id>`. Build the base game's cart first: Kazeta Creator looks for it in the current directory and checks its hash, then builds the DLC on top of it (this mounts the base game, so it asks for your sudo password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
 
+### Check a cart against its old hash
+Carts are built reproducibly across machines since commit d300ea5, which changed every cart's hash. `./kazeta-creator <id> --legacy` makes the image the way it was made before (with extended attributes and the builder's owner), so it can be checked against the hash recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the hash of a normal build.
+
+
 ## Future work
  - Documenting the cart definition format
  - Add the ability to directly flash carts to SD cards, flash media, and burn to CD/DVDs

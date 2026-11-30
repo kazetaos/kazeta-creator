@@ -13,6 +13,13 @@ import subprocess
 
 from pathlib import Path
 
+# --legacy makes the image as kazeta-creator did before d300ea5 ("Make cart builds reproducible across
+# machines"): with extended attributes and the builder's uid and gid. Its hash is then the one recorded
+# before that change, which shows the content didn't change before the hash is updated
+legacy = '--legacy' in sys.argv[1:]
+if legacy:
+    sys.argv.remove('--legacy')
+
 # the files and directories the build creates (and those of the tools and `post` scripts it runs,
 # which inherit it) get the same modes on every machine, so carts get the same hash
 os.umask(0o022)
@@ -1152,6 +1159,8 @@ dedupe = ["-Ededupe"] if is_runtime else []
 # the owners, and Wine (its prefix is in the runtime) and games writing next to their files need it
 mkfs = ["mkfs.erofs", "-T", timestamp, "-U", uuid, "-zlz4", "-x", "-1",
         "--force-uid=1000", "--force-gid=1000"] + dedupe + [kzp, layer_dir]
+if legacy:
+    mkfs = ["mkfs.erofs", "-T", timestamp, "-U", uuid, "-zlz4"] + dedupe + [kzp, layer_dir]
 if base_game is None:
     subprocess.run(mkfs, env={**os.environ, 'TMPDIR': os.path.abspath(tmp_dir)})
     subprocess.run(["rm", "-rf", tmp_dir, game['id']])
