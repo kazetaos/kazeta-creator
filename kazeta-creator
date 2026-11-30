@@ -13,6 +13,16 @@ import subprocess
 
 from pathlib import Path
 
+# the files and directories the build creates (and those of the tools and `post` scripts it runs,
+# which inherit it) get the same modes on every machine, so carts get the same hash
+os.umask(0o022)
+
+# as root, extraction tools keep the archives' modes and owners instead of applying the umask, so
+# carts would get other hashes; the few steps that need root use sudo
+if os.geteuid() == 0:
+    print("ERROR: don't run kazeta-creator as root: carts built as root get different file modes and hashes")
+    sys.exit(1)
+
 def xxh3sum(path):
     result = subprocess.run(["xxh3sum", path], capture_output=True, text=True)
     return result.stdout[5:21]
@@ -581,16 +591,13 @@ staging_dir = dst_dir + '_staging'
 # DLC is built on top of its base game, the same way Kazeta mounts it: the base cart is mounted
 # below the cart directory with the kernel's overlayfs, so sources, `ini`, `patches` and `post` see
 # the game's files, and only what they add, change or delete goes in the DLC cart (`layer_dir`), as
-# overlayfs writes it (whiteouts for deleted files, an opaque attribute for replaced directories).
-# Mounting needs root, and so does making the image, as the opaque attribute is a trusted.* one
+# overlayfs writes it. Mounting needs root
 base_mount = dst_dir + '_base'
 work_dir = dst_dir + '_work'
 layer_dir = dst_dir + '_layer' if base_game is not None else dst_dir
 
 def as_root(command, **kwargs):
-    if os.geteuid() != 0:
-        command = ["sudo"] + command
-    return subprocess.run(command, **kwargs)
+    return subprocess.run(["sudo"] + command, **kwargs)
 
 def unmount_base_game():
     for mount in (dst_dir, base_mount):
@@ -620,27 +627,24 @@ if base_game is not None:
         print('ERROR: Failed to mount the DLC on top of its base game')
         sys.exit(1)
 
-# overlayfs' bookkeeping attributes are left out of the DLC, except opaque, which Kazeta's overlayfs
-# reads to hide the game's files in a directory the DLC replaced
-# (`strip`), and checked for (`check`) right before the image is made: the build fails if any are left
-OVERLAY_XATTRS = """
-import os, sys
-action, top = sys.argv[1], sys.argv[2]
-left = []
+# DLC only adds and changes the game's files (a changed file is stored whole). It doesn't delete
+# them (whiteouts), and can't replace a directory: overlayfs marks the new one opaque with an
+# extended attribute, and carts have none (`-x -1`). The build fails if the layer has either (as
+# root: the opaque attribute is a trusted.* one)
+DLC_DELETIONS = """
+import os, stat, sys
+top = sys.argv[1]
+found = []
 for root, dirs, files in os.walk(top):
-    for path in [root] + [os.path.join(root, f) for f in files]:
-        if os.path.islink(path):
-            continue
-        for attr in os.listxattr(path, follow_symlinks=False):
-            if attr.startswith('trusted.overlay.') and attr != 'trusted.overlay.opaque':
-                if action == 'strip':
-                    os.removexattr(path, attr, follow_symlinks=False)
-                else:
-                    left.append('{}: {}={!r}'.format(os.path.relpath(path, top), attr,
-                                                      os.getxattr(path, attr, follow_symlinks=False)))
-if left:
-    print('ERROR: overlayfs attributes left in the DLC:', file=sys.stderr)
-    print('\\n'.join(left), file=sys.stderr)
+    if 'trusted.overlay.opaque' in os.listxattr(root, follow_symlinks=False):
+        found.append(os.path.relpath(root, top) + '/ (replaced)')
+    for f in files:
+        st = os.lstat(os.path.join(root, f))
+        if stat.S_ISCHR(st.st_mode) and st.st_rdev == 0:
+            found.append(os.path.relpath(os.path.join(root, f), top) + ' (deleted)')
+if found:
+    print("ERROR: DLC can't delete or replace the game's files:", file=sys.stderr)
+    print('\\n'.join(sorted(found)), file=sys.stderr)
     sys.exit(1)
 """
 
@@ -649,7 +653,8 @@ def finish_dlc_layer():
         print('ERROR: Failed to unmount the DLC, is something still using it?')
         sys.exit(1)
     as_root(["umount", base_mount])
-    as_root([sys.executable, "-I", "-c", OVERLAY_XATTRS, "strip", layer_dir], check=True)
+    if as_root([sys.executable, "-I", "-c", DLC_DELETIONS, layer_dir]).returncode != 0:
+        sys.exit(1)
 
 blizzard_media = [] # the blizzard-install sources so far, which patches may need originals from
 for source in game.get('sources', []):
@@ -1056,7 +1061,9 @@ for post in game['post']: # the base recipes' first (see `base`)
         file.write('#! /bin/bash\n')
         file.write(str(post))
     subprocess.run(['chmod', '+x', '/tmp/kazeta-creator-script'])
-    env = os.environ
+    # the C locale, so sorting, globs, case conversion, dates and messages don't depend on the
+    # builder's language (sort orders words differently in en_US and C, and so on)
+    env = os.environ | {'LC_ALL': 'C'}
     if re.search(r'\bblizzard\b', str(post)):
         # make the tool available to post scripts as `blizzard`
         env = env | {'PATH': os.path.dirname(blizzard_path()) + os.pathsep + env.get('PATH', '')}
@@ -1140,18 +1147,17 @@ subprocess.run(["mkdir", tmp_dir])
 # runtimes repeat a lot of data (Proton ships many DLLs several times); dedupe stores it once
 # (needs Linux 6.1+). Not for carts, as it would change their hashes
 dedupe = ["-Ededupe"] if is_runtime else []
-mkfs = ["mkfs.erofs", "-T", timestamp, "-U", uuid, "-zlz4"] + dedupe + [kzp, layer_dir]
+# no extended attributes: they'd carry the build machine's (SELinux labels, ...) into the image.
+# Files belong to Kazeta's user (uid and gid 1000, whoever builds the cart): Kazeta's overlayfs keeps
+# the owners, and Wine (its prefix is in the runtime) and games writing next to their files need it
+mkfs = ["mkfs.erofs", "-T", timestamp, "-U", uuid, "-zlz4", "-x", "-1",
+        "--force-uid=1000", "--force-gid=1000"] + dedupe + [kzp, layer_dir]
 if base_game is None:
     subprocess.run(mkfs, env={**os.environ, 'TMPDIR': os.path.abspath(tmp_dir)})
     subprocess.run(["rm", "-rf", tmp_dir, game['id']])
 else:
-    if as_root([sys.executable, "-I", "-c", OVERLAY_XATTRS, "check", layer_dir]).returncode != 0:
-        sys.exit(1)
-    # as root, to read the opaque attributes; the cart is then handed back. When the DLC deletes
-    # anything, mkfs.erofs gives the image's root an empty trusted.overlay.origin of its own, as it
-    # does for any image with whiteouts (its --ovlfs-strip would remove the whiteouts instead)
-    as_root(["env", "TMPDIR=" + os.path.abspath(tmp_dir)] + mkfs)
-    as_root(["chown", "{}:{}".format(os.getuid(), os.getgid()), kzp])
+    subprocess.run(mkfs, env={**os.environ, 'TMPDIR': os.path.abspath(tmp_dir)})
+    # overlayfs' work directory belongs to root
     as_root(["rm", "-rf", tmp_dir, game['id'], layer_dir, base_mount, work_dir])
 
 if 'xxh3sum' in game:
