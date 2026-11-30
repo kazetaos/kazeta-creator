@@ -507,7 +507,7 @@ if len(args) >= 2:
     provider = args[1]
 
 if len(args) >= 3:
-    platform = args[1]
+    platform = args[2]
 
 results = []
 for g in games:
