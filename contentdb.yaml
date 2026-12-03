@@ -2,7 +2,7 @@
    id: 9-years-of-shadows
    provider: gog
    platform: windows
-   xxh3sum: 5897c3511e2061c3
+   xxh3sum: 013cddac51310146
    exec: '"9 Years of Shadows.exe"'
    runtime: windows
    sources:
@@ -24,7 +24,7 @@
    id: abzu
    provider: gog
    platform: windows
-   xxh3sum: 4a89d17f03ee27ec
+   xxh3sum: 1d27c33c069162dd
    exec: AbzuGame/Binaries/Win64/AbzuGame-Win64-Shipping.exe
    runtime: windows
    sources:
@@ -45,7 +45,7 @@
    id: animal-well
    provider: steam
    platform: windows
-   xxh3sum: aee97384f62eb17a
+   xxh3sum: acda3f15ae3c2bc4
    exec: '"Animal Well.exe"'
    runtime: windows
    sources:
@@ -58,7 +58,7 @@
    id: assault-android-cactus
    provider: steam
    platform: linux
-   xxh3sum: 63cb337b43e87b07
+   xxh3sum: 87f405bb3688ff24
    exec: ./cactus.x86_64
    runtime: none
    sources:
@@ -73,7 +73,7 @@
    id: atomic-owl
    provider: itch
    platform: linux
-   xxh3sum: e44490fec79901fa
+   xxh3sum: c985c435cc15d350
    exec: ./AtomicOwl.x86_64
    runtime: none
    post: chmod +x 'AtomicOwl.x86_64'
@@ -89,7 +89,7 @@
    id: axiom-verge
    provider: steam
    platform: linux
-   xxh3sum: 8741336d0fa36149
+   xxh3sum: d91ab5919d522b67
    exec: ./AxiomVerge
    runtime: none
    gamescope: --filter pixel
@@ -109,7 +109,7 @@
    id: baba-is-you
    provider: steam
    platform: linux
-   xxh3sum: ab46e9361f463738
+   xxh3sum: 228c7a8f60358500
    exec: ./bin64/Chowdren
    runtime: none
    patches:
@@ -133,7 +133,7 @@
    id: balatro
    provider: steam
    platform: windows
-   xxh3sum: e4d31e122df5beca
+   xxh3sum: db2fb808a0128a97
    exec: ./love-11.5-x86_64.AppImage Balatro.love
    runtime: none
    sources:
@@ -151,7 +151,7 @@
    id: bastion
    provider: gog
    platform: linux
-   xxh3sum: 6a1b538924accf96
+   xxh3sum: aeb8c332bf7cbb32
    exec: ./Bastion.bin.x86_64
    runtime: none
    sources:
@@ -173,7 +173,7 @@
    id: batman-arkham-asylum-goty
    provider: gog
    platform: windows
-   xxh3sum: 192384f2471b8d2d
+   xxh3sum: ffee175b168cdf51
    exec: ShippingPC-BmGame.exe -nosplash
    path: Binaries
    gamescope: --force-grab-cursor
@@ -229,7 +229,7 @@
    id: berserk-boy
    provider: gog
    platform: windows
-   xxh3sum: a9301dac304eb3bc
+   xxh3sum: f30fbb4c122a42d1
    exec: '"BERSERK BOY.exe"'
    runtime: windows
    sources:
@@ -250,7 +250,7 @@
    id: beyond-oasis
    provider: steam
    platform: windows
-   xxh3sum: 6eed7bd6445cefee
+   xxh3sum: 17e5e0699053e8a6
    exec: BEYONDOA_U.68K
    runtime: megadrive-1.1
    sources:
@@ -264,7 +264,7 @@
    id: bioshock
    provider: gog
    platform: windows
-   xxh3sum: 2b75629cedbf03bf
+   xxh3sum: e85acd6e645eb4c9
    exec: Bioshock.exe -dx9
    path: Builds/Release
    runtime: windows
@@ -288,7 +288,7 @@
 
  - name: "Birdsketball"
    id: birdsketball
-   xxh3sum: 5d20419590b29db4
+   xxh3sum: 93864432a2706cce
    provider: steam
    platform: linux
    exec: ./Birdsketball
@@ -304,7 +304,7 @@
 
  - name: "Blasphemous"
    id: blasphemous
-   xxh3sum: 60598e221d76e846
+   xxh3sum: bd5010f4d8e4e0e1
    steam_app_id: 774361
    provider: steam
    platform: linux
@@ -340,7 +340,7 @@
    id: blood-omen
    provider: gog
    platform: windows
-   xxh3sum: 6fa2792ea4b8c1d7
+   xxh3sum: fb279dfd1c6ee660
    exec: Kain.exe
    runtime: windows
    post: | # the game isn't on Steam; use the icon from the GOG installer
@@ -371,7 +371,7 @@
 
  - name: "Bloodstained: Ritual of the Night"
    id: bloodstained-ritual-of-the-night
-   xxh3sum: 6d4c7fabf78d65d3
+   xxh3sum: 7fd180d6c7f61708
    provider: steam
    platform: windows
    exec: BloodstainedRotN.exe
@@ -390,7 +390,7 @@
    id: bomcat
    provider: steam
    platform: windows
-   xxh3sum: a021cbd84c94d496
+   xxh3sum: f9e46e61665e4bf4
    exec: BOMCAT.exe
    runtime: windows
    sources:
@@ -404,7 +404,7 @@
    id: boomerang-fu
    provider: steam
    platform: windows
-   xxh3sum: b95a71e396a77241
+   xxh3sum: a8128bc608a9d012
    exec: '"Boomerang Fu.exe"'
    runtime: windows
    sources:
@@ -416,7 +416,7 @@
 
  - name: "Broken Age"
    id: broken-age
-   xxh3sum: a653a3df05c5381d
+   xxh3sum: a0cfceba48471f9e
    provider: gog
    platform: linux
    # its SDL 2 predates the Xbox Series pad that InputPlumber presents, so it needs a mapping
@@ -448,7 +448,7 @@
    id: cat-quest
    provider: epic
    platform: windows
-   xxh3sum: 6c479df36df78f9f
+   xxh3sum: 59515a75d8fc0e23
    exec: '"Cat Quest.exe"'
    runtime: windows
    sources:
@@ -462,7 +462,7 @@
    id: celeste
    provider: itch
    platform: linux
-   xxh3sum: 4eb2ed4246591b7b
+   xxh3sum: ba55169a4b5f0111
    exec: ./Celeste.bin.x86_64
    runtime: none
    sources:
@@ -482,7 +482,7 @@
    id: celeste-64
    provider: github
    platform: linux
-   xxh3sum: ba410d0c4cacf4a0
+   xxh3sum: e8a058d1cac2e51a
    exec: ./Celeste64
    runtime: none
    sources:
@@ -496,7 +496,7 @@
    id: colt-canyon
    provider: gog
    platform: windows
-   xxh3sum: d0c0bec9658e1152
+   xxh3sum: 0c84d2cc479a9887
    exec: ColtCanyon.exe
    runtime: windows
    sources:
@@ -515,7 +515,7 @@
 
  - name: "Costume Quest"
    id: costume-quest
-   xxh3sum: 6e7b9b7345291986
+   xxh3sum: 94d26cfc2caa2dc5
    provider: gog
    platform: linux
    # its SDL 2 (2014) predates the Xbox Series pad that InputPlumber presents, so it needs a mapping
@@ -539,7 +539,7 @@
    id: cuphead
    provider: steam
    platform: windows
-   xxh3sum: f433471a06ad2d23
+   xxh3sum: 5143835f0d914c9f
    exec: Cuphead.exe
    runtime: windows
    sources:
@@ -554,7 +554,7 @@
    id: cursed-to-golf
    provider: gog
    platform: windows
-   xxh3sum: 8ca276fc77d13df4
+   xxh3sum: 8194f92cb98eae0f
    exec: '"Cursed to Golf.exe"'
    runtime: windows
    sources:
@@ -576,7 +576,7 @@
    id: cyber-shadow
    provider: humble
    platform: linux
-   xxh3sum: 9cc5a146445dfd03
+   xxh3sum: 952eaa0774ab1fe7
    exec: ./bin64/CyberShadow
    runtime: none
    sources:
@@ -596,7 +596,7 @@
    id: dark-deity
    provider: gog
    platform: windows
-   xxh3sum: 6dbd5c32dbcda8de
+   xxh3sum: a4fd01c945681aa7
    exec: DarkDeity.exe
    runtime: windows
    sources:
@@ -616,7 +616,7 @@
  - name: "Dead Cells"
    id: dead-cells
    steam_app_id: 588650
-   xxh3sum: a9342e4cd88cd842
+   xxh3sum: aa71ed6134311a84
    provider: steam
    platform: linux
    exec: ./deadcells.sh
@@ -663,7 +663,7 @@
    id: death-squared
    provider: gog
    platform: windows
-   xxh3sum: afaebc038a5c7846
+   xxh3sum: 94741cfaa1470f86
    exec: DeathSquared.exe
    runtime: windows
    sources:
@@ -685,7 +685,7 @@
    id: deus-ex-goty
    provider: gog
    platform: windows
-   xxh3sum: ae96fb17ff89f897
+   xxh3sum: 978c6fab7a5a5cf6
    exec: deusex.bat
    runtime: windows
    ini:
@@ -722,7 +722,7 @@
    id: diablo
    provider: gog
    platform: windows
-   xxh3sum: 82845c1c38ecbf33
+   xxh3sum: 334d258f97736d7c
    exec: LD_LIBRARY_PATH=. ./devilutionx
    runtime: none
    sources:
@@ -749,7 +749,7 @@
    id: dirt-2
    provider: steam
    platform: windows
-   xxh3sum: 6c34ce5eeb52347f
+   xxh3sum: d4b67c77e8d3d77f
    exec: dirt2.exe
    runtime: windows
    sources:
@@ -772,7 +772,7 @@
    id: ultimate-doom
    provider: steam
    platform: windows
-   xxh3sum: f69cdb37522bcb6b
+   xxh3sum: 91f0a7d18878bdc8
    exec: ./Crispy_Doom-7.1-2-anylinux-x86_64.AppImage DOOM.WAD
    runtime: none
    gamescope: --filter pixel
@@ -792,7 +792,7 @@
    id: doom-ii
    provider: steam
    platform: windows
-   xxh3sum: aa0350fefbe9a7c5
+   xxh3sum: c1a4c5dabd6de501
    exec: ./Crispy_Doom-7.1-2-anylinux-x86_64.AppImage DOOM2.WAD
    runtime: none
    gamescope: --filter pixel
@@ -812,7 +812,7 @@
    id: downwell
    provider: gog
    platform: windows
-   xxh3sum: dae9f73ed4b960e2
+   xxh3sum: 4ae46b4b37cda011
    exec: Downwell.exe
    runtime: windows
    sources:
@@ -832,7 +832,7 @@
    id: elder-scrolls-iii-goty
    provider: gog
    platform: windows
-   xxh3sum: 31c5cde63602c0be
+   xxh3sum: dec1a21ae17982bf
    exec: Morrowind.exe
    runtime: windows
    # 1024x768 as in the registry below: the game fails ("Could not match desired fullscreen mode") if
@@ -868,7 +868,7 @@
    id: elechead
    provider: gog
    platform: windows
-   xxh3sum: 8b188d20a2143b79
+   xxh3sum: 1ea499427a2089d7
    exec: ElecHead.exe
    runtime: windows
    sources:
@@ -889,7 +889,7 @@
    id: evoland
    provider: gog
    platform: windows
-   xxh3sum: 82fb039372314cd5
+   xxh3sum: 1125cb494f4e160f
    exec: Evoland.exe
    runtime: windows
    sources:
@@ -910,7 +910,7 @@
    id: exit-the-gungeon
    provider: gog
    platform: windows
-   xxh3sum: 94a1d571c3a7005e
+   xxh3sum: 49a9b9ce60fe5abf
    exec: XTG.exe
    runtime: windows
    sources:
@@ -931,7 +931,7 @@
    id: falconeer
    provider: gog
    platform: windows
-   xxh3sum: f2683429f081fbbe
+   xxh3sum: b0d91032612f4686
    exec: TheFalconeer.exe
    runtime: windows
    sources:
@@ -953,7 +953,7 @@
    id: fez
    provider: humble
    platform: linux
-   xxh3sum: 4e8c54301fc94e5f
+   xxh3sum: f17c9eedbcafd3d6
    exec: ./FEZ.bin.x86_64
    runtime: none
    sources:
@@ -973,7 +973,7 @@
    steam_app_id: 62000
    provider: steam
    platform: windows
-   xxh3sum: ff9d3948d13332b2
+   xxh3sum: 4c9d97ce14e767af
    exec: flightControl_win32.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
@@ -1003,7 +1003,7 @@
    id: flower
    provider: gog
    platform: windows
-   xxh3sum: 2618b1009c0cf043
+   xxh3sum: 05375296ec26ab3e
    exec: Flower.exe
    runtime: windows
    sources:
@@ -1021,7 +1021,7 @@
 
  - name: "Freedom Planet"
    id: freedom-planet
-   xxh3sum: 47f810b3715e63da
+   xxh3sum: 008808a6ace15d2f
    provider: steam
    platform: linux
    exec: ./bin64/Chowdren
@@ -1166,7 +1166,7 @@
    id: freedom-planet-2
    provider: steam
    platform: windows
-   xxh3sum: cde355e443b06ed7
+   xxh3sum: 46e381cae27e9565
    exec: FP2.exe
    runtime: windows
    sources:
@@ -1180,7 +1180,7 @@
    id: ftl
    provider: gog
    platform: linux
-   xxh3sum: 03a11813a40e4c21
+   xxh3sum: 734e0e8eda5c0ae3
    exec: ./FTL.amd64
    runtime: none
    sources:
@@ -1198,7 +1198,7 @@
    id: gang-beasts
    provider: humble
    platform: linux
-   xxh3sum: 583e0ac13ac2e732
+   xxh3sum: 7ab34104be86ae1d
    exec: ./force-default-audio-device.sh "FMOD Ex App" ./'Gang Beasts.x86_64'
    post: chmod +x 'Gang Beasts.x86_64'
    sources:
@@ -1218,7 +1218,7 @@
    id: gato-roboto
    provider: gog
    platform: windows
-   xxh3sum: 4d38706f5c11855e
+   xxh3sum: 124e88c2dad5effa
    exec: GatoRoboto.exe
    runtime: windows
    sources:
@@ -1238,7 +1238,7 @@
    id: ghost-master
    provider: gog
    platform: windows
-   xxh3sum: 63ff0ca4c90aae23
+   xxh3sum: 1574cc3eba322e88
    exec: ghost.exe
    runtime: windows
    sources:
@@ -1267,7 +1267,7 @@
    id: ghost-song
    provider: gog
    platform: windows
-   xxh3sum: a279a870f3d69ae5
+   xxh3sum: 3b47e094df13f116
    exec: GhostSong.exe
    runtime: windows
    sources:
@@ -1289,7 +1289,7 @@
    id: grapple-dog
    provider: steam
    platform: windows
-   xxh3sum: 78bdb64048931487
+   xxh3sum: accc870b3e92ce5d
    exec: '"Grapple Dog.exe"'
    runtime: windows
    sources:
@@ -1304,7 +1304,7 @@
    id: grapple-dogs-cosmic-canines
    provider: steam
    platform: windows
-   xxh3sum: 9c21930ed234f598
+   xxh3sum: 10e6954187ff0ea6
    exec: GrappleDogsCosmicCanines.exe
    runtime: windows
    sources:
@@ -1320,7 +1320,7 @@
    id: gravity-circuit
    provider: amazon
    platform: windows
-   xxh3sum: b7254420df6a0de1
+   xxh3sum: 07788aead3a1f2c6
    exec: ./love-11.5-x86_64.AppImage GravityCircuit.love
    runtime: none
    sources:
@@ -1338,7 +1338,7 @@
    id: gurumin
    provider: gog
    platform: windows
-   xxh3sum: 788a1ce06020afd3
+   xxh3sum: 0c2bdadcc0c5ded1
    exec: gurumin.exe /skip # without it the game opens its settings dialog (fsetup.dll) first
    runtime: windows
    sources:
@@ -1358,7 +1358,7 @@
    id: hades
    provider: steam
    platform: windows
-   xxh3sum: 61400eca3d5f34a9
+   xxh3sum: ae693ee76d38b14b
    exec: x64Vk/Hades.exe
    runtime: windows
    sources:
@@ -1375,7 +1375,7 @@
    id: heros-hour
    provider: gog
    platform: windows
-   xxh3sum: 7d023ef3a12012e2
+   xxh3sum: d83244c4b85a5f3f
    exec: '"Hero''s Hour.exe"'
    runtime: windows
    sources:
@@ -1396,7 +1396,7 @@
    id: hollow-knight
    provider: gog
    platform: linux
-   xxh3sum: d3dd108935c8634a
+   xxh3sum: 73c227b1d6695fd7
    exec: ./'Hollow Knight'
    runtime: none
    sources:
@@ -1414,7 +1414,7 @@
    id: horizon-chase-2
    provider: epic
    platform: windows
-   xxh3sum: 6f4fabc7e73f8085
+   xxh3sum: 4b3428ddf19c957d
    exec: HorizonChase2/Binaries/Win64/HorizonChase2-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=97991054c39843cba2e61d5347333433 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=e24498202a7b4c80af7e3c18e63a0b34
    runtime: windows
    sources:
@@ -1432,7 +1432,7 @@
    steam_app_id: 389140
    provider: steam
    platform: linux
-   xxh3sum: a64c402c7a13ff4c
+   xxh3sum: dfb89b24f60f3a2e
    exec: ./HorizonChase.x86_64
    runtime: none
    sources:
@@ -1449,7 +1449,7 @@
    id: iron-nest
    provider: gog
    platform: windows
-   xxh3sum: 858fce610d0fa653
+   xxh3sum: fd138ae57cf4a52e
    exec: '"Iron Nest Heavy Turret Simulator.exe"'
    runtime: windows
    sources:
@@ -1473,7 +1473,7 @@
    id: ittle-dew
    provider: humble
    platform: linux
-   xxh3sum: 4750fc160bb466a2
+   xxh3sum: 9a94b1768bc56bd5
    exec: LD_LIBRARY_PATH=. ALSA_CONFIG_PATH=alsa.conf ./IttleDew.x86_64
    runtime: none
    post: |
@@ -1505,7 +1505,7 @@
    steam_app_id: 395620
    provider: steam
    platform: linux
-   xxh3sum: fa35a5e63b59ff01
+   xxh3sum: b7599ceeb8a32399
    exec: ./ID2.x86_64
    runtime: none
    post: |
@@ -1530,7 +1530,7 @@
 
  - name: "Just Shapes & Beats"
    id: just-shapes-and-beats
-   xxh3sum: ea8556bdfe7b8fd2
+   xxh3sum: 2f27b6fdd2b15bc5
    steam_app_id: 531510
    provider: steam
    platform: linux
@@ -1563,7 +1563,7 @@
    id: lego-batman
    provider: gog
    platform: windows
-   xxh3sum: 43c6b49c428244f3
+   xxh3sum: d9d4cf0ae2ce70cd
    exec: LEGOBatman.exe
    runtime: windows
    sources:
@@ -1590,7 +1590,7 @@
 
  - name: "LEGO Star Wars: The Complete Saga"
    id: lego-star-wars-complete-saga
-   xxh3sum: 8c0786b62ba69729
+   xxh3sum: 5ba77149295dc76a
    provider: gog
    platform: windows
    exec: LEGOStarWarsSaga.exe
@@ -1627,7 +1627,7 @@
    id: little-kitty-big-city
    provider: steam
    platform: windows
-   xxh3sum: 31084b735f83ac78
+   xxh3sum: 04d02c6f78eeec9a
    exec: '"Little Kitty, Big City.exe"'
    runtime: windows
    sources:
@@ -1641,7 +1641,7 @@
    id: little-nightmares
    provider: gog
    platform: windows
-   xxh3sum: a484d117eeae7386
+   xxh3sum: f1283f1ad3029237
    exec: Atlas/Binaries/Win64/LittleNightmares.exe
    runtime: windows
    sources:
@@ -1665,7 +1665,7 @@
    id: little-nightmares-ii
    provider: gog
    platform: windows
-   xxh3sum: 9cc5950924c5c4a7
+   xxh3sum: 2695a5230daa6c29
    exec: '"Helios/Binaries/Win64/Little Nightmares II.exe"'
    runtime: windows
    sources:
@@ -1689,7 +1689,7 @@
    id: lost-in-play
    provider: gog
    platform: windows
-   xxh3sum: 844489d4ed461832
+   xxh3sum: e9f5e10b8d880ea0
    exec: LostInPlay.exe
    runtime: windows
    sources:
@@ -1711,7 +1711,7 @@
    id: magicka
    provider: steam
    platform: windows
-   xxh3sum: da57c68a7927a1bc
+   xxh3sum: b643ed7b9e3e64f1
    exec: steamclient_loader.exe # goldberg's loader; Magicka checks the hash of steam_api.dll, so the original stays and talks to goldberg's steamclient
    runtime: windows
    patches:
@@ -1778,7 +1778,7 @@
 
  - name: "MARVEL Cosmic Invasion"
    id: marvel-cosmic-invasion
-   xxh3sum: c19c83e298cd11d9
+   xxh3sum: b31b5538375e6fcc
    provider: steam
    platform: linux
    exec: ./Game
@@ -1809,7 +1809,7 @@
    id: the-messenger
    provider: gog
    platform: windows
-   xxh3sum: df75d4f9751e50c7
+   xxh3sum: 8ee01802e657ea49
    exec: TheMessenger.exe
    runtime: windows
    sources:
@@ -1830,7 +1830,7 @@
    id: mina-the-hollower
    provider: humble
    platform: linux
-   xxh3sum: 73a10a706c907f31
+   xxh3sum: 8c57ff3dc64c74f5
    exec: ./MinaTheHollower
    runtime: none
    sources:
@@ -1845,7 +1845,7 @@
    id: mina-the-hollower
    provider: steam
    platform: linux
-   xxh3sum: a3942ce2d8dcbd47
+   xxh3sum: b3cc9bc5a69a162b
    exec: ./MinaTheHollower
    runtime: none
    sources:
@@ -1862,7 +1862,7 @@
    id: mindustry
    provider: itch
    platform: linux
-   xxh3sum: 764ccf8f1c160bf9
+   xxh3sum: b09a51fc3280c37e
    exec: ./Mindustry
    runtime: none
    sources:
@@ -1877,7 +1877,7 @@
    id: mirrors-edge
    provider: gog
    platform: windows
-   xxh3sum: 18e664a285f5ff54
+   xxh3sum: 89d830d53334a64a
    exec: Binaries/MirrorsEdge.exe
    runtime: windows
    gamescope: --force-grab-cursor
@@ -1927,7 +1927,7 @@
    id: monster-train
    provider: gog
    platform: windows
-   xxh3sum: 56cf96c5868a6f05
+   xxh3sum: 862a91a0b3d061f8
    exec: MonsterTrain.exe
    runtime: windows
    sources:
@@ -1949,7 +1949,7 @@
    id: monster-trampoline
    provider: itch
    platform: windows
-   xxh3sum: cbc2e21b53079870
+   xxh3sum: b3b3ac086b92a794
    exec: '"Monster Trampoline.exe"'
    runtime: windows
    sources:
@@ -1964,7 +1964,7 @@
    id: moonscars
    provider: gog
    platform: windows
-   xxh3sum: eda91cf743d0265a
+   xxh3sum: 6dd4dfcd0f63932a
    exec: Moonscars.exe
    runtime: windows
    sources:
@@ -1989,7 +1989,7 @@
    id: mortal-kombat-komplete-edition
    provider: steam
    platform: windows
-   xxh3sum: 88c0bd392de32e30
+   xxh3sum: 0ef2869bcbbcf537
    exec: MKKE.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
@@ -2015,7 +2015,7 @@
    id: nanosaur
    provider: github
    platform: linux
-   xxh3sum: 66b3bf60bfdc225b
+   xxh3sum: a2561a88264d7f23
    exec: ./Nanosaur-1.4.4-linux-x86_64.AppImage
    runtime: none
    sources:
@@ -2029,7 +2029,7 @@
    id: narita-boy
    provider: gog
    platform: windows
-   xxh3sum: 8c8eb49e4fb97298
+   xxh3sum: 5d9e299b294a7f79
    exec: NaritaBoy.exe
    runtime: windows
    sources:
@@ -2051,7 +2051,7 @@
    id: neo-cab
    provider: gog
    platform: windows
-   xxh3sum: 6743e92c5c3706d6
+   xxh3sum: dd5addf3078e3779
    exec: com.chanceagency.neocab.store.exe
    runtime: windows
    sources:
@@ -2073,7 +2073,7 @@
    id: new-super-luckys-tale
    provider: steam
    platform: windows
-   xxh3sum: 13106be27b3bcac6
+   xxh3sum: 0c3306c5be172892
    exec: nslt.exe
    runtime: windows
    sources:
@@ -2093,7 +2093,7 @@
    # file holding the cart's Env lines (NAME=value) when it has any
  - name: "None Runtime"
    id: none
-   xxh3sum: e64f7c8db08d08de
+   xxh3sum: 9b43f95b372f1cb1
    kind: runtime
    sources:
      - type: inline
@@ -2112,7 +2112,7 @@
    id: octopath-traveler
    provider: gog
    platform: windows
-   xxh3sum: f1b3bc3781892a13
+   xxh3sum: 5c0d376f7bfcc8b5
    exec: Octopath_Traveler/Binaries/Win64/Octopath_Traveler-Win64-Shipping.exe
    runtime: windows
    sources:
@@ -2137,7 +2137,7 @@
    id: ooo
    provider: steam
    platform: windows
-   xxh3sum: eaef807241ac9e54
+   xxh3sum: 5387b4134e702c3d
    exec: Ooo.exe
    runtime: windows
    sources:
@@ -2154,7 +2154,7 @@
    id: otto-matic
    provider: github
    platform: linux
-   xxh3sum: eee5d893c0aa32a1
+   xxh3sum: 1e75d12083af560e
    exec: ./OttoMatic-4.0.1-linux-x86_64.AppImage
    runtime: none
    sources:
@@ -2168,7 +2168,7 @@
    id: overcooked
    provider: gog
    platform: windows
-   xxh3sum: c9383862d7eadf12
+   xxh3sum: 1f0f41e180a6fe91
    exec: Overcooked.exe
    runtime: windows
    sources:
@@ -2189,7 +2189,7 @@
    id: panzer-dragoon-remake
    provider: gog
    platform: windows
-   xxh3sum: f6930b2987d9ce5b
+   xxh3sum: 0e083611a3f25bb9
    exec: '"Panzer Dragoon Remake.exe"'
    runtime: windows
    sources:
@@ -2217,7 +2217,7 @@
    id: paradise-killer
    provider: gog
    platform: windows
-   xxh3sum: dc578790811bcf3a
+   xxh3sum: 24bc6184d410db79
    exec: ParadiseKiller/Binaries/Win64/ParadiseKiller-Win64-Shipping.exe
    runtime: windows
    sources:
@@ -2243,7 +2243,7 @@
    id: pepper-grinder
    provider: gog
    platform: linux
-   xxh3sum: e0d821c1e577c1b2
+   xxh3sum: d15d8eae534c40e1
    exec: ./bin64/Chowdren
    runtime: none
    sources:
@@ -2263,7 +2263,7 @@
    id: planet-of-lana
    provider: gog
    platform: windows
-   xxh3sum: 9ef1503260417a14
+   xxh3sum: 4cafca110da48c8c
    exec: '"Planet of Lana.exe"'
    runtime: windows
    sources:
@@ -2292,7 +2292,7 @@
    steam_app_id: 400
    provider: steam
    platform: linux
-   xxh3sum: 1b9525bf67c1c314
+   xxh3sum: 594811ebb50c915d
    exec: LD_LIBRARY_PATH=lib ./hl2.sh -game portal
    runtime: none
    post: | # Portal's depot lacks the soname files that Half-Life 2's has
@@ -2342,7 +2342,7 @@
    steam_app_id: 620
    provider: steam
    platform: linux
-   xxh3sum: e877edadbb8d31d8
+   xxh3sum: 0fe0aed31cee79f5
    exec: LD_LIBRARY_PATH=lib ./portal2.sh -game portal2
    runtime: none
    gamescope: --force-grab-cursor
@@ -2388,7 +2388,7 @@
    id: prison-city
    provider: gog
    platform: windows
-   xxh3sum: 4dcd92816b377970
+   xxh3sum: 07ea39ba28794fc6
    exec: PrisonCity.exe
    runtime: windows
    sources:
@@ -2409,7 +2409,7 @@
    id: pumpkin-jack
    provider: gog
    platform: windows
-   xxh3sum: 3fd659dabdb1306f
+   xxh3sum: 15f946d7a9866445
    exec: PumpkinJack/Binaries/Win64/PumpkinJack-Win64-Shipping.exe
    runtime: windows
    sources:
@@ -2434,7 +2434,7 @@
    id: rayman-2
    provider: gog
    platform: windows
-   xxh3sum: 455f16c5f89f47f1
+   xxh3sum: b0c1281b3d9919db
    exec: Rayman2.exe
    runtime: windows
    post: | # the game isn't on Steam; use the icon from the GOG installer
@@ -2460,7 +2460,7 @@
    id: rayman-origins
    provider: gog
    platform: windows
-   xxh3sum: 6adbfa7fb477b502
+   xxh3sum: 258c446f1106459c
    exec: '"Rayman Origins.exe"'
    runtime: windows
    sources:
@@ -2491,7 +2491,7 @@
    id: resident-evil-hd-remaster
    provider: gog
    platform: windows
-   xxh3sum: a7e10cee4c0dd477
+   xxh3sum: 55ee41ec4e2e02da
    exec: bhd.exe
    runtime: windows
    sources:
@@ -2527,7 +2527,7 @@
    id: return-to-castle-wolfenstein
    provider: gog
    platform: windows
-   xxh3sum: edfc62e31df5cd63
+   xxh3sum: 135532e277dca972
    exec: ./iowolfsp.x86_64
    gamescope: --force-grab-cursor
    sources:
@@ -2556,7 +2556,7 @@
    id: river-city-girls
    provider: epic
    platform: windows
-   xxh3sum: 3251a96a482619a4
+   xxh3sum: 3201b7688217ec3c
    exec: RiverCityGirls.exe
    runtime: windows
    sources:
@@ -2570,7 +2570,7 @@
    id: rogue-legacy
    provider: gog
    platform: linux
-   xxh3sum: 8e0feec6a0baacfc
+   xxh3sum: 12736ad7a4832ba5
    exec: ./RogueLegacy.bin.x86_64
    runtime: none
    sources:
@@ -2591,7 +2591,7 @@
    id: rollercoaster-tycoon-deluxe
    provider: gog
    platform: windows
-   xxh3sum: e5d3c0087838c2db
+   xxh3sum: b94a1d65808d9a23
    exec: RCT.EXE
    runtime: windows
    sources:
@@ -2632,7 +2632,7 @@
    id: rollerdrome
    provider: gog
    platform: windows
-   xxh3sum: 522052807b3a0535
+   xxh3sum: b4aacfe5570e04d6
    exec: ROLLERDROME.exe
    runtime: windows
    sources:
@@ -2653,7 +2653,7 @@
    id: sea-of-stars
    provider: gog
    platform: windows
-   xxh3sum: e805f6bf541abcf3
+   xxh3sum: 4b51a3f1176321fc
    exec: SeaOfStars.exe
    runtime: windows
    sources:
@@ -2677,7 +2677,7 @@
    id: shantae-and-the-pirates-curse
    provider: gog
    platform: windows
-   xxh3sum: be5eccab5800d1c4
+   xxh3sum: b56c4fdae3224fbb
    exec: '"Shantae and the Pirate''s Curse.exe"'
    runtime: windows
    sources:
@@ -2697,7 +2697,7 @@
    id: a-short-hike
    provider: gog
    platform: linux
-   xxh3sum: d8fd123665697d15
+   xxh3sum: 097248ebc7d7e988
    exec: ./AShortHike.x86_64
    runtime: none
    sources:
@@ -2727,7 +2727,7 @@
    id: shovel-knight-treasure-trove
    provider: humble
    platform: linux
-   xxh3sum: 14591f40d40d46a7
+   xxh3sum: befd18e0432ce13f
    exec: ./64/ShovelKnight
    runtime: none
    sources:
@@ -2745,7 +2745,7 @@
    id: civilization-vi
    provider: epic
    platform: windows
-   xxh3sum: b8466e32229da6ad
+   xxh3sum: bc7c494a7ea309d6
    exec: Base/Binaries/Win64EOS/CivilizationVI.exe
    runtime: windows
    sources:
@@ -2774,7 +2774,7 @@
    id: skydrift-infinity
    provider: gog
    platform: windows
-   xxh3sum: 8eb1ef5400495e32
+   xxh3sum: 46b4134ec3263210
    exec: SkydriftInfinity.exe
    runtime: windows
    sources:
@@ -2795,7 +2795,7 @@
    id: snakebird-complete
    provider: epic
    platform: windows
-   xxh3sum: ce8ffe9cfba63abb
+   xxh3sum: d3fbccc1b5b6572e
    exec: '"Snakebird Complete.exe"'
    runtime: windows
    sources:
@@ -2809,7 +2809,7 @@
    id: sonic-generations
    provider: steam
    platform: windows
-   xxh3sum: 2929d6c9088f3dfa
+   xxh3sum: 9fd88d06e0293231
    exec: SonicGenerations.exe
    runtime: windows
    gamescope: -w 1920 -h 1080 # the resolution in GraphicsConfig.cfg must be one of the screen's modes
@@ -2864,7 +2864,7 @@
    id: sonic-mania
    provider: steam
    platform: windows
-   xxh3sum: 0e13e728a26270fd
+   xxh3sum: ceed31ce8301a63e
    exec: LD_LIBRARY_PATH=$(pwd) ./RSDKv5U
    runtime: none
    gamescope: --filter pixel
@@ -2887,7 +2887,7 @@
    id: sonic-mania
    provider: epic
    platform: windows
-   xxh3sum: 894d8045d93c5252
+   xxh3sum: c69bca394716e7ad
    exec: LD_LIBRARY_PATH=$(pwd) ./RSDKv5U
    runtime: none
    gamescope: --filter pixel
@@ -2910,7 +2910,7 @@
    id: sonic-the-hedgehog-2
    provider: steam
    platform: windows
-   xxh3sum: 331cbbb0ea26a907
+   xxh3sum: 062b8dd8eecbe3c7
    exec: SONIC2_W.68K
    runtime: megadrive-1.1
    sources:
@@ -2924,7 +2924,7 @@
    id: spelunky
    provider: gog
    platform: windows
-   xxh3sum: 047d6758860f1996
+   xxh3sum: fc7df3afbeec690a
    exec: Spelunky.exe
    runtime: windows
    sources:
@@ -2943,7 +2943,7 @@
    id: star-wars-episode-i-racer
    provider: gog
    platform: windows
-   xxh3sum: 313048c0e5fd8daa
+   xxh3sum: 6550bb5f2cbc1547
    exec: SWEP1RCR.EXE
    runtime: windows
    sources:
@@ -2988,7 +2988,7 @@
    id: rogue-squadron-3d
    provider: gog
    platform: windows
-   xxh3sum: 785ce7d29a224ec6
+   xxh3sum: 7fe77f96d73a5cfa
    exec: rogue-squadron-3d.bat
    runtime: windows
    sources:
@@ -3012,7 +3012,7 @@
    id: starcraft-brood-war
    provider: disc
    platform: windows
-   xxh3sum: 86d0112f6a366f34
+   xxh3sum: 6afceec408df7cf1
    exec: StarCraft.exe
    runtime: windows
    gamescope: --filter pixel --scaler integer
@@ -3044,7 +3044,7 @@
    id: stardew-valley
    provider: steam
    platform: linux
-   xxh3sum: f664fee3e5f4a571
+   xxh3sum: fe0b4e4d50a30431
    exec: ./'Stardew Valley'
    runtime: none
    sources:
@@ -3059,7 +3059,7 @@
    id: steamworld-dig-2
    provider: gog
    platform: linux
-   xxh3sum: 1c512cd279f3a43e
+   xxh3sum: 3e225dab57d577a6
    exec: ./Dig2
    runtime: none
    sources:
@@ -3088,7 +3088,7 @@
    id: streets-of-rage-2
    provider: steam
    platform: windows
-   xxh3sum: 57a179e6b90116e5
+   xxh3sum: 102088f5cf015ba4
    exec: STREETS2_U.68K
    runtime: megadrive-1.1
    sources:
@@ -3102,7 +3102,7 @@
    id: talos-principle
    provider: gog
    platform: windows
-   xxh3sum: c95be35aa718e996
+   xxh3sum: 893a592acffbc686
    exec: Bin/x64/Talos.exe
    runtime: windows
    sources:
@@ -3136,7 +3136,7 @@
    id: terraria
    provider: gog
    platform: linux
-   xxh3sum: c01f76a81ff5be0c
+   xxh3sum: 8075dfeb5a5b7e3c
    exec: ./Terraria.bin.x86_64
    runtime: none
    sources:
@@ -3144,8 +3144,8 @@
        xxh3sum: 6626369ddfce033a
        include: 1
        destination: org.kazeta.icon.png
-     - uri: "file://terraria_v1_4_5_6_89299.sh"
-       xxh3sum: f4373a0a3d5df535
+     - uri: "file://terraria_v1_4_6_2_95705.sh"
+       xxh3sum: 63e39458fa394d0b
        include: data/noarch/game/*
        exclude:
          - data/noarch/game/goggame*
@@ -3156,7 +3156,7 @@
    id: thank-you-bus-driver
    provider: humble
    platform: windows
-   xxh3sum: 4633abf1502c4601
+   xxh3sum: 8110d2558bac8587
    exec: ThankYouBusDriver/Binaries/Win64/ThankYouBusDriver-Win64-Shipping.exe
    runtime: windows
    sources:
@@ -3174,7 +3174,7 @@
    id: tiny-thor
    provider: gog
    platform: windows
-   xxh3sum: dc13cb0288d728e0
+   xxh3sum: 44b5e45368495444
    exec: TinyThor.exe
    runtime: windows
    sources:
@@ -3195,7 +3195,7 @@
    id: tmnt-shredders-revenge
    provider: steam
    platform: linux
-   xxh3sum: aedd6fd000c9b29e
+   xxh3sum: 28c2bc4ff58b6483
    exec: ./TMNT
    runtime: none
    sources:
@@ -3209,7 +3209,7 @@
    id: thief-gold
    provider: gog
    platform: windows
-   xxh3sum: 1b5c669037b65683
+   xxh3sum: 9773c06f8aeeedcf
    exec: thief-gold.bat
    runtime: windows
    sources:
@@ -3240,7 +3240,7 @@
    id: tinykin
    provider: gog
    platform: windows
-   xxh3sum: fcc5bd6ad691df32
+   xxh3sum: 8e8402a479e37829
    exec: Tinykin.exe
    runtime: windows
    sources:
@@ -3265,7 +3265,7 @@
    id: tomb-raider-i-iii-remastered
    provider: gog
    platform: windows
-   xxh3sum: 174ecb15ddb96aee
+   xxh3sum: 9dc8c5eeb6e45bf5
    exec: tomb123.exe
    runtime: windows
    sources:
@@ -3292,7 +3292,7 @@
    id: transistor
    provider: steam
    platform: linux
-   xxh3sum: 6ef1a0a13ab1e310
+   xxh3sum: e3b1e684b481092f
    exec: ./Transistor.bin.x86_64
    runtime: none
    sources:
@@ -3311,7 +3311,7 @@
    steam_app_id: 1059990
    provider: steam
    platform: windows
-   xxh3sum: 34b35372c76c0959
+   xxh3sum: 55a7e4653252af4d
    exec: TromboneChamp.exe
    runtime: windows
    sources:
@@ -3331,7 +3331,7 @@
    id: tunic
    provider: steam
    platform: windows
-   xxh3sum: 86caae56ee0221b9
+   xxh3sum: f688359a59b56948
    exec: Tunic.exe
    runtime: windows
    sources:
@@ -3347,7 +3347,7 @@
    id: turok
    provider: gog
    platform: linux
-   xxh3sum: b1acb8f67ab4464e
+   xxh3sum: d6990324b1679d6e
    exec: ./TurokEx
    runtime: none
    sources:
@@ -3364,7 +3364,7 @@
    steam_app_id: 45760
    provider: steam
    platform: windows
-   xxh3sum: b153e3982183d411
+   xxh3sum: 3746e0f95d184bd4
    exec: SSFIV.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
@@ -3390,7 +3390,7 @@
    id: unpacking
    provider: gog
    platform: linux
-   xxh3sum: 9205d44f97526ca6
+   xxh3sum: 6477bf438455c3d9
    exec: ./unpacking.x86_64
    runtime: none
    sources:
@@ -3407,7 +3407,7 @@
    id: untitled-goose-game
    provider: steam
    platform: windows
-   xxh3sum: 90f1f9aacc3fbbdf
+   xxh3sum: 367ec882432950ae
    exec: Untitled.exe
    runtime: windows
    sources:
@@ -3422,7 +3422,7 @@
    id: warcraft-ii-bne
    provider: gog
    platform: windows
-   xxh3sum: 630357be8aaccf76
+   xxh3sum: 9e9f9785ec61a524
    exec: '"Warcraft II BNE.exe"'
    runtime: windows
    gamescope: --filter pixel --scaler integer
@@ -3445,7 +3445,7 @@
  - name: "Windows Runtime 2.0"
    id: windows-2.0
    kind: runtime
-   xxh3sum: 7ba7b1bf0ea358c8
+   xxh3sum: 180ce1f70ece5214
    timestamp: 315532800 # mono fails to load assemblies with a zero mtime; also written to the prefix's .update-timestamp below
    # GE-Proton run directly on Kazeta, without umu or the Steam Linux Runtime container. Kazeta
    # provides glibc, Mesa, X11/Wayland, audio, gnutls and the other base libraries; the few
@@ -3802,7 +3802,7 @@
  - name: "Windows Runtime 3.0"
    id: windows-3.0
    kind: runtime
-   xxh3sum: 0019c1c9a7a7cb10
+   xxh3sum: cfa7e28a8df005e2
    timestamp: 315532800 # mono fails to load assemblies with a zero mtime
    # GE-Proton run directly on Kazeta, without umu or the Steam
    # Linux Runtime container. Kazeta provides glibc, Mesa, X11/Wayland, audio, gnutls and the other
@@ -4210,7 +4210,7 @@
    id: wolfenstein-3d
    provider: gog
    platform: windows
-   xxh3sum: 60793ec6a39fc9b3
+   xxh3sum: 5a95422c55a76a45
    exec: ./ECWolf-1.4.2-1-anylinux-x86_64.AppImage
    runtime: none
    gamescope: --filter pixel
@@ -4233,7 +4233,7 @@
    id: vampire-survivors
    provider: steam
    platform: linux
-   xxh3sum: 1e7a75112af7ed04
+   xxh3sum: 91cf93a93c0a5115
    exec: ./VampireSurvivors.exe
    runtime: none
    sources:
@@ -4253,7 +4253,7 @@
    id: venba
    provider: gog
    platform: windows
-   xxh3sum: 01fe6ad80b4e0612
+   xxh3sum: a4c288ecbbba74c4
    exec: Venba.exe
    runtime: windows
    sources:
@@ -4275,7 +4275,7 @@
    id: wavetale
    provider: gog
    platform: windows
-   xxh3sum: 172150cf1f0cd28e
+   xxh3sum: bf2c01c1b357cbf5
    exec: Wavetale.exe
    runtime: windows
    sources:
@@ -4300,7 +4300,7 @@
    id: world-of-goo
    provider: gog
    platform: linux
-   xxh3sum: 715adca92755ecff
+   xxh3sum: bbfbcedc19c8c862
    exec: ./WorldOfGoo.bin.x86_64
    runtime: none
    sources:
@@ -4320,7 +4320,7 @@
    id: worms-2
    provider: gog
    platform: windows
-   xxh3sum: 036aa2dccc2906fd
+   xxh3sum: 32339ab2006bb5a0
    exec: frontend.exe
    runtime: windows
    post: | # Worms 2 isn't on Steam; use the icon from the GOG installer
@@ -4343,7 +4343,7 @@
    id: worms-armageddon
    provider: gog
    platform: windows
-   xxh3sum: 5b28e07de3a9a83b
+   xxh3sum: f4d27b9a24cf58df
    exec: WA.exe
    runtime: windows
    sources:
@@ -4372,7 +4372,7 @@
    id: xeno-crisis
    provider: gog
    platform: linux
-   xxh3sum: 68d7e0bf1651fbe4
+   xxh3sum: 984fcbaa140a352f
    exec: ./'Xeno Crisis.x86_64'
    runtime: none
    sources:
@@ -4389,7 +4389,7 @@
    id: yes-your-grace
    provider: gog
    platform: windows
-   xxh3sum: 523be05ac85c2424
+   xxh3sum: 3904ee797f61c216
    exec: '"Yes, Your Grace.exe"'
    runtime: windows
    sources:
