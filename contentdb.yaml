@@ -4407,6 +4407,7 @@
        include:
          - data/noarch/game/Xeno Crisis.x86_64
          - data/noarch/game/Xeno Crisis_Data
+
  - name: "Yes, Your Grace"
    id: yes-your-grace
    provider: gog
