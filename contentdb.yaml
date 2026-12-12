@@ -458,6 +458,28 @@
        destination: org.kazeta.icon.png
      - uri: "epic://CatQuest"
 
+ - name: "COCOON"
+   id: cocoon
+   provider: epic
+   platform: windows
+   xxh3sum: e0508973120f7f51
+   exec: Cocoon.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=569bbc3163224ccca158b3f8d87499f8 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=6efd8117ab6c43febdde6ad51e334dcf
+   runtime: windows
+   patches:
+     Cocoon_Data/Managed/BitCode.Platform.EpicOnlineServices.dll:
+       # sign-in tries the -AUTH_PASSWORD exchange code, a saved login, then the account portal, which
+       # opens a browser and waits; only when all fail does it use the offline account from -epicuserid
+       # and -epicusername. In EpicLaunchContext.MakeDefaultProductionCredentials, ask for a saved login
+       # again instead of the account portal (ldc.i4.6 -> ldc.i4.2), so it falls back to offline
+       - 0x162b 1c 18
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1497440/ed304e70de03fd04724ed52637deeee0ec80f861.ico"
+       xxh3sum: 075a11dc53e8250f
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://Cocoon"
+       exclude: UnityCrashHandler64.exe
+
  - name: "Celeste"
    id: celeste
    provider: itch
