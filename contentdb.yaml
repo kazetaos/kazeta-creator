@@ -3119,11 +3119,11 @@
          - app/__support
          - app/webcache.zip
 
- - name: "StarCraft: Brood War"
-   id: starcraft-brood-war
+ - name: "StarCraft"
+   id: starcraft
    provider: disc
    platform: windows
-   xxh3sum: 6afceec408df7cf1
+   xxh3sum: 53b3b25cae3db64f
    exec: StarCraft.exe
    runtime: windows
    gamescope: --filter pixel --scaler integer
@@ -3131,19 +3131,40 @@
      rm bnupdate.exe BlizzardError.exe SystemSurvey.exe
      blizzard starcraft-key 0000-00000-0003 Kazeta .
    sources:
+     - uri: "https://cdn2.steamgriddb.com/icon/061412e4a03c02f9902576ec55ebbe77/4/32x32.png"
+       xxh3sum: e30fe76c5cb9e05f
+       destination: org.kazeta.icon.png
+     # INSTALL.EXE from the StarCraft CD, copied as StarCraft.mpq; the game also reads the CD's data from it
+     - uri: "file://StarCraft.mpq"
+       xxh3sum: 950a3a14bdbddeb9
+       type: blizzard-install
+     - uri: "file://StarCraft.mpq"
+       xxh3sum: 950a3a14bdbddeb9
+     # 1.17.0 (1.16.1's storm.dll crashes at startup on Wine 10, see https://bugs.winehq.org/show_bug.cgi?id=57758)
+     - uri: "http://ftp.blizzard.com/pub/starcraft/patches/PC/SC-1170.exe"
+       xxh3sum: 674891f1e3ad2141
+       type: bnupdate
+
+ - name: "StarCraft: Brood War"
+   id: starcraft-brood-war
+   xxh3sum: 94f6b9cd756e72ad
+   extends: starcraft
+   provider: disc
+   platform: windows
+   exec: StarCraft.exe
+   # the 1.17 patch rebuilds Patch_rt.mpq without the key files: the placeholder key again
+   post: |
+     rm bnupdate.exe BlizzardError.exe SystemSurvey.exe
+     blizzard starcraft-key 0000-00000-0003 Kazeta .
+   sources:
      - uri: "https://cdn2.steamgriddb.com/icon/acf4b89d3d503d8252c9c4ba75ddbf6d/4/32x32.png"
        xxh3sum: a4b40128647c5c22
        destination: org.kazeta.icon.png
-     # INSTALL.EXE from the StarCraft and Brood War CDs, copied as StarCraft.mpq and BroodWar.mpq;
-     # Brood War installs over StarCraft, and the game also reads the CDs' data from them
-     - uri: "file://StarCraft.mpq"
-       xxh3sum: 950a3a14bdbddeb9
-       type: blizzard-install
+     # INSTALL.EXE from the Brood War CD, copied as BroodWar.mpq; Brood War installs over
+     # StarCraft, and the game also reads the CD's data from it
      - uri: "file://BroodWar.mpq"
        xxh3sum: 5abc0a6eb381cbeb
        type: blizzard-install
-     - uri: "file://StarCraft.mpq"
-       xxh3sum: 950a3a14bdbddeb9
      - uri: "file://BroodWar.mpq"
        xxh3sum: 5abc0a6eb381cbeb
      # 1.17.0 (1.16.1's storm.dll crashes at startup on Wine 10, see https://bugs.winehq.org/show_bug.cgi?id=57758)
