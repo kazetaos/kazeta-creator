@@ -250,9 +250,9 @@
    id: beyond-oasis
    provider: steam
    platform: windows
-   xxh3sum: 17e5e0699053e8a6
+   xxh3sum: e5099d2899dd9ee0
    exec: BEYONDOA_U.68K
-   runtime: megadrive-1.1
+   runtime: megadrive
    sources:
      - uri: "https://cdn2.steamgriddb.com/icon/b9a76307ca86e35edfdd7e15ddb9569f/4/32x32.png"
        xxh3sum: c101464a95daf7c8
@@ -3021,9 +3021,9 @@
    id: sonic-the-hedgehog-2
    provider: steam
    platform: windows
-   xxh3sum: 062b8dd8eecbe3c7
+   xxh3sum: 3934bcf68b608d04
    exec: SONIC2_W.68K
-   runtime: megadrive-1.1
+   runtime: megadrive
    sources:
      - uri: "https://cdn2.steamgriddb.com/icon/ca810d7772367ff95527e3f9ab5e6814/32/32x32.png"
        xxh3sum: 5401944c188e10a5
@@ -3220,9 +3220,9 @@
    id: streets-of-rage-2
    provider: steam
    platform: windows
-   xxh3sum: 102088f5cf015ba4
+   xxh3sum: fe521703cf62ccd7
    exec: STREETS2_U.68K
-   runtime: megadrive-1.1
+   runtime: megadrive
    sources:
      - uri: "https://cdn2.steamgriddb.com/icon/3282c6bbfd18b23b5e39f280072f9a1d/32/32x32.png"
        xxh3sum: 016b99084d53928c
