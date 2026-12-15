@@ -2545,13 +2545,12 @@
    id: rayman-2
    provider: gog
    platform: windows
-   xxh3sum: b0c1281b3d9919db
+   xxh3sum: 15d25e1d03c8713f
    exec: Rayman2.exe
    runtime: windows
-   post: | # the game isn't on Steam; use the icon from the GOG installer
-     magick 'goggame-1207658940.ico[2]' -strip org.kazeta.icon.png
-     rm goggame-1207658940.ico
    sources:
+     - uri: "https://cdn2.steamgriddb.com/icon/61431cb9a57564feca9242af3cd4dfd9/32/32x32.png"
+       destination: org.kazeta.icon.png
      - uri: "file://setup_rayman_2_-_the_great_escape_1.0_gog_v2_(86383)-1.bin"
        xxh3sum: f2d2047e5d58e30f
        process: false
