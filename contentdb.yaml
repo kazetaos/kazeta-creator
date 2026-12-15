@@ -724,6 +724,22 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Denshattack!"
+   id: denshattack
+   xxh3sum: a9d689bb93017178
+   provider: steam
+   platform: windows
+   exec: Denshattack_Proto/Binaries/Win64/Denshattack_Proto-Win64-Shipping.exe -dx11
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2524850/947a071922ac2d42ff8b94d92dd2d9c5c4c3ce48.ico"
+       xxh3sum: 76ebaee311750d29
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Denshattack"
+       exclude:
+         - "Manifest_*.txt"
+
  - name: "Deus Ex GOTY Edition"
    id: deus-ex-goty
    provider: gog
