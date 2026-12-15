@@ -414,6 +414,28 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Boomerang Fu"
 
+ - name: "Braid, Anniversary Edition"
+   id: braid-anniversary-edition
+   xxh3sum: 5d31640098d25641
+   provider: steam
+   platform: windows
+   exec: braid64_d3d11_final.exe
+   runtime: windows
+   steam_app_id: 499180
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/499180/cd376be1536c607d3b0b525f37b537e051395113.ico"
+       xxh3sum: 68c1ac6a81df77f8
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Braid Anniversary Edition"
+       exclude:
+         - _CommonRedist
+         - steam_api64.dll
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+
  - name: "Broken Age"
    id: broken-age
    xxh3sum: a0cfceba48471f9e
