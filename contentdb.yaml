@@ -561,13 +561,12 @@
    id: cuphead
    provider: steam
    platform: windows
-   xxh3sum: 5143835f0d914c9f
+   xxh3sum: 6c8967d2b1e89f85
    exec: Cuphead.exe
    runtime: windows
    sources:
-     - uri: "https://cdn2.steamgriddb.com/icon/b6b265ec09d1d1b9ea935bd5d6b0f28a.ico"
-       xxh3sum: 20843ee03cea3a76
-       include: 7
+     - uri: "https://cdn2.steamgriddb.com/icon/b6b265ec09d1d1b9ea935bd5d6b0f28a/32/32x32.png"
+       xxh3sum: 2f4f6556eeb6b3f7
        destination: org.kazeta.icon.png
      - uri: "steam://Cuphead"
        exclude: steam_api64.dll
