@@ -531,6 +531,12 @@ if len(results) > 1:
 
 game = results[0]
 
+# Kazeta names a game's save data directory by its Id, and only accepts lower case letters, digits
+# and `-` (no path, no `.`). Runtimes are exempt: their id is only their file name (`windows-2.0.kzr`)
+if game.get('kind') != 'runtime' and not re.fullmatch(r'[a-z0-9-]+', str(game['id'])):
+    print('ERROR: id \'{}\' may only have lower case letters, digits and -'.format(game['id']))
+    sys.exit(1)
+
 # `base: <id>`: the recipe is another one's (e.g. a runtime's next version) with its own keys
 # replacing the base's, except `sources` and `post`, which come after the base's (each `post` runs
 # on its own, from the cart directory). The name, id and hash stay the recipe's own
