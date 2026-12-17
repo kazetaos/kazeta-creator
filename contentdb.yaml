@@ -2242,7 +2242,7 @@
    # file holding the cart's Env lines (NAME=value) when it has any
  - name: "None Runtime"
    id: none
-   xxh3sum: 9b43f95b372f1cb1
+   xxh3sum: db2934de0b72e413
    kind: runtime
    sources:
      - type: inline
@@ -2250,12 +2250,16 @@
        executable: true
        content: |
          #! /bin/bash
+         exec_file=$1
          cd "${2:-.}" || exit 1
-         # the cart's environment variables, set as written (no shell expansion) for the game only
+         # the cart's environment variables, set as written (no shell expansion) for the game only:
+         # the Exec is run by this shell, which started before them, so they don't apply to bash
+         # itself (an LD_PRELOAD of the game's libraries would fail to load in it)
          if [ -n "$3" ]; then
            while IFS= read -r var; do export "$var"; done < "$3"
          fi
-         bash "$1"
+         set --
+         . "$exec_file"
 
  - name: "OCTOPATH TRAVELER"
    id: octopath-traveler
