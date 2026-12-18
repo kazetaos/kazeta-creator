@@ -1457,6 +1457,27 @@
      - uri: "https://github.com/love2d/love/releases/download/11.5/love-11.5-x86_64.AppImage"
        xxh3sum: 905ef6ac23cb6603
 
+ - name: "GRIS"
+   id: gris
+   xxh3sum: e34ac939dfd8b9d9
+   provider: gog
+   platform: windows
+   exec: GRIS.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/683320/15995a211e276fc5ad6638397bd9e8d5cb7aba3c.ico"
+       xxh3sum: 4643db7300f62f0f
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_gris_1.03_(28074).exe"
+       xxh3sum: 5022045bd76220c5
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Gurumin: A Monstrous Adventure"
    id: gurumin
    provider: gog
