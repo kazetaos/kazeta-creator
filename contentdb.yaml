@@ -1893,6 +1893,43 @@
        include: release/regular/x64/libsteam_api.so
        destination: JSB_Data/Plugins/
 
+ - name: "Legacy of Kain: Blood Omen 2"
+   id: legacy-of-kain-blood-omen-2
+   xxh3sum: 3f4a29465dc75ad3
+   provider: gog
+   platform: windows
+   exec: bo2.exe
+   runtime: windows
+   post: | # the game isn't on Steam; use the icon from the GOG installer
+     magick 'goggame-1207659101.ico[7]' -strip org.kazeta.icon.png
+     rm goggame-1207659101.ico
+   sources:
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [Software\\Wow6432Node\\Crystal Dynamics\\Blood Omen 2] 0
+         "InstallPath"="X:\\"
+         "MoviePath"="X:\\"
+         "Language"=dword:00000001
+         "Version"=dword:00000102
+     - type: inline
+       destination: .kazeta/share/registry/user.reg.d/50-cart.reg
+       content: | # no "close all other applications" dialog at startup
+         [Software\\Crystal Dynamics\\Blood Omen 2] 0
+         "ProgramsWarnings"=dword:00000000
+     - uri: "file://setup_legacy_of_kain_blood_omen_2_1.0.2_hotfix_(17795).exe"
+       xxh3sum: d78f25d4ed7b2a57
+       include: app/*
+       exclude:
+         - app/goggame*.dll
+         - app/goggame*.hashdb
+         - app/goggame*.info
+         - app/goggame*.script
+         - app/__support
+         - app/webcache.zip
+         - app/eula
+         - app/manual.pdf
+
  - name: "Legacy of Kain: Defiance"
    id: legacy-of-kain-defiance
    xxh3sum: 1c078cbfc60c793b
