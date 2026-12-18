@@ -607,6 +607,29 @@
      - uri: "https://github.com/EXOK/Celeste64/releases/download/v1.1.1/Celeste64-v1.1.1-Linux-x64.zip"
        xxh3sum: aabafab1f5ba8e69
 
+ - name: "Chasm: The Rift"
+   id: chasm-the-rift
+   xxh3sum: 869746242f0dde5e
+   provider: gog
+   platform: windows
+   exec: Chasm.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2061230/b325a8ea41e390b81538fce4be1e3abcec2a2d3a.ico"
+       xxh3sum: eab62e1c50d48ef2
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_chasm_the_rift_1.0.22_(64bit)_(65146).exe"
+       xxh3sum: 45da0ec47c00edba
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - "Chasm The Rift Original" # the 1997 DOS release, run by DOSBox
+         - "Modding manual.pdf"
+
  - name: "Circuit Superstars"
    id: circuit-superstars
    steam_app_id: 1097130
