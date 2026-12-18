@@ -3457,6 +3457,52 @@
          - __redist
          - tmp
 
+ - name: "STAR WARS Republic Commando"
+   id: star-wars-republic-commando
+   xxh3sum: 51da333be72beb5c
+   provider: gog
+   platform: windows
+   exec: republic-commando.bat
+   runtime: windows
+   ini:
+     GameData/System/System.ini:
+       Engine.Engine: {Language: int}
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/6000/4fc1cc9515f08c2078c66389dce73d870e3c4f05.ico"
+       xxh3sum: 2a0b9a7277b77f62
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_star_warstm_republic_commando_1.0_(20421)-1.bin"
+       xxh3sum: 7230ca2bc96550a1
+       process: false
+     - uri: "file://setup_star_warstm_republic_commando_1.0_(20421).exe"
+       xxh3sum: 91184afa957b48ec
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - __support
+         - Manual.pdf
+     - uri: "file://setup_star_warstm_republic_commando_1.0_(20421).exe"
+       xxh3sum: 91184afa957b48ec
+       include: __support/app/GameData/System/System.ini # GOG's install copies __support/app over the game
+       destination: GameData/System/
+     - type: inline
+       destination: republic-commando.bat
+       content: "cd GameData\\System\r\nSWRepublicCommando.exe\r\n"
+     # what GOG's installer writes (goggame-1421405135.script), with the cart as the game's folder
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [Software\\Wow6432Node\\LucasArts\\Star Wars Republic Commando\\1.0] 0
+         "CD Key"=""
+         "Launcher"="X:\\LaunchRC.exe"
+         "ExePath"="X:\\GameData\\System\\SWRepublicCommando.exe"
+         "Installed"=dword:00000001
+         "Magic"=dword:00599925
+
  - name: "STAR WARS: Rogue Squadron 3D"
    id: rogue-squadron-3d
    provider: gog
