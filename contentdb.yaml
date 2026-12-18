@@ -440,6 +440,31 @@
          - __redist
          - tmp
 
+ - name: "Blood West"
+   id: blood-west
+   xxh3sum: c204f03a5e2d982f
+   provider: gog
+   platform: windows
+   exec: '"Blood West.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1587130/c44994c07418220a0c8c9ca07ff17b8593a12875.ico"
+       xxh3sum: 0d41eaf6ebe8e556
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_blood_west_5.1.2-1_(94239)-1.bin"
+       xxh3sum: cd50132662e74afa
+       process: false
+     - uri: "file://setup_blood_west_5.1.2-1_(94239).exe"
+       xxh3sum: 946aa1659487792a
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "Bloodstained: Ritual of the Night"
    id: bloodstained-ritual-of-the-night
    xxh3sum: 7fd180d6c7f61708
