@@ -2746,6 +2746,46 @@
        include: linux/x86/libsteam_api.so
        destination: bin/linux32/
 
+ - name: "Prince of Persia: The Sands of Time"
+   id: prince-of-persia-the-sands-of-time
+   xxh3sum: de3cdb812417ef82
+   provider: gog
+   platform: windows
+   exec: PrinceOfPersia_gog.EXE
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/13600/b92a3601b5ae9cba3c048b460f382be4b79d1675.ico"
+       xxh3sum: 23e01168b8f42551
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_prince_of_persia_-_the_sands_of_time_181_gog_v2_(92028)-1.bin"
+       xxh3sum: 8d223fce850ef805
+       process: false
+     - uri: "file://setup_prince_of_persia_-_the_sands_of_time_181_gog_v2_(92028).exe"
+       xxh3sum: 59119234032c3aad
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - __support
+     - uri: "file://setup_prince_of_persia_-_the_sands_of_time_181_gog_v2_(92028).exe"
+       xxh3sum: 59119234032c3aad
+       include: __support/app/Hardware.ini # GOG's install copies __support/app over the game
+     - uri: "file://setup_prince_of_persia_-_the_sands_of_time_181_gog_v2_(92028).exe"
+       xxh3sum: 59119234032c3aad
+       include: __support/app/Sound/DARE.INI
+       destination: Sound/
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [Software\\Wow6432Node\\Ubisoft\\Prince of Persia The Sands of Time\\1.00.181] 0
+         "Product_Path"="X:\\"
+         "Product_Executable"="PrinceOfPersia.exe"
+         "Product_Language"="9"
+         "Product_Release"="Retail EMEA"
+
  - name: "Prison City"
    id: prison-city
    provider: gog
