@@ -54,6 +54,22 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Animal Well"
 
+ - name: "Arranger: A Role-Puzzling Adventure"
+   id: arranger
+   xxh3sum: 2065278a9957fc2d
+   provider: itch
+   platform: windows
+   exec: Arranger.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2596420/a425603b94024b9843aeec4389b65dd2c953e1fb.ico"
+       xxh3sum: a66b4833bccac11c
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://Arranger 1.1.15 WINDOWS.zip"
+       xxh3sum: 1c4ae910b449368d
+       exclude: UnityCrashHandler64.exe
+
  - name: "Assault Android Cactus"
    id: assault-android-cactus
    provider: steam
