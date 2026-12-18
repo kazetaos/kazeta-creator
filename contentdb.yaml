@@ -1893,6 +1893,41 @@
        include: release/regular/x64/libsteam_api.so
        destination: JSB_Data/Plugins/
 
+ - name: "Legacy of Kain: Defiance"
+   id: legacy-of-kain-defiance
+   xxh3sum: 1c078cbfc60c793b
+   provider: gog
+   platform: windows
+   exec: defiance.exe
+   runtime: windows
+   post: | # the game isn't on Steam; use the icon from the GOG installer
+     magick 'goggame-1207659088.ico[7]' -strip org.kazeta.icon.png
+     rm goggame-1207659088.ico
+   sources:
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [Software\\Wow6432Node\\Crystal Dynamics\\Legacy of Kain: Defiance] 0
+         "InstallPath"="X:\\"
+         "Language"=dword:00000001
+         "Version"=dword:00000101
+         "FullInstall"=dword:00000001
+     - uri: "file://setup_legacy_of_kain_defiance_1.1_ca_fix_(77577)-1.bin"
+       xxh3sum: dcf8dc3ff490d2dc
+       process: false
+     - uri: "file://setup_legacy_of_kain_defiance_1.1_ca_fix_(77577).exe"
+       xxh3sum: d51ddb33481cac28
+       exclude:
+         - app
+         - commonappdata
+         - goggame*.hashdb
+         - goggame*.info
+         - goggame*.script
+         - __redist
+         - tmp
+         - Eula
+         - manual.pdf
+
  - name: "LEGO Batman: The Videogame"
    id: lego-batman
    provider: gog
