@@ -951,6 +951,28 @@
          - __redist
          - tmp
 
+ - name: "DREDGE"
+   id: dredge
+   xxh3sum: 31bd3fc98698d022
+   provider: gog
+   platform: windows
+   exec: DREDGE.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1562430/581c0734616454644f2d1a7f7f47ec56cbecade8.ico"
+       xxh3sum: b81c3b978a4c5463
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_dredge_2879_-_prod.1_dlcfix_(85593).exe"
+       xxh3sum: c030be3350b479a0
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler32.exe
+
  - name: "The Elder Scrolls III: Morrowind GOTY Edition"
    id: elder-scrolls-iii-goty
    provider: gog
