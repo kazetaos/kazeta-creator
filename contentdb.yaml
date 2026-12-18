@@ -1695,6 +1695,22 @@
          - __redist
          - tmp
 
+ - name: "Guacamelee! 2"
+   id: guacamelee-2
+   xxh3sum: 31cf34d072cb11c8
+   provider: epic
+   platform: windows
+   exec: Game64.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/534550/d2107c230563122da71755f005bd50bef7661eda.ico"
+       xxh3sum: 2ba45880914892f7
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://Guacamelee2"
+       exclude:
+         - DXMin
+
  - name: "Gurumin: A Monstrous Adventure"
    id: gurumin
    provider: gog
