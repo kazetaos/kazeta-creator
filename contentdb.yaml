@@ -1201,6 +1201,20 @@
          - __redist
          - tmp
 
+ - name: "ENDER LILIES: Quietus of the Knights"
+   id: ender-lilies-quietus-of-the-knights
+   xxh3sum: 9aeb3a40de2a4b45
+   provider: epic
+   platform: windows
+   exec: EnderLilies/Binaries/Win64/EnderLiliesEOS-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=7965f1986b164300886ff35757217f54 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=16a13f81a6dd49558b9ae9cc4537e5a7
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1369630/813439442790a97241618c89215677990a32bf04.ico"
+       xxh3sum: 8cb82228eaac0cb7
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://EnderLilies"
+
  - name: "Evoland"
    id: evoland
    provider: gog
