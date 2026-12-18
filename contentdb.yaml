@@ -54,6 +54,31 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Animal Well"
 
+ - name: "Arcade Paradise"
+   id: arcade-paradise
+   xxh3sum: b2722ca4569e0f5c
+   provider: gog
+   platform: windows
+   exec: ArcadeParadise.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1388870/d72ec7537ad18666359e21a87d506ac2841c9583.ico"
+       xxh3sum: 075776e84dd660a4
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_arcade_paradise_1112_(64596)-1.bin"
+       xxh3sum: 0b0eb62e8ab23c87
+       process: false
+     - uri: "file://setup_arcade_paradise_1112_(64596).exe"
+       xxh3sum: 624d1295f6870b21
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "Arranger: A Role-Puzzling Adventure"
    id: arranger
    xxh3sum: 2065278a9957fc2d
