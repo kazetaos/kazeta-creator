@@ -1975,6 +1975,30 @@
          - __redist
          - tmp
 
+ - name: "Marble Blast Ultra"
+   id: marble-blast-ultra
+   xxh3sum: 0d663e0adf8c3b50
+   provider: github
+   platform: linux
+   exec: ./run-mbu.sh
+   runtime: none
+   patches:
+     marblegame:
+       # main menu "Return to Arcade" -> "Exit": the HL/C string constant (UTF-16)
+       # and the length of its String object (16 -> 4)
+       - 0x402b20 520065007400750072006e00200074006f002000410072006300610064006500 4500780069007400000000000000000000000000000000000000000000000000
+       - 0x4e2550 10000000 04000000
+   sources:
+     - uri: "https://github.com/RandomityGuy/MBHaxe/releases/download/1.4.2-mbu/MBHaxe-Ultra-Linux.tar.gz"
+       xxh3sum: fce5b81b36c53208
+       include: MBHaxe-Ultra-Linux/*
+       exclude:
+         - MBHaxe-Ultra-Linux/ldd.txt
+         - MBHaxe-Ultra-Linux/run-mbu-steam-deck.sh
+     - uri: "https://cdn2.steamgriddb.com/icon/0f5ee027e23cb007828cee029e1f332b.png"
+       xxh3sum: 0fb1940d834cd0cc
+       destination: org.kazeta.icon.png
+
  - name: "Mina the Hollower"
    id: mina-the-hollower
    provider: humble
