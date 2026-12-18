@@ -1658,6 +1658,37 @@
          - HorizonChase_Data
          - HorizonChase.x86_64
 
+ - name: "INSIDE"
+   id: inside
+   xxh3sum: a31b58cd7190c2af
+   provider: gog
+   platform: windows
+   exec: INSIDE.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/304430/e8353dcd1edad4c19f9c3bbcee3ebc6c6e5d335f.ico"
+       xxh3sum: 618e41d516a1c747
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_inside_10_(16955)-1.bin"
+       xxh3sum: 00e738051a09bb84
+       process: false
+     - uri: "file://setup_inside_10_(16955).exe"
+       xxh3sum: 4b1da05e69d02e3c
+       include: app/*
+       exclude:
+         - app/goggame*
+         - app/__support
+         - app/webcache.zip
+         - app/d3d11.dll # Galaxy overlay proxies: they would replace DXVK
+         - app/dxgi.dll
+         - app/GogGalaxyHooks.dll
+     - type: inline
+       destination: .kazeta/share/registry/user.reg.d/50-cart.reg
+       content: |
+         [Software\\Playdead\\INSIDE] 0
+         "Language_h3872303031"="en_us"
+
  - name: "IRON NEST: Heavy Turret Simulator"
    id: iron-nest
    provider: gog
