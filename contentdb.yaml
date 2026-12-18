@@ -457,6 +457,28 @@
          - _CommonRedist
          - BloodstainedRotN/Plugins/EOS/Bin/EpicOnlineServicesInstaller.exe
 
+ - name: "Bō: Path of the Teal Lotus"
+   id: bo-path-of-the-teal-lotus
+   xxh3sum: aeaae72071087adb
+   provider: gog
+   platform: windows
+   exec: Bo.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1614440/9eda3c837059f2e5ffa0da288bcaf234a2c885af.ico"
+       xxh3sum: 92967ddbdc2bb610
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_bo_path_of_the_teal_lotus_1.2.7_release_v2_(90149).exe"
+       xxh3sum: 7ac9c81707c5f035
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "BOMCAT"
    id: bomcat
    provider: steam
