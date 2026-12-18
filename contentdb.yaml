@@ -1016,6 +1016,27 @@
        include: openal-soft-1.25.2-bin/bin/Win32/soft_oal.dll
        destination: OpenAL32.dll
 
+ - name: "Disjunction"
+   id: disjunction
+   xxh3sum: 84f907649b651279
+   provider: gog
+   platform: windows
+   exec: Disjunction.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/979310/8d14cb2c05a02508b60ba4db7ac8f7797b7b324e.ico"
+       xxh3sum: eda1468a89919477
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_disjunction_1.03_(44480).exe"
+       xxh3sum: 68621d7475e23429
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "The Ultimate DOOM"
    id: ultimate-doom
    provider: steam
