@@ -4126,6 +4126,27 @@
      - uri: "steam://Untitled Goose Game"
        exclude: UnityCrashHandler64.exe
 
+ - name: "Urban Trial Freestyle"
+   id: urban-trial-freestyle
+   xxh3sum: 72375da166859f16
+   provider: gog
+   platform: windows
+   exec: UrbanTrialFreestyle.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/243450/f114c453f518b7d4c5a62acdd62aef49465b312f.ico"
+       xxh3sum: 992e6ff1f2125d2c
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_urban_trial_freestyle_1.0.2_(47844).exe"
+       xxh3sum: b9eee4b8fd32e1cf
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
    provider: gog
