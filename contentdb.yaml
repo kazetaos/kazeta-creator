@@ -1773,6 +1773,30 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Hell Pie"
+   id: hell-pie
+   xxh3sum: f2fe37e489c3526a
+   provider: gog
+   platform: windows
+   exec: HellPie/Binaries/Win64/HellPie-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/889910/d5f018d7ab25cb71be0cba9a3fabb4a2b375ba42.ico"
+       xxh3sum: a2083a6d503d1e92
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_hell_pie_1.1.5_(59727)-1.bin"
+       xxh3sum: 76f457bd1db1321c
+       process: false
+     - uri: "file://setup_hell_pie_1.1.5_(59727).exe"
+       xxh3sum: b56a5c3b6f54e50a
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Hero's Hour"
    id: heros-hour
    provider: gog
