@@ -1627,6 +1627,28 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x86/libsteam_api.so
 
+ - name: "Heave Ho"
+   id: heave-ho
+   xxh3sum: 80e74b9d9f306847
+   provider: gog
+   platform: windows
+   exec: HeaveHo.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/905340/6ebb7416843b5d5c5432a0f46580a5a5eedbce29.ico"
+       xxh3sum: 86a6e926d621a7f5
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_heave_ho_versus.1.01_(40814).exe"
+       xxh3sum: d2071848b0368df1
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "Hero's Hour"
    id: heros-hour
    provider: gog
