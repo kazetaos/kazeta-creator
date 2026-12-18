@@ -552,6 +552,33 @@
      - uri: "https://github.com/EXOK/Celeste64/releases/download/v1.1.1/Celeste64-v1.1.1-Linux-x64.zip"
        xxh3sum: aabafab1f5ba8e69
 
+ - name: "Circuit Superstars"
+   id: circuit-superstars
+   steam_app_id: 1097130
+   xxh3sum: 3fc2294eb50dbd12
+   provider: steam
+   platform: windows
+   exec: circuit-superstars.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1097130/f2cc16ed64b2f0ca64b1e9ba84a0c7ed647ce5e0.ico"
+       xxh3sum: 33ac10113c321edd
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Circuit Superstars"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+         - circuit-superstars_Data/Plugins/x86_64/steam_api64.dll
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: circuit-superstars_Data/Plugins/x86_64/
+     - type: inline
+       destination: circuit-superstars_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Colt Canyon"
    id: colt-canyon
    provider: gog
