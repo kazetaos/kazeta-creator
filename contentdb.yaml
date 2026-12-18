@@ -343,6 +343,36 @@
        exclude:
          - .DS_Store
 
+ - name: "Blade of Darkness"
+   id: blade-of-darkness
+   xxh3sum: 52fc050a4b8c0483
+   provider: gog
+   platform: windows
+   exec: blade-of-darkness.bat
+   runtime: windows
+   post: | # use the icon from the GOG installer
+     magick 'goggame-1176525525.ico[2]' -strip org.kazeta.icon.png
+     rm goggame-1176525525.ico
+   sources:
+     - uri: "file://setup_blade_of_darkness_vsub29b_(64bit)_(63161)-1.bin"
+       xxh3sum: 01e134a1c9f4e110
+       process: false
+     - uri: "file://setup_blade_of_darkness_vsub29b_(64bit)_(63161).exe"
+       xxh3sum: 015eacc23bccd3cf
+       exclude:
+         - app
+         - classic # the original 2001 release, started from GOG Galaxy's second play task
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+     - uri: "file://setup_blade_of_darkness_vsub29b_(64bit)_(63161).exe"
+       xxh3sum: 015eacc23bccd3cf
+       include: app/goggame-1176525525.ico
+     - type: inline
+       destination: blade-of-darkness.bat
+       content: "cd blade\\bin\\bin\r\nBlade.exe\r\n"
+
  - name: "Blasphemous"
    id: blasphemous
    xxh3sum: bd5010f4d8e4e0e1
