@@ -1109,6 +1109,31 @@
          - Morrowind.exe
          - Morrowind.ini
 
+ - name: "ELDERBORN"
+   id: elderborn
+   xxh3sum: 8ab0d866f91ee6d6
+   provider: gog
+   platform: windows
+   exec: ELDERBORN.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/727850/391834d236ad77431eea50036fbcac44a0adb3b3.ico"
+       xxh3sum: 219455a7e44ff293
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_elderborn_109_(58263)-1.bin"
+       xxh3sum: eb1f90d92674a2e2
+       process: false
+     - uri: "file://setup_elderborn_109_(58263).exe"
+       xxh3sum: b86e1efe264f8466
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "ElecHead"
    id: elechead
    provider: gog
