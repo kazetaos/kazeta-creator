@@ -724,6 +724,27 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Death's Door"
+   id: deaths-door
+   provider: gog
+   platform: windows
+   xxh3sum: 8dd0d454e38b9045
+   exec: DeathsDoor.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/894020/182a6584afc204d7cc18faa20fa674031aabe675.ico"
+       xxh3sum: 051ff381e11e3656
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_deaths_door_1.1.5_(50052).exe"
+       xxh3sum: 50cdb8c28e6b7b59
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Denshattack!"
    id: denshattack
    xxh3sum: a9d689bb93017178
