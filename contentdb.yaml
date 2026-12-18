@@ -3776,6 +3776,51 @@
          - Thief The Dark Project
          - Thief Gold/OpenAL32.dll # Creative's OpenAL router, which finds no device in Wine; the runtime has OpenAL Soft
 
+ - name: "Thief 3: Deadly Shadows"
+   id: thief-3-deadly-shadows
+   xxh3sum: 1caf2322121a6c3c
+   provider: gog
+   platform: windows
+   exec: thief-deadly-shadows.bat
+   runtime: windows
+   ini:
+     user.ini:
+       Locale: {Language: English}
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/6980/40ccc051da3af954311b69dee46bf3405b863f74.ico"
+       xxh3sum: a90d87f24500108e
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_thief_-_deadly_shadows_1.1_(21683)-1.bin"
+       xxh3sum: 16e31cf7936db426
+       process: false
+     - uri: "file://setup_thief_-_deadly_shadows_1.1_(21683).exe"
+       xxh3sum: fb795e7d89f750a5
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - __support
+         - goggame.sdb
+         - readme.rtf
+         - manual.pdf
+         - eula.txt
+     - uri: "file://setup_thief_-_deadly_shadows_1.1_(21683).exe"
+       xxh3sum: fb795e7d89f750a5
+       include: __support/app/user.ini # GOG's install copies __support/app over the game
+     - type: inline
+       destination: thief-deadly-shadows.bat
+       content: "cd System\r\nt3.exe\r\n"
+     # what GOG's installer writes (goggame-1207659036.script), with the cart as the game's folder
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [Software\\Wow6432Node\\Ion Storm\\Thief - Deadly Shadows] 0
+         "ION_ROOT"="X:\\"
+         "SaveGamePath"="C:\\users\\steamuser\\Documents\\Thief - Deadly Shadows"
+
  - name: "Tinykin"
    id: tinykin
    provider: gog
