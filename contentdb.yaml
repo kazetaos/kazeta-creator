@@ -1168,6 +1168,30 @@
          - data/FEZ.bin.x86
          - data/lib
 
+ - name: "FINAL FANTASY VII"
+   id: final-fantasy-vii
+   xxh3sum: 6e04f6be2daf02a0
+   provider: gog
+   platform: windows
+   exec: FFVII.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/39140/16d1e8e7492f7c41cffb87537dbd04d90f4a2b47.ico"
+       xxh3sum: 9fd88a6a3cf7f64f
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_final_fantasy_vii_2.0_gog_v1_(88522)-1.bin"
+       xxh3sum: 692753b79929deee
+       process: false
+     - uri: "file://setup_final_fantasy_vii_2.0_gog_v1_(88522).exe"
+       xxh3sum: 951191a61000e671
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Flight Control HD"
    id: flight-control-hd
    steam_app_id: 62000
