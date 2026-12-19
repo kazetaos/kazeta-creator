@@ -3395,6 +3395,22 @@
          - __redist
          - tmp
 
+ - name: "Sable"
+   id: sable
+   xxh3sum: 7e74b874748dd521
+   provider: epic
+   platform: windows
+   exec: Sable.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/757310/5b4d2a0cd407f38e4be55143e0c826947e2f36c6.ico"
+       xxh3sum: d5a7157a2c7f3d04
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://Sable"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Sea of Stars"
    id: sea-of-stars
    provider: gog
