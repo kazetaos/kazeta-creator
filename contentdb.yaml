@@ -1234,20 +1234,6 @@
          - __redist
          - tmp
 
- - name: "ENDER LILIES: Quietus of the Knights"
-   id: ender-lilies-quietus-of-the-knights
-   xxh3sum: 9aeb3a40de2a4b45
-   provider: epic
-   platform: windows
-   exec: EnderLilies/Binaries/Win64/EnderLiliesEOS-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=7965f1986b164300886ff35757217f54 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=16a13f81a6dd49558b9ae9cc4537e5a7
-   runtime: windows
-   sources:
-     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1369630/813439442790a97241618c89215677990a32bf04.ico"
-       xxh3sum: 8cb82228eaac0cb7
-       include: 2
-       destination: org.kazeta.icon.png
-     - uri: "epic://EnderLilies"
-
  - name: "Evoland"
    id: evoland
    provider: gog
@@ -2903,22 +2889,6 @@
          - tmp
          - Engine/Extras/Redist
 
- - name: "Ogu and the Secret Forest"
-   id: ogu-and-the-secret-forest
-   xxh3sum: 7e5bf5a59f600205
-   provider: epic
-   platform: windows
-   exec: OguForest.exe
-   runtime: windows
-   sources:
-     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1985960/53b28eb747185680d04fb86d4947984b90b8fa34.ico"
-       xxh3sum: dc04a4fe4555a3fd
-       include: 0
-       destination: org.kazeta.icon.png
-     - uri: "epic://OguandtheSecretFores6K1u7"
-       exclude:
-         - UnityCrashHandler64.exe
-
  - name: "Ooo"
    id: ooo
    provider: steam
@@ -4458,23 +4428,6 @@
          - goggame*
          - __redist
          - tmp
-
- - name: "Voidwrought"
-   id: voidwrought
-   xxh3sum: 6a4649675908f68f
-   provider: epic
-   platform: windows
-   exec: Voidwrought.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=270094e9e9da4cdcadbeef8d59e9e444 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=1c6e13038e00432ba0a3c11bb85d1d5f
-   runtime: windows
-   sources:
-     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2014550/6f9f43270e6569a28e9434f95a55919622c637ba.ico"
-       xxh3sum: 3d92c567f6f65bc5
-       include: 0
-       destination: org.kazeta.icon.png
-     - uri: "epic://VoidwroughtFq9Qv"
-       exclude:
-         - UnityCrashHandler64.exe
-         - Voidwrought_BurstDebugInformation_DoNotShip
 
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
