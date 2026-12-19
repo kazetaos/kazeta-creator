@@ -3584,6 +3584,23 @@
          - "Base/Platforms/Windows/audio/Russian"
          - "Base/Platforms/Windows/audio/Spanish(Spain)"
 
+ - name: "Sine Mora EX"
+   id: sine-mora-ex
+   xxh3sum: 81f4a8eb0f361831
+   provider: amazon
+   platform: windows
+   exec: SineMoraEX.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/606730/2f280c5e3d71e4994aa394e152cca1d9604fc487.ico"
+       xxh3sum: d7c52e365573ca65
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Sine Mora EX"
+       exclude:
+         - dependencies
+         - fuel.json
+
  - name: "SkyDrift Infinity"
    id: skydrift-infinity
    provider: gog
