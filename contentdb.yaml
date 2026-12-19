@@ -1331,6 +1331,22 @@
          - Endling.exe
          - dependencies
 
+ - name: "Escape Academy"
+   id: escape-academy
+   xxh3sum: 786131167b7e250b
+   provider: epic
+   platform: windows
+   exec: '"Escape Academy.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1812090/c00e60980cbcf63638f72eff62494376cefd1e71.ico"
+       xxh3sum: ea7fab963a69b343
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://EscapeAcademyOcy7i"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Evoland"
    id: evoland
    provider: gog
