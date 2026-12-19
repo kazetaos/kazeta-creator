@@ -1753,6 +1753,26 @@
        xxh3sum: c843adc50e257886
        include: NoDRM-Linux/Builds/NoDRM/Linux/Release/*
 
+ - name: "The Gap"
+   id: the-gap
+   xxh3sum: 4ee3fba46c3f704a
+   provider: amazon
+   platform: windows
+   exec: TheGap/Binaries/Win64/TheGap-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1458300/0697df337f39280d407c75ee7b17651fda3fe3ab.ico"
+       xxh3sum: 3f811a95ed49c583
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "amazon://The Gap"
+       exclude:
+         - fuel.json
+         - dependencies
+         - TheGap.exe
+         - "*.pdb"
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "Gato Roboto"
    id: gato-roboto
    provider: gog
