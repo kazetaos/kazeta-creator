@@ -3841,6 +3841,22 @@
          - __redist
          - tmp
 
+ - name: "SLUDGE LIFE"
+   id: sludge-life
+   xxh3sum: e404125a381cce89
+   provider: epic
+   platform: windows
+   exec: SludgeLife.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1144770/f98e647748e7a48fbe4b53d90bf8d5b1440ca039.ico"
+       xxh3sum: ebf492cec58ff560
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://SludgeLife"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Snakebird Complete"
    id: snakebird-complete
    provider: epic
