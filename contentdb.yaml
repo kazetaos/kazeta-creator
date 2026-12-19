@@ -4761,6 +4761,20 @@
         - __redist
         - tmp
 
+ - name: "Windbound"
+   id: windbound
+   xxh3sum: d7883d2fe0d3e70c
+   provider: epic
+   platform: windows
+   exec: Windbound.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=a95bf4df6627431ca5baff8173c59635 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=a47cb01bef994749ac731aa3366796e8
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1162130/45a085b1f175e0735ad96d3f5a93b5fadc2d09b8.ico"
+       xxh3sum: 50e674b667eec1bf
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://Windbound"
+
  - name: "Windows Runtime 2.0"
    id: windows-2.0
    kind: runtime
