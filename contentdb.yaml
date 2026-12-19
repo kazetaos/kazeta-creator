@@ -4412,6 +4412,23 @@
          - __redist
          - tmp
 
+ - name: "Voidwrought"
+   id: voidwrought
+   xxh3sum: 6a4649675908f68f
+   provider: epic
+   platform: windows
+   exec: Voidwrought.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=270094e9e9da4cdcadbeef8d59e9e444 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=1c6e13038e00432ba0a3c11bb85d1d5f
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2014550/6f9f43270e6569a28e9434f95a55919622c637ba.ico"
+       xxh3sum: 3d92c567f6f65bc5
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://VoidwroughtFq9Qv"
+       exclude:
+         - UnityCrashHandler64.exe
+         - Voidwrought_BurstDebugInformation_DoNotShip
+
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
    provider: gog
