@@ -4068,6 +4068,20 @@
      - uri: "steam://Sega Classics"
        include: "uncompressed ROMs/SONIC2_W.68K"
 
+ - name: "The Spectrum Retreat"
+   id: the-spectrum-retreat
+   xxh3sum: 52f09a6853e5e927
+   provider: epic
+   platform: windows
+   exec: Spectrum.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/763250/fef8885154cca858ca967c0484c188f03fc381f7.ico"
+       xxh3sum: 162db663b85d0105
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "epic://TheSpectrumRetreat"
+
  - name: "Spelunky"
    id: spelunky
    provider: gog
