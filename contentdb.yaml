@@ -3710,6 +3710,36 @@
          - UninstallEOSServices.bat
          - Manifest_DebugFiles_Win64.txt
 
+ - name: "Shadows: Awakening"
+   id: shadows-awakening
+   xxh3sum: 4541209da40424ab
+   provider: gog
+   platform: windows
+   exec: shadows.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/585450/fd4c890237c7546fe7574c8c5304b6cf1ab0c4b9.ico"
+       xxh3sum: 2252652a6774b330
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_shadows_awakening_1.31_(64bit)_(25697)-1.bin"
+       xxh3sum: 0ad4ce38665abc7a
+       process: false
+     - uri: "file://setup_shadows_awakening_1.31_(64bit)_(25697)-2.bin"
+       xxh3sum: e9c94c91af843bf4
+       process: false
+     - uri: "file://setup_shadows_awakening_1.31_(64bit)_(25697)-3.bin"
+       xxh3sum: 6da145393dca7358
+       process: false
+     - uri: "file://setup_shadows_awakening_1.31_(64bit)_(25697).exe"
+       xxh3sum: 33674810263446c3
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Shovel Knight: Treasure Trove"
    id: shovel-knight-treasure-trove
    provider: humble
