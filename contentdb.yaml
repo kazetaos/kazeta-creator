@@ -2920,6 +2920,22 @@
        type: zip
        include: steam_api.dll
 
+ - name: "Murder by Numbers"
+   id: murder-by-numbers
+   xxh3sum: 83e4a64e4089dcbb
+   provider: epic
+   platform: windows
+   exec: MurderByNumbers.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1140290/8ac19cd31343d68052d8c2c0d7445532c6a10b23.ico"
+       xxh3sum: e6d5e245a0d35d1c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://MurderByNumbers"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Nanosaur"
    id: nanosaur
    provider: github
