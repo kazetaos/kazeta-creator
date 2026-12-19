@@ -5528,3 +5528,29 @@
          - tmp
          - UnityCrashHandler32.exe
 
+ - name: "Yooka-Laylee and the Impossible Lair"
+   id: yooka-laylee-and-the-impossible-lair
+   xxh3sum: 0e19a55342dc0f15
+   provider: gog
+   platform: windows
+   exec: YLILWin64.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/846870/e0e239d301f79a84fe89a202a1d7c87ad1c859f7.ico"
+       xxh3sum: 5da65198c1c923ce
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_yooka-laylee_and_the_impossible_lair_28130_(37424)-1.bin"
+       xxh3sum: 51282faa5e8b2361
+       process: false
+     - uri: "file://setup_yooka-laylee_and_the_impossible_lair_28130_(37424)-2.bin"
+       xxh3sum: a47417afe8e18c30
+       process: false
+     - uri: "file://setup_yooka-laylee_and_the_impossible_lair_28130_(37424).exe"
+       xxh3sum: 9420181829e89164
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
