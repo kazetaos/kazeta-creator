@@ -1858,6 +1858,36 @@
        exclude:
          - DXMin
 
+ - name: "The Gunk"
+   id: the-gunk
+   xxh3sum: dee56abd6c50adef
+   provider: gog
+   platform: windows
+   exec: Dust/Binaries/Win64/Dust-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1087760/7fd26daa42546ce195cf37e3fd258ce5a5354139.ico"
+       xxh3sum: 60a8eaea226cf33a
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_the_gunk_1014.1.6.0_(74937)-1.bin"
+       xxh3sum: d6d1eba1033db561
+       process: false
+     - uri: "file://setup_the_gunk_1014.1.6.0_(74937)-2.bin"
+       xxh3sum: 4771f3a0b22c311d
+       process: false
+     - uri: "file://setup_the_gunk_1014.1.6.0_(74937).exe"
+       xxh3sum: c03f92816db3b18e
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - Dust.exe
+         - Engine/Extras/Redist
+         - Engine/Binaries/Win64/CrashReportClient.exe
+
  - name: "Gurumin: A Monstrous Adventure"
    id: gurumin
    provider: gog
