@@ -645,6 +645,25 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXss.so.1*
        destination: lib/
 
+ - name: "Caravan SandWitch"
+   id: caravan-sandwitch
+   xxh3sum: 2f346e526ff552ac
+   provider: amazon
+   platform: windows
+   exec: CaravanSandWitch/Binaries/Win64/CaravanSandWitch-Win64-Shipping.exe PCStore=NoStore
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1582650/03249ab1d519f07deae48da05b06af6ab0e2daeb.ico"
+       xxh3sum: e7cebf71f57e0269
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Caravan SandWitch"
+       exclude:
+         - fuel.json
+         - dependencies
+         - CaravanSandWitch.exe
+         - "*.lnk"
+
  - name: "Cat Quest"
    id: cat-quest
    provider: epic
