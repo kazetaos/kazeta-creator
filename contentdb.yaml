@@ -2889,6 +2889,22 @@
          - tmp
          - Engine/Extras/Redist
 
+ - name: "Ogu and the Secret Forest"
+   id: ogu-and-the-secret-forest
+   xxh3sum: 7e5bf5a59f600205
+   provider: epic
+   platform: windows
+   exec: OguForest.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1985960/53b28eb747185680d04fb86d4947984b90b8fa34.ico"
+       xxh3sum: dc04a4fe4555a3fd
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://OguandtheSecretFores6K1u7"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Ooo"
    id: ooo
    provider: steam
