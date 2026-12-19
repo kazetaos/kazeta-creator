@@ -1130,6 +1130,24 @@
          - __redist
          - tmp
 
+ - name: "Dread Templar"
+   id: dread-templar
+   xxh3sum: 3a9f2c30e8abf592
+   provider: amazon
+   platform: windows
+   exec: DreadTemplar.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1334730/7d0bb66fe13dac4db30406eae0d8d39bdb43155d.ico"
+       xxh3sum: 283b7aa5bbd50d57
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Dread Templar"
+       exclude:
+         - fuel.json
+         - UnityCrashHandler64.exe
+         - dependencies
+
  - name: "DREDGE"
    id: dredge
    xxh3sum: 31bd3fc98698d022
