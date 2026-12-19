@@ -2076,6 +2076,34 @@
          - HorizonChase_Data
          - HorizonChase.x86_64
 
+ - name: "THE HOUSE OF THE DEAD: Remake"
+   id: the-house-of-the-dead-remake
+   xxh3sum: fb1b535bca8d6860
+   provider: gog
+   platform: windows
+   exec: '"The House of the Dead Remake.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1694600/2253f2af33f3e42bda7f64d64fde979cfd962abe.ico"
+       xxh3sum: 1875904a05edb5f8
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_the_house_of_the_dead_remake_1.1.3_(57082)-1.bin"
+       xxh3sum: 5063ab1239df422f
+       process: false
+     - uri: "file://setup_the_house_of_the_dead_remake_1.1.3_(57082)-2.bin"
+       xxh3sum: 48105b06e1db0f44
+       process: false
+     - uri: "file://setup_the_house_of_the_dead_remake_1.1.3_(57082).exe"
+       xxh3sum: cb199f8b1dbdb301
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - UnityCrashHandler64.exe
+
  - name: "INSIDE"
    id: inside
    xxh3sum: a31b58cd7190c2af
