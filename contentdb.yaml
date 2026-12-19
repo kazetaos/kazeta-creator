@@ -747,6 +747,23 @@
        include: steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "Creature in the Well"
+   id: creature-in-the-well
+   xxh3sum: 33fd31ea95a9c0f3
+   provider: epic
+   platform: windows
+   exec: CITW/Binaries/Win64/CITW-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/852300/c7ff05dc3d73623f36cd5f3e62c9c1b1630acad7.ico"
+       xxh3sum: a70453874b36331c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://CreatureintheWell"
+       exclude:
+         - CITW/Binaries/Win64/*.pdb
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "Cuphead"
    id: cuphead
    provider: steam
