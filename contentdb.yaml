@@ -2546,6 +2546,22 @@
        xxh3sum: 0fb1940d834cd0cc
        destination: org.kazeta.icon.png
 
+ - name: "Max: The Curse of Brotherhood"
+   id: max-the-curse-of-brotherhood
+   xxh3sum: 745c05007dcbfdbb
+   provider: amazon
+   platform: windows
+   exec: max_build_DRM_0.4.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/255390/5d51c8008bc67d45c16f0c19a097fd07c34b866f.ico"
+       xxh3sum: 8531db87b5f32669
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Max: The Curse of Brotherhood"
+       exclude:
+         - fuel.json
+
  - name: "Mina the Hollower"
    id: mina-the-hollower
    provider: humble
