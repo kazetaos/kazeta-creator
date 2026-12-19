@@ -4065,6 +4065,33 @@
      - uri: "steam://Sega Classics"
        include: "uncompressed ROMs/STREETS2_U.68K"
 
+ - name: "Styx: Master of Shadows"
+   id: styx-master-of-shadows
+   xxh3sum: 025654aa017cdda0
+   provider: gog
+   platform: windows
+   exec: Binaries/Win64/StyxGame.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/242640/6e804d827bf521499d1dfa39bb49b90df74da8f8.ico"
+       xxh3sum: 28d516da732a36c9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_styx_master_of_shadows_1.02_(64bit)_(35532)-1.bin"
+       xxh3sum: 9a8e819bf4001496
+       process: false
+     - uri: "file://setup_styx_master_of_shadows_1.02_(64bit)_(35532)-2.bin"
+       xxh3sum: b58151117019dc3c
+       process: false
+     - uri: "file://setup_styx_master_of_shadows_1.02_(64bit)_(35532).exe"
+       xxh3sum: c6710a1a98fa3cf4
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "The Talos Principle: Gold Edition"
    id: talos-principle
    provider: gog
