@@ -1672,6 +1672,23 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Giana Sisters: Twisted Dreams"
+   id: giana-sisters-twisted-dreams
+   xxh3sum: 8fe5811d332c1e88
+   provider: amazon
+   platform: windows
+   exec: GSGameExe.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/223220/53ee7cf114857734cee435edf643a0b551b30612.ico"
+       xxh3sum: dc17f42e54f2f2d9
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Giana Sisters: Twisted Dreams"
+       exclude:
+         - dependencies
+         - fuel.json
+
  - name: "Grapple Dog"
    id: grapple-dog
    provider: steam
