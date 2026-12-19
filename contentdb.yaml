@@ -3533,6 +3533,24 @@
          - __redist
          - tmp
 
+ - name: "Projection: First Light"
+   id: projection-first-light
+   xxh3sum: 1379d01a4230ee24
+   provider: amazon
+   platform: windows
+   exec: Projection.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/726490/a7b42844d3b4b9fc0af39290e94d340252951c51.ico"
+       xxh3sum: ef708409f648f308
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Projection: First Light"
+       exclude:
+         - fuel.json
+         - dependencies
+         - UnityCrashHandler64.exe
+
  - name: "Pumpkin Jack"
    id: pumpkin-jack
    provider: gog
