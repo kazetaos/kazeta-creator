@@ -3485,6 +3485,25 @@
      - uri: "file://a-short-hike-linux-latest.zip"
        xxh3sum: 980a3413d751ba35
 
+ - name: "Severed Steel"
+   id: severed-steel
+   xxh3sum: 81a525ae83986706
+   provider: epic
+   platform: windows
+   exec: ThankYouVeryCool/Binaries/Win64/ThankYouVeryCool-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=7179f095efcc4f92a950a6d9dbd9c602 -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=5db7394e65044dd1bb083ee983e2b3a5
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1227690/73d5693c548d161b5151d5c7d868a02751422ef9.ico"
+       xxh3sum: 4e03bd433c1a0cf4
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://SeveredSteel"
+       exclude:
+         - EpicOnlineServicesInstaller.exe
+         - InstallEOSServices.bat
+         - UninstallEOSServices.bat
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "Shovel Knight: Treasure Trove"
    id: shovel-knight-treasure-trove
    provider: humble
