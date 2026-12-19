@@ -2163,6 +2163,40 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "INDUSTRIA"
+   id: industria
+   xxh3sum: 0d2f28bad3167131
+   provider: gog
+   platform: windows
+   exec: Industria/Binaries/Win64/Industria-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2154070/9cb6cdf60cf5a015408e0fcb43475f7373f59c60.ico"
+       xxh3sum: f1ec0f130d7c848a
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_industria_1.3.2_(72515)-1.bin"
+       xxh3sum: 5afa48ed8a51bf54
+       process: false
+     - uri: "file://setup_industria_1.3.2_(72515)-2.bin"
+       xxh3sum: 363477827c223512
+       process: false
+     - uri: "file://setup_industria_1.3.2_(72515)-3.bin"
+       xxh3sum: ca3e310ebefdad97
+       process: false
+     - uri: "file://setup_industria_1.3.2_(72515).exe"
+       xxh3sum: 086302164695f838
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - Industria.exe
+         - IndustriaLauncher.exe
+         - Engine/Extras/Redist
+         - Engine/Binaries/Win64/CrashReportClient.exe
+
  - name: "INSIDE"
    id: inside
    xxh3sum: a31b58cd7190c2af
