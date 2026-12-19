@@ -4168,6 +4168,36 @@
          - data/noarch/game/install.sh
          - data/noarch/game/readme.txt
 
+ - name: "Stray Gods: The Roleplaying Musical"
+   id: stray-gods-the-roleplaying-musical
+   xxh3sum: c1199f4d59d480fd
+   provider: gog
+   platform: windows
+   exec: Chorus/Binaries/Win64/ChorusGOG-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1920780/a0a8356943e457aa98c9f69bd946d9c68aaf7df0.ico"
+       xxh3sum: 7c5919fc0e1fcf00
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_stray_gods_the_roleplaying_musical_8864_(64bit)_(87337)-1.bin"
+       xxh3sum: 0af3a7e8baa41e24
+       process: false
+     - uri: "file://setup_stray_gods_the_roleplaying_musical_8864_(64bit)_(87337)-2.bin"
+       xxh3sum: 267a48ffaa54e79d
+       process: false
+     - uri: "file://setup_stray_gods_the_roleplaying_musical_8864_(64bit)_(87337).exe"
+       xxh3sum: f1913475dfac0b15
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - StrayGods.exe
+         - Engine/Extras/Redist
+         - Engine/Binaries/Win64/CrashReportClient.exe
+
  - name: "Streets of Rage 2"
    id: streets-of-rage-2
    provider: steam
