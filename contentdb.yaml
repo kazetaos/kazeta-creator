@@ -3816,6 +3816,23 @@
          - app/Spelunky.exe
          - app/fmodex.dll
 
+ - name: "Spirit of the North"
+   id: spirit-of-the-north
+   xxh3sum: a2427ee3821ef336
+   provider: epic
+   platform: windows
+   exec: Infused/Binaries/Win64/Infused-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=d2d941e5c1ec44ae9e87e9e7cdddf1dd -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=6098a8c7375c43458a22163a637c0c2f
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1213700/bfa7be037533ba71c3f1e09b73888ad03ff4bac0.ico"
+       xxh3sum: 4a65b5904a6a4cad
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://SpiritoftheNorth1sjns"
+       exclude:
+         - Infused/Binaries/Win64/*.pdb
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "STAR WARS Episode I: Racer"
    id: star-wars-episode-i-racer
    provider: gog
