@@ -1384,6 +1384,24 @@
          - "*.pdb"
          - Manifest_DebugFiles_Win64.txt
 
+ - name: "Everdream Valley"
+   id: everdream-valley
+   xxh3sum: f438e04f291e3378
+   provider: amazon
+   platform: windows
+   exec: '"Everdream Valley.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1403650/03a8055b7f15516d739109e6d518a7c7da1fa7c2.ico"
+       xxh3sum: 1fef093bd504865b
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Everdream Valley"
+       exclude:
+         - fuel.json
+         - dependencies
+         - UnityCrashHandler*.exe
+
  - name: "Evoland"
    id: evoland
    provider: gog
