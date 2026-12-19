@@ -4157,6 +4157,24 @@
          - Infused/Binaries/Win64/*.pdb
          - Manifest_DebugFiles_Win64.txt
 
+ - name: "Spitlings"
+   id: spitlings
+   xxh3sum: cdbde6dd73d5af0d
+   provider: amazon
+   platform: windows
+   exec: Spitlings.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1002000/7bbd9a99e5d086561781b8fe16cf672764951d9a.ico"
+       xxh3sum: 3e8151be045c4fe1
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Spitlings"
+       exclude:
+         - fuel.json
+         - dependencies
+         - UnityCrashHandler64.exe
+
  - name: "STAR WARS Episode I: Racer"
    id: star-wars-episode-i-racer
    provider: gog
