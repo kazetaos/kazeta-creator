@@ -2374,6 +2374,22 @@
        include: release/regular/x64/libsteam_api.so
        destination: JSB_Data/Plugins/
 
+ - name: "Kao the Kangaroo"
+   id: kao-the-kangaroo
+   xxh3sum: 1625a0164d9e9e96
+   provider: epic
+   platform: windows
+   exec: KaoDRMFree/Binaries/Win64/Kao-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1370140/a385615c971ab41d29ee300ca3fb540766952a24.ico"
+       xxh3sum: a8b4aaacd2c88f4d
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://KaotheKangarooZHs8t"
+       exclude:
+         - "Kao the Kangaroo.exe"
+
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
    xxh3sum: 3f4a29465dc75ad3
