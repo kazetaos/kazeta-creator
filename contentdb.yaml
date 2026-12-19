@@ -561,6 +561,22 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Boomerang Fu"
 
+ - name: "Botany Manor"
+   id: botany-manor
+   xxh3sum: afd7be42769d68ba
+   provider: epic
+   platform: windows
+   exec: '"Botany Manor.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1425350/d56085488ffa5b071e6d88ef18409e6e6794a29a.ico"
+       xxh3sum: 3455cec188da0547
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://BotanyManorRUzaT"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Braid, Anniversary Edition"
    id: braid-anniversary-edition
    xxh3sum: 5d31640098d25641
