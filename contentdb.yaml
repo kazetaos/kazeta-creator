@@ -1758,6 +1758,22 @@
        exclude:
          - DXMin
 
+ - name: "Guacamelee! Super Turbo Championship Edition"
+   id: guacamelee-super-turbo-championship-edition
+   xxh3sum: abf5c61e1db56b37
+   provider: epic
+   platform: windows
+   exec: Game.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/275390/cb81b8ffef355ca182c3cd95653550814b6d7d25.ico"
+       xxh3sum: a108f0e76da8d8aa
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://GuacameleeSTCE"
+       exclude:
+         - DXMin
+
  - name: "Gurumin: A Monstrous Adventure"
    id: gurumin
    provider: gog
