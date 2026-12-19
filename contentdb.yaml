@@ -4318,6 +4318,24 @@
          - Transistor
          - Transistor.bin.x86
 
+ - name: "Trinity Fusion"
+   id: trinity-fusion
+   xxh3sum: 588a3fcc61ce8a35
+   provider: amazon
+   platform: windows
+   exec: '"Trinity Fusion.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1911360/067e69a9b0e4fad9a96858918556a7dc0bebb4ee.ico"
+       xxh3sum: 19a9d3e4265f36bf
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Trinity Fusion"
+       exclude:
+         - fuel.json
+         - UnityCrashHandler64.exe
+         - dependencies
+
  - name: "Trombone Champ"
    id: trombone-champ
    steam_app_id: 1059990
