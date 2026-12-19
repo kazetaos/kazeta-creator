@@ -4849,6 +4849,20 @@
          - __redist
          - tmp
 
+ - name: "The Vanishing of Ethan Carter"
+   id: the-vanishing-of-ethan-carter
+   xxh3sum: ebcf5e699d6bd77d
+   provider: epic
+   platform: windows
+   exec: Binaries/Win64/AstronautsGame-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/258520/d2e02ce83cbcb621e3c6349fd9ecc68c1ef8550d.ico"
+       xxh3sum: 8e01b72a87a05a57
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://TheVanishingofEthanCarter"
+
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
    provider: gog
