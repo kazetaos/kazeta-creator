@@ -3987,6 +3987,36 @@
          "Installed"=dword:00000001
          "Magic"=dword:00599925
 
+ - name: "STAR WARS: Bounty Hunter"
+   id: star-wars-bounty-hunter
+   xxh3sum: b5f1c8ea258c7f3a
+   provider: gog
+   platform: windows
+   exec: TangoPC.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2419090/7b553f836f24b5b8a78f58f97a72b2cc07fb090e.ico"
+       xxh3sum: aeae02224f1e2b28
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_star_warstm_bounty_huntertm_1.1_patch_2_gog_(78584)-1.bin"
+       xxh3sum: d9a8e3cbcb7058e5
+       process: false
+     - uri: "file://setup_star_warstm_bounty_huntertm_1.1_patch_2_gog_(78584)-2.bin"
+       xxh3sum: f2958369fe75b467
+       process: false
+     - uri: "file://setup_star_warstm_bounty_huntertm_1.1_patch_2_gog_(78584)-3.bin"
+       xxh3sum: f634fe7067f49cc6
+       process: false
+     - uri: "file://setup_star_warstm_bounty_huntertm_1.1_patch_2_gog_(78584).exe"
+       xxh3sum: 082904ebfe686c27
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "STAR WARS: Rogue Squadron 3D"
    id: rogue-squadron-3d
    provider: gog
