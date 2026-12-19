@@ -598,6 +598,22 @@
        destination: org.kazeta.icon.png
      - uri: "epic://CatQuest"
 
+ - name: "Cat Quest II"
+   id: cat-quest-ii
+   xxh3sum: b3f521ca3f724dd5
+   provider: epic
+   platform: windows
+   exec: '"Cat Quest II.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/914710/621e07114a5cdf8309a93b5fa6a2d5da28674c0f.ico"
+       xxh3sum: b3bc3974399306ff
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://CatQuestII"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "COCOON"
    id: cocoon
    provider: epic
