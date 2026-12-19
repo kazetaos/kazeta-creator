@@ -2483,6 +2483,24 @@
        exclude:
          - "Kao the Kangaroo.exe"
 
+ - name: "Labyrinth City: Pierre the Maze Detective"
+   id: labyrinth-city-pierre-the-maze-detective
+   xxh3sum: 7f98d19961e47353
+   provider: amazon
+   platform: windows
+   exec: labyrinthCity_0-22-9.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1421790/b3e608f43ee7559bc2662778f217b77a442a16ad.ico"
+       xxh3sum: 93277f8bb51e34d0
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Labyrinth City: Pierre the Maze Detective"
+       exclude:
+         - fuel.json
+         - dependencies
+         - UnityCrashHandler64.exe
+
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
    xxh3sum: 3f4a29465dc75ad3
