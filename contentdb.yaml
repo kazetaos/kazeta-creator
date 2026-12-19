@@ -1252,6 +1252,24 @@
          - __redist
          - tmp
 
+ - name: "Endling: Extinction is Forever"
+   id: endling-extinction-is-forever
+   xxh3sum: 0f4402be37b3ee0c
+   provider: amazon
+   platform: windows
+   exec: Endling/Binaries/Win64/Endling-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/898890/c48826c22a3b2d2cbf766bdd7d4fc4365ae06493.ico"
+       xxh3sum: 9cb911f1a72acb00
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "amazon://Endling: Extinction is Forever"
+       exclude:
+         - fuel.json
+         - Endling.exe
+         - dependencies
+
  - name: "Evoland"
    id: evoland
    provider: gog
