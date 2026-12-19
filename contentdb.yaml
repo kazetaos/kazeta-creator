@@ -1974,6 +1974,26 @@
          - app/__support
          - app/webcache.zip
 
+ - name: "GYLT"
+   id: gylt
+   xxh3sum: 710cfa24e6a19933
+   provider: amazon
+   platform: windows
+   exec: Gylt/Binaries/Win64/Gylt-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2206210/96b66e636541d681629170f2375f2db30b6f2b1c.ico"
+       xxh3sum: 261589cf22d2e39b
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "amazon://GYLT"
+       exclude:
+         - fuel.json
+         - dependencies
+         - Gylt.exe
+         - "*.pdb"
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "Hades"
    id: hades
    provider: steam
