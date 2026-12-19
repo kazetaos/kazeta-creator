@@ -800,6 +800,24 @@
        destination: circuit-superstars_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
 
+ - name: "The Collage Atlas"
+   id: the-collage-atlas
+   xxh3sum: 5919cbe7622f1145
+   provider: amazon
+   platform: windows
+   exec: thecollageatlas.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2581960/3f8f9baefb162188266d8d98e6a4dab608f3b228.ico"
+       xxh3sum: fff22cfd3a9c62f2
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "amazon://The Collage Atlas"
+       exclude:
+         - fuel.json
+         - dependencies
+         - UnityCrashHandler64.exe
+
  - name: "Colt Canyon"
    id: colt-canyon
    provider: gog
