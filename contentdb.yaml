@@ -4185,6 +4185,20 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Turnip Boy Robs a Bank"
+   id: turnip-boy-robs-a-bank
+   xxh3sum: e63ff82e66155991
+   provider: epic
+   platform: windows
+   exec: '"Turnip Boy Robs a Bank.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2097230/3c50e7b5f19acbec93260c6b4019da7ef443e6da.ico"
+       xxh3sum: 08286c91aad4170d
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://TurnipBoyRobsaBankgouFf"
+
  - name: "Turok"
    id: turok
    provider: gog
