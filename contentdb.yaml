@@ -2488,6 +2488,20 @@
        include: release/steamclient_experimental/steamclient64.dll # the loader refuses to start without it
        destination: goldberg_steamclient64.dll
 
+ - name: "Mark of the Deep"
+   id: mark-of-the-deep
+   xxh3sum: ee2a00bcb14b5886
+   provider: epic
+   platform: windows
+   exec: MarkOfTheDeep/Binaries/Win64/MarkOfTheDeep-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1933370/0d04331d18c2d17659b43d41786fe6fa04aba4e3.ico"
+       xxh3sum: 7378289d1b815c36
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "epic://MarkoftheDeepFLAf5"
+
  - name: "MARVEL Cosmic Invasion"
    id: marvel-cosmic-invasion
    xxh3sum: b31b5538375e6fcc
