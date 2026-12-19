@@ -266,6 +266,22 @@
        skip:
          - Add64Bit_Reg # a VBScript writing the keys for 64-bit games (in the 64-bit registry view)
 
+ - name: "Beacon Pines"
+   id: beacon-pines
+   xxh3sum: adecd73df1721e42
+   provider: epic
+   platform: windows
+   exec: '"Beacon Pines.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1269640/cd71555f058ce92e72d6e549ef27aeff10bab12a.ico"
+       xxh3sum: ef0b6bc2e232cb54
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://BeaconPinesFlvcp"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Berserk Boy"
    id: berserk-boy
    provider: gog
