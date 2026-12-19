@@ -1331,6 +1331,22 @@
          - data/FEZ.bin.x86
          - data/lib
 
+ - name: "Figment 2: Creed Valley"
+   id: figment-2-creed-valley
+   xxh3sum: 4585bd8da3d4ec81
+   provider: epic
+   platform: windows
+   exec: '"Figment 2.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1085220/c9e9bec81bdf544306104876a3574c261234f7a9.ico"
+       xxh3sum: 8675d61cafb0871b
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://Figment2CreedValley"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "FINAL FANTASY VII"
    id: final-fantasy-vii
    xxh3sum: 6e04f6be2daf02a0
