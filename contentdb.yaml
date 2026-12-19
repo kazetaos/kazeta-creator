@@ -1347,6 +1347,24 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "The Eternal Cylinder"
+   id: the-eternal-cylinder
+   xxh3sum: 651342fc0c0e16a6
+   provider: epic
+   platform: windows
+   exec: TheEternalCylinder/Binaries/Win64/TheEternalCylinder-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/865680/cfb463cf6f1e87f4bf3a6b3e7d5bd5a858967151.ico"
+       xxh3sum: 8b4ae96e8e14813b
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "epic://TheEternalCylinder"
+       exclude:
+         - TheEternalCylinder.exe
+         - "*.pdb"
+         - Manifest_DebugFiles_Win64.txt
+
  - name: "Evoland"
    id: evoland
    provider: gog
