@@ -3487,6 +3487,33 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Neon Abyss"
+   id: neon-abyss
+   xxh3sum: 1c87de4a146788d4
+   provider: steam
+   platform: windows
+   exec: NeonAbyss.exe
+   runtime: windows
+   steam_app_id: 788100
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/788100/59c54db18469733b3f8ca84e1d34f3eebe7d66c4.ico"
+       xxh3sum: 880f7c353b299225
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Neon Abyss"
+       exclude: NeonAbyss_Data/Plugins/steam_api64.dll
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: NeonAbyss_Data/Plugins/
+     - type: inline
+       destination: NeonAbyss_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: NeonAbyss_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "New Super Lucky's Tale"
    id: new-super-luckys-tale
    provider: steam
