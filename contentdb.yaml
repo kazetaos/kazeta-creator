@@ -3587,7 +3587,7 @@
 
  - name: "OlliOlli World"
    id: olliolli-world
-   xxh3sum: ef9c9ba2edc60444
+   xxh3sum: f789589c6a536228
    provider: steam
    platform: windows
    exec: '"OlliOlli World.exe"'
@@ -3613,6 +3613,9 @@
      - type: inline
        destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
 
  - name: "Ooo"
    id: ooo
