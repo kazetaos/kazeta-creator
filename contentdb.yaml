@@ -744,6 +744,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Cavern of Dreams"
+   id: cavern-of-dreams
+   xxh3sum: e7eaaf14b07b6a6b
+   provider: steam
+   platform: windows
+   exec: '"Cavern of Dreams.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2059660/0ec8436addaa412109d37ceaf7b3c5de70acafbb.ico"
+       xxh3sum: aef11f5579417923
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Cavern of Dreams"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "COCOON"
    id: cocoon
    provider: epic
