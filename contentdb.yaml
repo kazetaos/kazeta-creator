@@ -5126,6 +5126,22 @@
          - __redist
          - tmp
 
+ - name: "Toree 2"
+   id: toree-2
+   xxh3sum: 48e01bb142a4353f
+   provider: steam
+   platform: windows
+   exec: Toree2.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1722620/58d74f77231b4bb7faf14de2488af930a393b38f.ico"
+       xxh3sum: 99cd70849e934346
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Toree 2"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Transistor"
    id: transistor
    provider: steam
