@@ -2983,6 +2983,22 @@
        destination: Lumines-remastered_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
 
+ - name: "Lunistice"
+   id: lunistice
+   xxh3sum: 79239539bb6d90bc
+   provider: steam
+   platform: windows
+   exec: Lunistice.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1701800/a0c64aaf7ab6b400c0210c2d16606fff34c40e4a.ico"
+       xxh3sum: 0678c54e92593c54
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Lunistice"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Magicka"
    id: magicka
    provider: steam
