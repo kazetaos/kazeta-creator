@@ -4642,6 +4642,25 @@
          - __redist
          - tmp
 
+ - name: "Supraland"
+   id: supraland
+   xxh3sum: 1813d53777f24932
+   provider: steam
+   platform: windows
+   exec: Supraland/Binaries/Win64/Supraland-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/813630/061639646c037b742f969cd3132735a826636475.ico"
+       xxh3sum: e52f8cddd68b37e8
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Supraland"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - Supraland.exe
+         - '*.pdb'
+
  - name: "The Talos Principle: Gold Edition"
    id: talos-principle
    provider: gog
