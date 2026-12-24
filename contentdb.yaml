@@ -2554,6 +2554,22 @@
          - dependencies
          - UnityCrashHandler64.exe
 
+ - name: "Lacuna"
+   id: lacuna
+   xxh3sum: 101f02134c0e9702
+   provider: steam
+   platform: windows
+   exec: Lacuna.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1364100/114e85b4fb7f93d317e9e40a308ddf93cb7fbe79.ico"
+       xxh3sum: 38eed7431217455c
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Lacuna"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
    xxh3sum: 3f4a29465dc75ad3
