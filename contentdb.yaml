@@ -4471,6 +4471,26 @@
          - __redist
          - tmp
 
+ - name: "RV There Yet?"
+   id: rv-there-yet
+   xxh3sum: 387ce129b7f40e10
+   provider: steam
+   platform: windows
+   exec: Ride/Binaries/Win64/Ride-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/3949040/cd01f1daaaa3fb022e9913dc2d66a23c5091b5d5.ico"
+       xxh3sum: cc3703365ddc3b3e
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Ride"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - Ride.exe
+         - Manifest_DebugFiles_Win64.txt
+         - "*.pdb"
+
  - name: "Sable"
    id: sable
    xxh3sum: 7e74b874748dd521
