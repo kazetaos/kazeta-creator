@@ -1626,6 +1626,23 @@
          - __redist
          - tmp
 
+ - name: "FlatOut"
+   id: flatout
+   xxh3sum: ce3ccfa78a10d2e8
+   provider: steam
+   platform: windows
+   exec: FlatOut.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/6220/47460134a28de5519a91513e744eefd7b6aa244a.ico"
+       xxh3sum: e400928399969993
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://FlatOut"
+       exclude:
+         - "Manual (*).pdf"
+         - installscript.vdf
+
  - name: "Flight Control HD"
    id: flight-control-hd
    steam_app_id: 62000
