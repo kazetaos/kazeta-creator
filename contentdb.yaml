@@ -3379,6 +3379,22 @@
        exclude:
          - fuel.json
 
+ - name: "Metal Unit"
+   id: metal-unit
+   xxh3sum: 62bd0aad49edee13
+   provider: steam
+   platform: windows
+   exec: MetalUnit.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1173200/52bf09304b5eeec3d4f674db24801574d9f29214.ico"
+       xxh3sum: caf4ddd090f5b659
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Metal Unit"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Mina the Hollower"
    id: mina-the-hollower
    provider: humble
