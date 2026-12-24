@@ -2034,6 +2034,23 @@
          - __redist
          - tmp
 
+ - name: "Grow: Song of the Evertree"
+   id: grow-song-of-the-evertree
+   xxh3sum: 8c4c5447e1b442b9
+   provider: steam
+   platform: windows
+   exec: Grow.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1380420/d35f5d1e2153dd8de6c025bc167d0d538e37843e.ico"
+       xxh3sum: e28be855f3879677
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Grow Song of the Evertree"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+
  - name: "Guacamelee! 2"
    id: guacamelee-2
    xxh3sum: 31cf34d072cb11c8
