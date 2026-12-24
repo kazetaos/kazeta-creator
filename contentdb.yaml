@@ -6497,7 +6497,7 @@
    # its disc image (ISO, XISO, CHD or CCI), quoted if its name has spaces, after any xbased options
  - name: "X-Morph: Defense"
    id: x-morph-defense
-   xxh3sum: 599ae2ea82cc8e4c
+   xxh3sum: 08228121df81cc9a
    provider: steam
    platform: windows
    exec: bin/shooter_win64_release.exe
@@ -6521,6 +6521,9 @@
      - type: inline
        destination: bin/steam_settings/force_account_name.txt
        content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: bin/steam_settings/DLC.txt
+       content: ""
 
  - name: "Xbox Runtime 1.0"
    id: xbox-1.0
