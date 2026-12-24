@@ -1,3 +1,31 @@
+ - name: "11-11 Memories Retold"
+   id: 11-11-memories-retold
+   xxh3sum: d93c2c0cb86fb90e
+   provider: steam
+   platform: windows
+   exec: '"11-11 Memories Retold.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/735580/459b790f7f125b7d51730142b490e0b5658744df.ico"
+       xxh3sum: 89fe148c02c6a695
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://RocketMan"
+       exclude:
+         - steam_api64.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "9 Years of Shadows"
    id: 9-years-of-shadows
    provider: gog
