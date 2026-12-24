@@ -1251,6 +1251,22 @@
          - __redist
          - tmp
 
+ - name: "DISTRAINT: Deluxe Edition"
+   id: distraint-deluxe-edition
+   xxh3sum: 7b0958ffcbc4813a
+   provider: steam
+   platform: windows
+   exec: distraint.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/395170/c21f70b5ada4313ac31148579d8f5e5ae39f4916.ico"
+       xxh3sum: 84ed9890edd42987
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://DISTRAINT"
+       exclude:
+         - soundtrack
+
  - name: "Divekick"
    id: divekick
    xxh3sum: c160a26ae01690a0
