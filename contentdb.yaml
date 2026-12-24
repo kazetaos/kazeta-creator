@@ -4793,6 +4793,32 @@
      - uri: "steam://Sega Classics"
        include: "uncompressed ROMs/STREETS2_U.68K"
 
+ - name: "Struggling"
+   id: struggling
+   xxh3sum: 55ee58542d20d276
+   provider: steam
+   platform: windows
+   exec: Struggling.exe
+   runtime: windows
+   steam_app_id: 1035560
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1035560/7d6f6ace08146fd4a0aca330bab31873507e2561.ico"
+       xxh3sum: c966af8568225ab3
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Struggling"
+       exclude:
+         - Struggling_Data/Plugins/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Struggling_Data/Plugins/
+     - type: inline
+       destination: Struggling_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Styx: Master of Shadows"
    id: styx-master-of-shadows
    xxh3sum: 025654aa017cdda0
