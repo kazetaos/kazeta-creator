@@ -2957,6 +2957,32 @@
          - tmp
          - UnityCrashHandler32.exe
 
+ - name: "LUMINES REMASTERED"
+   id: lumines-remastered
+   xxh3sum: 20016e4b3401a178
+   provider: steam
+   platform: windows
+   exec: Lumines-remastered.exe
+   runtime: windows
+   steam_app_id: 851670
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/851670/a8d00052095dcce8bc746ec1e03bce6aa10f3d8a.ico"
+       xxh3sum: c4648740893ee68f
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://LUMINES REMASTERED"
+       exclude:
+         - Lumines-remastered_Data/Plugins/steam_api64.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Lumines-remastered_Data/Plugins/
+     - type: inline
+       destination: Lumines-remastered_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Magicka"
    id: magicka
    provider: steam
