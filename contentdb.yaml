@@ -5353,6 +5353,31 @@
        destination: org.kazeta.icon.png
      - uri: "epic://TheVanishingofEthanCarter"
 
+ - name: "Voidigo"
+   id: voidigo
+   xxh3sum: 88448a0bcffc887b
+   provider: steam
+   platform: windows
+   exec: voidigo.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1304680/f7e798c07cd247cb8ec237db01f2875248a8fd2b.ico"
+       xxh3sum: 17421add856e6d84
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Voidigo"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
    provider: gog
