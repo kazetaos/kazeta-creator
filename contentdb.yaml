@@ -4379,6 +4379,23 @@
          - __redist
          - tmp
 
+ - name: "Slap City"
+   id: slap-city
+   xxh3sum: 6a7908e9fdf8b101
+   provider: steam
+   platform: windows
+   exec: '"Slap City.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/725480/1fe82a3da112a299ec460b14a1652f65415d7226.ico"
+       xxh3sum: 4681351014c0ef7c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Slap City"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+
  - name: "SLUDGE LIFE"
    id: sludge-life
    xxh3sum: e404125a381cce89
