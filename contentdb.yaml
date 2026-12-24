@@ -2546,6 +2546,43 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Ikaruga"
+   id: ikaruga
+   xxh3sum: 7de24c098bed65ea
+   provider: steam
+   platform: windows
+   exec: game.exe
+   runtime: windows
+   post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
+     LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
+     rm steam_api_original.dll
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/253750/2feaa281ed65a75036fd3d6ef948a41018445360.ico"
+       xxh3sum: c58c8ba1b39000c6
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Ikaruga"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+     - uri: "steam://Ikaruga"
+       include: steam_api.dll
+       destination: steam_api_original.dll
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+     - type: inline # Ikaruga quits when steam_appid.txt is next to the exe; Goldberg also looks here
+       destination: steam_settings/steam_appid.txt
+       content: "253750"
+
  - name: "INDUSTRIA"
    id: industria
    xxh3sum: 0d2f28bad3167131
