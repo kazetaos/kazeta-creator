@@ -3420,6 +3420,38 @@
      - uri: "file://Monster Trampoline 29.4 (DRM-Free Windows).zip"
        xxh3sum: cc8771c7e976f3c9
 
+ - name: "Monument Valley"
+   id: monument-valley
+   xxh3sum: 69110a7d5af6c9a1
+   provider: steam
+   platform: windows
+   exec: '"Monument Valley.exe"'
+   runtime: windows
+   steam_app_id: 1927720
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1927720/2793822536b6d6e25d42bedaab94e9721f180ecb.ico"
+       xxh3sum: e82572d323f214fe
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Monument Valley"
+       exclude:
+         - Monument Valley_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-win-release-vs22.7z"
+       xxh3sum: 7edab7bb033e8e4f
+       include: release/regular/x64/steam_api64.dll # gbe_fork: the old Goldberg lacks SteamInternal_SteamAPI_Init
+       destination: Monument Valley_Data/Plugins/x86_64/
+     - type: inline
+       destination: Monument Valley_Data/Plugins/x86_64/steam_settings/configs.user.ini
+       content: |
+         [user::general]
+         account_name=Player
+     - type: inline # report no DLC as owned
+       destination: Monument Valley_Data/Plugins/x86_64/steam_settings/configs.app.ini
+       content: |
+         [app::dlcs]
+         unlock_all=0
+
  - name: "Moonscars"
    id: moonscars
    provider: gog
