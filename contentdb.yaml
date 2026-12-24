@@ -74,6 +74,25 @@
          - _CommonRedist
          - UnityCrashHandler64.exe
 
+ - name: "AMID EVIL"
+   id: amid-evil
+   xxh3sum: 1fc844ae9da36669
+   provider: steam
+   platform: windows
+   exec: AmidEvil/Binaries/Win64/AmidEvil-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/673130/dd7bf8826fe3dbf5fc475b016e8c530e60b0d4c9.ico"
+       xxh3sum: 2feed8e2cde51819
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://Amid Evil"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - Goodies
+         - AmidEvil.exe
+
  - name: "Animal Well"
    id: animal-well
    provider: steam
