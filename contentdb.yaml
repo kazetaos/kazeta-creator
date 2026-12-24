@@ -2030,6 +2030,32 @@
          - dependencies
          - fuel.json
 
+ - name: "Going Under"
+   id: going-under
+   xxh3sum: 145a8f6254c2c14d
+   provider: steam
+   platform: windows
+   exec: '"Going Under.exe"'
+   runtime: windows
+   steam_app_id: 1154810
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1154810/da7b3da3acee8243f3f3d36b3f6b155db7a3a30e.ico"
+       xxh3sum: fce9bd34438ec5e3
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Going Under"
+       exclude:
+         - Going Under_Data/Plugins/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Going Under_Data/Plugins/
+     - type: inline
+       destination: Going Under_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Grapple Dog"
    id: grapple-dog
    provider: steam
