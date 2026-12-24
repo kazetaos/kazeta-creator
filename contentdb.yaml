@@ -4401,6 +4401,22 @@
          - __redist
          - tmp
 
+ - name: "Shovel Knight Dig"
+   id: shovel-knight-dig
+   xxh3sum: 414c85488a8a7a3d
+   provider: steam
+   platform: windows
+   exec: skDig64.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1416050/2af20c83b0c0adb7fdeb7c58c3175f795e7ef6a1.ico"
+       xxh3sum: eb1fda059ff5cd5e
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Shovel Knight Dig"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Shovel Knight: Treasure Trove"
    id: shovel-knight-treasure-trove
    provider: humble
