@@ -3663,6 +3663,20 @@
          - tmp
          - UnityCrashHandler32.exe
 
+ - name: "Nemesis Perspective"
+   id: nemesis-perspective
+   xxh3sum: 888a743071e2dd98
+   provider: steam
+   platform: windows
+   exec: '"Nemesis Perspective.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/537140/173f90d4b5c92792a894346f154708343cbf4fcd.ico"
+       xxh3sum: 03505485a0dbd105
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Nemesis Perspective"
+
  - name: "Neo Cab"
    id: neo-cab
    provider: gog
