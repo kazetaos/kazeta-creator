@@ -2587,6 +2587,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "The Last Campfire"
+   id: the-last-campfire
+   xxh3sum: 6a932404bb8ddcf4
+   provider: steam
+   platform: windows
+   exec: '"The Last Campfire.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/990630/c9423f9b219378b7e2005856d6544f18d27b78f7.ico"
+       xxh3sum: 134f913c65b55223
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://The Last Campfire"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
    xxh3sum: 3f4a29465dc75ad3
