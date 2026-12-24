@@ -3274,6 +3274,35 @@
          - tmp
          - Engine/Extras/Redist
 
+ - name: "OlliOlli World"
+   id: olliolli-world
+   xxh3sum: ef9c9ba2edc60444
+   provider: steam
+   platform: windows
+   exec: '"OlliOlli World.exe"'
+   runtime: windows
+   steam_app_id: 1190170
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1190170/9165180f8078db167ee9f3de791b460ae8168991.ico"
+       xxh3sum: b7af3afb77433c13
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://OlliOlli World"
+       exclude:
+         - OlliOlli World_Data/Plugins/x86_64/steam_api64.dll
+         - 01_ExpansionPassBonus
+         - 02_Santorini
+         - 03_Maui
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: OlliOlli World_Data/Plugins/x86_64/
+     - type: inline
+       destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Ooo"
    id: ooo
    provider: steam
