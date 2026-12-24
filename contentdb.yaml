@@ -1218,6 +1218,22 @@
          - __redist
          - tmp
 
+ - name: "Divekick"
+   id: divekick
+   xxh3sum: c160a26ae01690a0
+   provider: steam
+   platform: windows
+   exec: DivekickD3D11.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/244730/c8690a247c605e5e695d84706eea57d776502a7e.ico"
+       xxh3sum: 5dee54778913d27f
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://Divekick"
+       exclude:
+         - _CommonRedist
+
  - name: "The Ultimate DOOM"
    id: ultimate-doom
    provider: steam
