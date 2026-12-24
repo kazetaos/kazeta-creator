@@ -3623,6 +3623,32 @@
        destination: org.kazeta.icon.png
      - uri: "steam://pixeljunkeden"
 
+ - name: "Placid Plastic Duck Simulator"
+   id: placid-plastic-duck-simulator
+   xxh3sum: 8a4b539379d32d07
+   provider: steam
+   platform: windows
+   exec: '"Placid Plastic Duck Simulator.exe"'
+   runtime: windows
+   steam_app_id: 1999360
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1999360/4cef766341cf9b07707be052a93ebedf5f197fac.ico"
+       xxh3sum: cca4ce58306038bf
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Placid Plastic Duck Simulator"
+       exclude:
+         - Placid Plastic Duck Simulator_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/
+     - type: inline
+       destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Planet of Lana"
    id: planet-of-lana
    provider: gog
