@@ -2556,6 +2556,26 @@
          - __redist
          - tmp
 
+ - name: "Hello Neighbor"
+   id: hello-neighbor
+   xxh3sum: 8f61d48104731bdb
+   provider: steam
+   platform: windows
+   exec: HelloNeighbor/Binaries/Win64/HelloNeighbor-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/521890/c1c051d089f7eb6b4deeee5b82136cfe28eb50db.ico"
+       xxh3sum: 03ea458114cefe9a
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Hello Neighbor"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - HelloNeighbor.exe
+         - Manifest_DebugFiles_Win64.txt
+         - "*.pdb"
+
  - name: "Hero's Hour"
    id: heros-hour
    provider: gog
