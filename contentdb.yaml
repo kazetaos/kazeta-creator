@@ -4676,6 +4676,23 @@
          - dependencies
          - fuel.json
 
+ - name: "Skatemasta Tcheco"
+   id: skatemasta-tcheco
+   xxh3sum: a81652148c412ffd
+   provider: steam
+   platform: windows
+   exec: TCHECO2.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/619320/c9e4340c5e61e8b0a47bfc3f42209461492a4202.ico"
+       xxh3sum: e44f0286c35dbee6
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Skatemasta Tcheco"
+       exclude:
+         - _CommonRedist
+         - dxwebsetup.exe
+
  - name: "SkyDrift Infinity"
    id: skydrift-infinity
    provider: gog
