@@ -645,6 +645,23 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXss.so.1*
        destination: lib/
 
+ - name: "Brothers - A Tale of Two Sons"
+   id: brothers-a-tale-of-two-sons
+   xxh3sum: bb79a200ed7cadb7
+   provider: steam
+   platform: windows
+   exec: Binaries/Win32/Brothers.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/225080/15fa686603e51a0c1ef5e413bfa52792f02ab780.ico"
+       xxh3sum: 905943333a4dcfe8
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Brothers - A Tale of Two Sons"
+       exclude:
+         - _CommonRedist
+         - Binaries/Redist
+
  - name: "Caravan SandWitch"
    id: caravan-sandwitch
    xxh3sum: 2f346e526ff552ac
