@@ -3723,6 +3723,35 @@
          - Engine/Extras/Redist
          - Engine/Binaries/Win64/CrashReportClient.exe
 
+ - name: "Penny’s Big Breakaway"
+   id: pennys-big-breakaway
+   xxh3sum: 722ba982c64a5a8b
+   provider: steam
+   platform: windows
+   exec: PennysBigBreakaway.exe
+   runtime: windows
+   steam_app_id: 1955230
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1955230/8bbe9587f5e83dae3f1435b4bd7e2ba9c44c91a9.ico"
+       xxh3sum: 03b2b0eb3b5b316f
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://PennysBigBreakaway"
+       exclude:
+         - steam_api64.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Pepper Grinder"
    id: pepper-grinder
    provider: gog
