@@ -2282,6 +2282,20 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Heaven's Vault"
+   id: heavens-vault
+   xxh3sum: b23a380dd8a0d5bb
+   provider: steam
+   platform: windows
+   exec: '"Heaven''s Vault.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/774201/e1de4fbf2efcd073ca82fbfabc10fe340c3d21f9.ico"
+       xxh3sum: e362e9e4e4d63838
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Heaven's Vault"
+
  - name: "Hell Pie"
    id: hell-pie
    xxh3sum: f2fe37e489c3526a
