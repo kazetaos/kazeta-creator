@@ -41,6 +41,23 @@
          - __redist
          - tmp
 
+ - name: "Alba: A Wildlife Adventure"
+   id: alba-a-wildlife-adventure
+   xxh3sum: b728ab2b9f970f3c
+   provider: steam
+   platform: windows
+   exec: Alba.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1337010/ee6975b0b3746ee55913d9c3f2ae2d46fd343999.ico"
+       xxh3sum: 1424a7f356f6a346
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Alba"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+
  - name: "Animal Well"
    id: animal-well
    provider: steam
