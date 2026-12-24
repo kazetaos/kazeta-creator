@@ -964,6 +964,23 @@
          - tmp
          - UnityCrashHandler32.exe
 
+ - name: "Cyber Hook"
+   id: cyber-hook
+   xxh3sum: aa64f1e5d48528ea
+   provider: steam
+   platform: windows
+   exec: CyberHook.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1130410/dd7e6fd093b2b81aa8410e818de729fb9a0ad154.ico"
+       xxh3sum: 2933e901f24d95c0
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Cyber Hook"
+       exclude:
+         - UnityCrashHandler64.exe
+         - "*.pdb"
+
  - name: "Cyber Shadow"
    id: cyber-shadow
    provider: humble
