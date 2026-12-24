@@ -3001,7 +3001,7 @@
 
  - name: "LUMINES REMASTERED"
    id: lumines-remastered
-   xxh3sum: 20016e4b3401a178
+   xxh3sum: 1ec7791a5212f110
    provider: steam
    platform: windows
    exec: Lumines-remastered.exe
@@ -3024,6 +3024,9 @@
      - type: inline
        destination: Lumines-remastered_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Lumines-remastered_Data/Plugins/steam_settings/DLC.txt
+       content: ""
 
  - name: "Lunistice"
    id: lunistice
