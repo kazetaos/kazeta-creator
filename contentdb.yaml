@@ -5060,6 +5060,20 @@
          - __redist
          - tmp
 
+ - name: "Valfaris"
+   id: valfaris
+   xxh3sum: 0710a5dc86d177f2
+   provider: steam
+   platform: windows
+   exec: Valfaris.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/600130/43795016acf0d845aaac56332b07b55037d5ea4e.ico"
+       xxh3sum: 70583b9a7d2ff5d0
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Valfaris"
+
  - name: "The Vanishing of Ethan Carter"
    id: the-vanishing-of-ethan-carter
    xxh3sum: ebcf5e699d6bd77d
