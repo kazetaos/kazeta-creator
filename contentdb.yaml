@@ -5735,6 +5735,36 @@
         - __redist
         - tmp
 
+ - name: "Wildfire"
+   id: wildfire
+   xxh3sum: 8537649c77a3a69f
+   provider: steam
+   platform: windows
+   exec: wildfire.exe
+   runtime: windows
+   steam_app_id: 431940
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/431940/24c855e9827b5835f6b9c26e0c6f0dd9c1ba5169.ico"
+       xxh3sum: d77bf8070ceb1cb5
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Wildfire"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+         - debugfile.txt
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Windbound"
    id: windbound
    xxh3sum: d7883d2fe0d3e70c
