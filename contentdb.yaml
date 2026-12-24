@@ -3181,6 +3181,20 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "My Friend Pedro"
+   id: my-friend-pedro
+   xxh3sum: 75cab103f43a79a8
+   provider: steam
+   platform: windows
+   exec: '"My Friend Pedro - Blood Bullets Bananas.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/557340/f21b8d24787a23126c38d72799145546d2596e2e.ico"
+       xxh3sum: bbe300168f64007c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://My Friend Pedro"
+
  - name: "Nanosaur"
    id: nanosaur
    provider: github
