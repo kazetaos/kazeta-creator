@@ -610,6 +610,22 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Boomerang Fu"
 
+ - name: "Bot Vice"
+   id: bot-vice
+   xxh3sum: 6119efca547958d0
+   provider: steam
+   platform: windows
+   exec: bot_vice.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/491040/54bdf09055ef946dcb0e40c8bfe54cb7a9172f45.ico"
+       xxh3sum: 02a03a2dbbb1e171
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Bot Vice"
+       exclude:
+         - _CommonRedist
+
  - name: "Botany Manor"
    id: botany-manor
    xxh3sum: afd7be42769d68ba
