@@ -3145,6 +3145,37 @@
          - language_setup*
          - webcache.zip
 
+ - name: "LEGO Party!"
+   id: lego-party
+   xxh3sum: 9e759b1cfc7fb578
+   provider: steam
+   platform: windows
+   exec: '"LEGO Party.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1969370/1530e8435cc149b556e0d01fc70b4f57e53a25d6.ico"
+       xxh3sum: cb9b165ee88e2e19
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Lego Party"
+       exclude:
+         - LEGO Party_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-win-release-vs22.7z"
+       xxh3sum: 7edab7bb033e8e4f
+       include: release/regular/x64/steam_api64.dll
+       destination: LEGO Party_Data/Plugins/x86_64/
+     - type: inline
+       destination: LEGO Party_Data/Plugins/x86_64/steam_settings/configs.user.ini
+       content: |
+         [user::general]
+         account_name=Player
+     - type: inline # report no DLC as owned
+       destination: LEGO Party_Data/Plugins/x86_64/steam_settings/configs.app.ini
+       content: |
+         [app::dlcs]
+         unlock_all=0
+
  - name: "LEGO Star Wars: The Complete Saga"
    id: lego-star-wars-complete-saga
    xxh3sum: 5ba77149295dc76a
