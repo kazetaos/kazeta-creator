@@ -1437,6 +1437,23 @@
          - dependencies
          - UnityCrashHandler*.exe
 
+ - name: "Everhood"
+   id: everhood
+   xxh3sum: e17905886d97a980
+   provider: steam
+   platform: windows
+   exec: Everhood/Everhood.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1229380/90747a5a98e5c1b66e43f11938d3206c9aa43ce7.ico"
+       xxh3sum: 21affd6bc54c1e99
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Everhood"
+       exclude:
+         - Everhood/EverhoodCustomBattles
+         - Everhood/UnityCrashHandler64.exe
+
  - name: "Evoland"
    id: evoland
    provider: gog
