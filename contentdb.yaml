@@ -3476,6 +3476,20 @@
          - data/noarch/game/icon.bmp
          - data/noarch/game/run.sh
 
+ - name: "PixelJunk™ Eden"
+   id: pixeljunk-eden
+   xxh3sum: 3f4e76d8e6c306be
+   provider: steam
+   platform: windows
+   exec: eden.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/105800/571b3396ed851accb4827019c2876907947e1849.ico"
+       xxh3sum: 160e1212831c6cb6
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://pixeljunkeden"
+
  - name: "Planet of Lana"
    id: planet-of-lana
    provider: gog
