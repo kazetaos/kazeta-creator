@@ -3373,6 +3373,20 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Mages of Mystralia"
+   id: mages-of-mystralia
+   xxh3sum: e091327a5a2d60d1
+   provider: steam
+   platform: windows
+   exec: Build.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/529660/ef5454448ca3d029187d69522628918df4677cb2.ico"
+       xxh3sum: 9872ee2c777479df
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Mages of Mystralia"
+
  - name: "Magicka"
    id: magicka
    provider: steam
