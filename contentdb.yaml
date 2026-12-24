@@ -699,6 +699,26 @@
        type: zip
        include: steam_api64.dll
 
+ - name: "Breathedge"
+   id: breathedge
+   xxh3sum: 7dd89f3d4a669410
+   provider: steam
+   platform: windows
+   exec: Breathedge/Binaries/Win64/Breathedge-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/738520/e4cfd0cfcbbce399a86bf8cbba1778f8cd64c0d8.ico"
+       xxh3sum: 8df2dab1b9c99f51
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Breathedge"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - Breathedge.exe
+         - Manifest_DebugFiles_Win64.txt
+         - "*.pdb"
+
  - name: "Broken Age"
    id: broken-age
    xxh3sum: a0cfceba48471f9e
