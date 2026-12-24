@@ -2650,6 +2650,26 @@
        exclude:
          - "Kao the Kangaroo.exe"
 
+ - name: "Kill It With Fire"
+   id: kill-it-with-fire
+   xxh3sum: a6b8e76f7c5e0b1c
+   provider: steam
+   platform: windows
+   exec: Kani/Binaries/Win64/Kani-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1179210/b49537a7ee7bba4d5748ae52c25673b696970109.ico"
+       xxh3sum: 8854de7322217594
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Kill It With Fire"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+         - Kani.exe
+         - Manifest_DebugFiles_Win64.txt
+         - "*.pdb"
+
  - name: "Labyrinth City: Pierre the Maze Detective"
    id: labyrinth-city-pierre-the-maze-detective
    xxh3sum: 7f98d19961e47353
