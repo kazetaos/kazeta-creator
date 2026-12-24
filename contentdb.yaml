@@ -20,6 +20,22 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "A Hat in Time"
+   id: a-hat-in-time
+   xxh3sum: 0e5f2e3e7fc17392
+   provider: steam
+   platform: windows
+   exec: Binaries/Win64/HatinTimeGame.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/253230/1cdb7018f94d79042111da9ec26c47946e5518ee.ico"
+       xxh3sum: 89fc8ec31224fc37
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://HatinTime"
+       exclude:
+         - _CommonRedist
+
  - name: "ABZU"
    id: abzu
    provider: gog
