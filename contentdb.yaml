@@ -5520,6 +5520,23 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Toree Saturn"
+   id: toree-saturn
+   xxh3sum: af02222448ab73af
+   provider: steam
+   platform: windows
+   exec: Toree_Saturn.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2549240/a10fb97a498ccc3e63511ebbd63e1043cbfa70e2.ico"
+       xxh3sum: c25daed9821a6b4f
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Toree Saturn"
+       exclude:
+         - UnityCrashHandler64.exe
+         - Toree_Saturn_BurstDebugInformation_DoNotShip
+
  - name: "Transistor"
    id: transistor
    provider: steam
