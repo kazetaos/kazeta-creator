@@ -6462,6 +6462,33 @@
 
    # original Xbox games on xbased, which needs no BIOS, MCPX ROM or hard disk image. A cart's Exec is
    # its disc image (ISO, XISO, CHD or CCI), quoted if its name has spaces, after any xbased options
+ - name: "X-Morph: Defense"
+   id: x-morph-defense
+   xxh3sum: 599ae2ea82cc8e4c
+   provider: steam
+   platform: windows
+   exec: bin/shooter_win64_release.exe
+   runtime: windows
+   steam_app_id: 408410
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/408410/7175ed92d8104b40e7888bec36c2e627d3bf9c6e.ico"
+       xxh3sum: eaac77ee8b4dd4e5
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://X-Morph Defense"
+       exclude:
+         - bin/steam_api64.dll
+         - _CommonRedist
+         - tools
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: bin/
+     - type: inline
+       destination: bin/steam_settings/force_account_name.txt
+       content: Player
+
  - name: "Xbox Runtime 1.0"
    id: xbox-1.0
    xxh3sum: b4c123b18b234304
