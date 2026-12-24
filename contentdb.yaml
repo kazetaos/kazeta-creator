@@ -143,6 +143,22 @@
      - uri: "file://Atomic Owl - GOLD - Linux.zip"
        xxh3sum: bc456bd4413ffd55
 
+ - name: "Atomicrops"
+   id: atomicrops
+   xxh3sum: 89926c11ee5205f0
+   provider: steam
+   platform: windows
+   exec: Atomicrops.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/757320/e5def056edb9091fc4c960b9234fdf5ad8512e9f.ico"
+       xxh3sum: 9828acbd4204d30b
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Atomicrops"
+       exclude:
+         - UnityCrashHandler32.exe
+
  - name: "Axiom Verge"
    id: axiom-verge
    provider: steam
