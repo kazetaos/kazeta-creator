@@ -5744,6 +5744,22 @@
        exclude: app/Main/mp_*.pk3
        destination: main/
 
+ - name: "Ring of Pain"
+   id: ring-of-pain
+   xxh3sum: dd53a11112827119
+   provider: steam
+   platform: windows
+   exec: '"Ring Of Pain.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/998740/f22d66c136f88c5217d8ca3c92d7c22853a81c95.ico"
+       xxh3sum: 49a49eae7b67a95e
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Ring of Pain"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "River City Girls"
    id: river-city-girls
    provider: epic
