@@ -3512,6 +3512,41 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "The LEGO Movie - Videogame"
+   id: the-lego-movie-videogame
+   xxh3sum: 557be6d0d0157685
+   provider: steam
+   platform: windows
+   exec: legoemmet.exe
+   runtime: windows
+   steam_app_id: 267530
+   post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
+     LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
+     rm steam_api_original.dll
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/267530/cad99417d687f2d3d4cf250beec2066161519383.ico"
+       xxh3sum: 329b9475250abd60
+       include: 8
+       destination: org.kazeta.icon.png
+     - uri: "steam://The LEGO Movie - Videogame"
+       include: steam_api.dll
+       destination: steam_api_original.dll
+     - uri: "steam://The LEGO Movie - Videogame"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "LEGO Party!"
    id: lego-party
    xxh3sum: 9e759b1cfc7fb578
