@@ -1884,6 +1884,31 @@
          - 'EtG_Data/*/x86'
          - EtG_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Firewatch"
+   id: firewatch
+   xxh3sum: 1f26e7fda695fb3b
+   provider: steam
+   platform: linux
+   exec: ./fw.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "fw_Data/sharedassets1.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x397b0c 0b000000 10000000
+       - 0x397b6c 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x397bb4 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/383870/ca54ab65a8e3df43f58d08e2628228764b307dc0.ico"
+       xxh3sum: 63b48e50e86337c3
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Firewatch"
+       exclude:
+         - fw_Data/Plugins/x86_64/ScreenSelector.so
+         - lib
+
  - name: "Graveyard Keeper"
    id: graveyard-keeper
    xxh3sum: 9a7ddb131ecd0933
