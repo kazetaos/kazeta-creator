@@ -3479,6 +3479,20 @@
          - Manifest_DebugFiles_Win64.txt
          - "*.pdb"
 
+ - name: "The King's Bird"
+   id: the-kings-bird
+   xxh3sum: f7ff0d8c659cb977
+   provider: steam
+   platform: windows
+   exec: TheKingsBird.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/812550/f74270c229321109a85f5e01266b1478a65015b9.ico"
+       xxh3sum: dd2c09fef6772180
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://The King's Bird"
+
  - name: "Labyrinth City: Pierre the Maze Detective"
    id: labyrinth-city-pierre-the-maze-detective
    xxh3sum: 7f98d19961e47353
