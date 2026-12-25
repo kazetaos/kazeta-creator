@@ -2546,6 +2546,24 @@
          - LoversInADangerousSpacetime_Data/Plugins/x86
          - LoversInADangerousSpacetime_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "LYNE"
+   id: lyne
+   xxh3sum: 51201345a8e38de4
+   provider: steam
+   platform: linux
+   exec: ./LYNE.x64
+   runtime: none
+   steam_app_id: 266010
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/266010/c4d84451085a8c7c47377e16f63d4d81b095f98a.ico"
+       xxh3sum: aa91a0a16de61703
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://LYNE"
+       exclude:
+         - readme.txt
+
  - name: "Mark of the Ninja"
    id: mark-of-the-ninja
    xxh3sum: d0eb9107782fbcc8
