@@ -5125,6 +5125,25 @@
          - __redist
          - tmp
 
+ - name: "Röki"
+   id: roki
+   xxh3sum: 2c7940e231e546f1
+   provider: steam
+   platform: windows
+   exec: Roki.exe
+   runtime: windows
+   post: | # Proton can't start an exe with a non-ASCII name in the C locale
+     mv R*ki.exe Roki.exe
+     mv R*ki_Data Roki_Data
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1067540/b08d60b522cfec48f4554b0937f855872702fa38.ico"
+       xxh3sum: 4b7be015cd68421e
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Röki"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "RV There Yet?"
    id: rv-there-yet
    xxh3sum: 387ce129b7f40e10
