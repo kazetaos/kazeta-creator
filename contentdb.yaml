@@ -7344,9 +7344,9 @@
 
  - name: "SteamWorld Dig 2"
    id: steamworld-dig-2
+   xxh3sum: f8ccc40d37e2daac
    provider: gog
    platform: linux
-   xxh3sum: 3e225dab57d577a6
    exec: ./Dig2
    runtime: none
    sources:
@@ -7354,15 +7354,6 @@
        xxh3sum: 3a93dd658aa13f8e
        include: 0
        destination: org.kazeta.icon.png
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libSDL2-2.0.so.0.3200.10"
-       xxh3sum: d63f7ab792e090df
-       destination: libSDL2-2.0.so.0
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libopenal.so.1.24.2"
-       xxh3sum: 664be4a8ba209b79
-       destination: libopenal.so.1
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libfmt.so.11.2.0"
-       xxh3sum: 4be2cf53a02ca954
-       destination: libfmt.so.11
      - uri: "file://steamworld_dig_2_en_1_1_15062.sh"
        xxh3sum: cb4204e4729a5aab
        include: data/noarch/game/*
@@ -7370,6 +7361,11 @@
          - data/noarch/game/icon.*
          - data/noarch/game/install.sh
          - data/noarch/game/readme.txt
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
 
  - name: "Stray Gods: The Roleplaying Musical"
    id: stray-gods-the-roleplaying-musical
