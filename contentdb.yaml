@@ -1740,6 +1740,28 @@
        destination: DearEsther_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Death Road to Canada"
+   id: death-road-to-canada
+   xxh3sum: aa320a9bf3a81b47
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=. SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linuxplatform:Linux' ./prog-linux
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/252610/0489f9cd020537a94703a485f1232bbc9903c6d7.ico"
+       xxh3sum: 0d694ae45ce9dda5
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://DeathRoadToCanada"
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libFLAC.so.8*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libSDL2_mixer-2.0.so.0*
+       destination: ./
+
  - name: "Death Squared"
    id: death-squared
    provider: gog
