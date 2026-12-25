@@ -1804,6 +1804,39 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "Trine 2: Complete Story"
+   id: trine-2
+   xxh3sum: 998925b2457293e9
+   provider: gog
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib/lib32 ./bin/trine2_linux_32bit -RenderingModule:DetectedFullscreenWidth=1920 -RenderingModule:DetectedFullscreenHeight=1080 # without these (the launch script gets them with xwininfo) it draws 1280x720 in a corner
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/35720/c816b6725bd37a52a7f4814567d552771b707464.ico"
+       xxh3sum: 90c0aeee05ae5ae4
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_trine_2_complete_story_2.0.0.5.sh"
+       xxh3sum: 8ea1e915dc7ee1fb
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/log
+         - data/noarch/game/readme
+         - data/noarch/game/trine2.sh
+         - data/noarch/game/trine2.png
+         - 'data/noarch/game/bin/*.sh'
+         - data/noarch/game/bin/trine2_linux_launcher_32bit
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfreetype.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libogg.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbis.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbisfile.so.3*
+       destination: lib/lib32/
+
  - name: "Trine Enchanted Edition"
    id: trine
    xxh3sum: 1ca2b3a3645bf84d
