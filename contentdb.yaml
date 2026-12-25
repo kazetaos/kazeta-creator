@@ -3441,6 +3441,40 @@
        destination: Binaries/linux-amd64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Shadow Tactics: Blades of the Shogun"
+   id: shadow-tactics
+   xxh3sum: 5d84289ad5708b1d
+   provider: gog
+   platform: linux
+   # Unity 5 shows a black picture when the game sets the full screen resolution it already has
+   exec: LD_LIBRARY_PATH=lib ./'Shadow Tactics' -screen-fullscreen 0
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "Shadow Tactics_Data/resources.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0x1417bc8 0b000000 10000000
+       - 0x1417c48 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/418240/e64c61ad70b477c279e4e8fe8bb51192faad71e1.ico"
+       xxh3sum: 87149b86df297450
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://shadow_tactics_blades_of_the_shogun_en_2_2_10_f_21297.sh"
+       xxh3sum: 203f4212846dcaa0
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/goggame*
+         - data/noarch/game/Shadow Tactics_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Shank"
    id: shank
    xxh3sum: 073774461c5dfd7a
