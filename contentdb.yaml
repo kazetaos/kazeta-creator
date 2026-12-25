@@ -8186,6 +8186,26 @@
        include: data/noarch/game/*
        exclude: data/noarch/game/goggame*
 
+ - name: "Unrailed!"
+   id: unrailed
+   xxh3sum: 7fc4fa5bc0fe8249
+   provider: steam
+   platform: linux
+   exec: 'cd linux && ./UnrailedGame'
+   runtime: none
+   patches:
+     linux/so/libfmod.so.11: # no executable stack: glibc refuses to load a library that asks for one
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1016920/c0bea07ce6a1b57d47100f32fd7faf0409fae4dc.ico"
+       xxh3sum: 7134f148d39ba3ad
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Unrailed"
+       exclude:
+         - linux/UnrailedGameDemo
+         - UnrailedCrashDumper.exe
+
  - name: "Untitled Goose Game"
    id: untitled-goose-game
    provider: steam
