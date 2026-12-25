@@ -787,6 +787,30 @@
          - 'Broforce_Data/*/x86'
          - Broforce_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Brütal Legend"
+   id: brutal-legend
+   xxh3sum: 5a49585df04283f1
+   provider: gog
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./Buddha.bin.x86
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/225260/23d7ef7b690dc3ae6f05b788b9c062ecb8217425.ico"
+       xxh3sum: a2fec34f96ba8662
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_brutal_legend_2.0.0.3.sh"
+       xxh3sum: f2cad7b0da14b5da
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/Buddha.png
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+       destination: lib/
+
  - name: "Bō: Path of the Teal Lotus"
    id: bo-path-of-the-teal-lotus
    xxh3sum: aeaae72071087adb
