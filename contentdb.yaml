@@ -1311,6 +1311,39 @@
        include: steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "Crawl"
+   id: crawl
+   xxh3sum: 82ab32bfee4489ed
+   provider: steam
+   platform: linux
+   exec: ./Crawl.x86_64
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 293780
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/293780/9979bc5db7a7d56a00e3286bfec21c9606690a0a.ico"
+       xxh3sum: 02ea3f0508b7e9e0
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Crawl"
+       exclude:
+         - Crawl.x86
+         - Crawl_Data/Mono/x86
+         - Crawl_Data/Plugins/x86
+         - Crawl_Data/Plugins/x86_64/ScreenSelector.so
+         - Crawl_Data/Plugins/x86_64/libsteam_api.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Crawl_Data/Plugins/x86_64/
+     - type: inline
+       destination: Crawl_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Crawl_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Creature in the Well"
    id: creature-in-the-well
    xxh3sum: 33fd31ea95a9c0f3
