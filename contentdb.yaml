@@ -2546,6 +2546,32 @@
        destination: LLBlaze_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Long Live The Queen"
+   id: long-live-the-queen
+   xxh3sum: bc3c8876167f59c7
+   provider: steam
+   platform: linux
+   exec: ./LongLiveTheQueen.sh
+   runtime: none
+   steam_app_id: 251990
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/251990/fd61e4bb6efb074b55f46975f8f5e833d29549d7.ico"
+       xxh3sum: 3b0448899f11cc18
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://LongLiveTheQueen"
+       exclude: lib/py3-linux-x86_64/libsteam_api.so
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x64/libsteam_api.so
+       destination: lib/py3-linux-x86_64/
+     - type: inline
+       destination: lib/py3-linux-x86_64/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: lib/py3-linux-x86_64/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+
  - name: "Lovers in a Dangerous Spacetime"
    id: lovers-in-a-dangerous-spacetime
    xxh3sum: 3a010b6c4812372b
