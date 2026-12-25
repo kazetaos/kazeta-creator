@@ -5184,6 +5184,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Smile For Me"
+   id: smile-for-me
+   xxh3sum: 2ef0470c59102716
+   provider: steam
+   platform: windows
+   exec: '"Smile For Me.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1018850/34d84ad86306a0fc7fbb1398fc2afd03ea3a5994.ico"
+       xxh3sum: 4af0b31e5b4c95e1
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Smile For Me"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Snakebird Complete"
    id: snakebird-complete
    provider: epic
