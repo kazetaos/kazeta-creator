@@ -1228,6 +1228,30 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "The Cave"
+   id: the-cave
+   xxh3sum: 59e6115fdbf52dac
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=lib SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./Cave.bin.x86
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/221810/9e173fa608d921f225557aafc35569bbab5e6a9a.ico"
+       xxh3sum: b7ca35e386e83842
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://TheCave"
+       exclude:
+         - installscript.vdf
+         - run_game.sh
+         - TheCave.png
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+       destination: lib/
+
  - name: "Cave Story's Secret Santa"
    id: cave-storys-secret-santa
    xxh3sum: 5097e9525a5a90d9
