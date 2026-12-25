@@ -2784,6 +2784,27 @@
          - data/noarch/game/Kingdom_Data/Plugins/x86_64/ScreenSelector.so
          - 'data/noarch/game/Kingdom_Data/*/x86'
 
+ - name: "Lara Croft GO"
+   id: lara-croft-go
+   xxh3sum: 2fc3e31cf15191d4
+   provider: steam
+   platform: linux
+   # Unity 5 shows a black picture when the game sets the full screen resolution it already has
+   exec: './"Lara Croft GO.x86_64" -screen-fullscreen 0'
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/540840/074aa6a98f236ede723e833b7f59a983ad91b502.ico"
+       xxh3sum: f9b9dc353f0576fb
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Lara Croft GO"
+       exclude:
+         - 'Lara Croft GO.x86'
+         - 'Lara Croft GO_Data/Mono/x86'
+         - 'Lara Croft GO_Data/Plugins/x86'
+         - 'Lara Croft GO_Data/Plugins/x86_64/ScreenSelector.so'
+
  - name: "Lethal League"
    id: lethal-league
    xxh3sum: e8d03562de40aef9
