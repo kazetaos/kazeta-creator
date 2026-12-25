@@ -6145,6 +6145,41 @@
        content: |
          d3d9.customDeviceDesc = "Kazeta"
 
+ - name: "Sonic Lost World"
+   id: sonic-lost-world
+   xxh3sum: 06c1031412f470fa
+   provider: steam
+   platform: windows
+   exec: slw.exe
+   runtime: windows
+   steam_app_id: 329440
+   post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
+     LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
+     rm steam_api_original.dll
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/329440/6e6d499edc892f54e042946c977a6fb1a3e06f06.ico"
+       xxh3sum: fbf9cd7aa7eb7974
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Sonic Lost World"
+       include: steam_api.dll
+       destination: steam_api_original.dll
+     - uri: "steam://Sonic Lost World"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Sonic Mania"
    id: sonic-mania
    provider: steam
