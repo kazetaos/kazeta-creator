@@ -190,6 +190,26 @@
          - Goodies
          - AmidEvil.exe
 
+ - name: "Among the Sleep"
+   id: among-the-sleep
+   xxh3sum: 628988c5620064b4
+   provider: steam
+   platform: linux
+   exec: './"Among The Sleep.x86_64"'
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/250620/3bdc73c6bf1ad08acb72661c9aa5b4ffa50ab51f.ico"
+       xxh3sum: e2ba51f4a373da89
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Among the Sleep"
+       exclude:
+         - 'Among The Sleep.x86'
+         - 'Among The Sleep_Data/Mono/x86'
+         - 'Among The Sleep_Data/Plugins/x86'
+         - 'Among The Sleep_Data/Plugins/x86_64/ScreenSelector.so'
+
  - name: "Animal Well"
    id: animal-well
    provider: steam
