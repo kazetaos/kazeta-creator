@@ -4279,6 +4279,53 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
        destination: lib/
 
+ - name: "Sundered: Eldritch Edition"
+   id: sundered-eldritch-edition
+   xxh3sum: 82b055909594422d
+   provider: steam
+   platform: linux
+   exec: ./Sundered.x86_64
+   runtime: none
+   steam_app_id: 535480
+   timestamp: 315532800
+   patches:
+     Sundered_Data/sharedassets5.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), name ("X-Box One S pad" -> "Xbox Series S.X") and
+       # product id (DEEF045E -> 0B12045E)
+       - 0xfd3fdc 0b000000 10000000
+       - 0xfd4038 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0xfd4080 4445454630343545 3042313230343545
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Sundered_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Sundered_Data/Plugins/x86_64/steam_interfaces.txt
+     rm Sundered_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/535480/60961b20bd8d109f9e3f50a9a90cb72b7b15ba99.ico"
+       xxh3sum: c4cad5ce154be1ba
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Sundered"
+       exclude:
+         - Sundered_Data/Plugins/x86_64/libsteam_api.so
+         - Sundered.x86
+         - Sundered_Data/Mono/x86
+         - Sundered_Data/Plugins/x86
+         - Sundered_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "steam://Sundered"
+       include: Sundered_Data/Plugins/x86_64/libsteam_api.so
+       destination: Sundered_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Sundered_Data/Plugins/x86_64/
+     - type: inline
+       destination: Sundered_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Sundered_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Super Hexagon"
    id: super-hexagon
    xxh3sum: 54a5c9500651fa3c
