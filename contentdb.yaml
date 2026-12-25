@@ -1497,6 +1497,23 @@
        include: openal-soft-1.25.2-bin/bin/Win32/soft_oal.dll
        destination: OpenAL32.dll
 
+ - name: "Disco Elysium"
+   id: disco-elysium
+   xxh3sum: 5558f77a974766c4
+   provider: steam
+   platform: windows
+   exec: disco.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/632470/58484c34cb3c178e85844621e3d23cdf15e21c05.ico"
+       xxh3sum: b3ed91031348a347
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Disco Elysium"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+
  - name: "Disjunction"
    id: disjunction
    xxh3sum: 84f907649b651279
