@@ -2005,6 +2005,20 @@
          - tmp
          - UnityCrashHandler32.exe
 
+ - name: "Family Man"
+   id: family-man
+   xxh3sum: 2901fd1b6fb5688c
+   provider: steam
+   platform: windows
+   exec: FamilyMan.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/904360/604dee7b09c616d37cf3e795ce24077930860c86.ico"
+       xxh3sum: e6031a12aa17b4e9
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Family Man"
+
  - name: "FEZ"
    id: fez
    provider: humble
