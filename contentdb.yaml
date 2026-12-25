@@ -313,6 +313,36 @@
      - uri: "https://github.com/love2d/love/releases/download/11.5/love-11.5-x86_64.AppImage"
        xxh3sum: 905ef6ac23cb6603
 
+ - name: "The Banner Saga"
+   id: the-banner-saga
+   xxh3sum: 025e5ae9e865618f
+   provider: steam
+   platform: windows
+   exec: '"win32/The Banner Saga.exe"'
+   runtime: windows
+   steam_app_id: 237990
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/237990/89245f4eb8193e5e1199233ee5defb62f26824e3.ico"
+       xxh3sum: 3c82d6dd761cc2aa
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://tbs"
+       exclude:
+         - win32/steam_api.dll
+         - _CommonRedist
+         - win32/redist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: win32/
+     - type: inline
+       destination: win32/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: win32/steam_settings/DLC.txt
+       content: ""
+
  - name: "Bastion"
    id: bastion
    provider: gog
