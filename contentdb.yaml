@@ -1748,6 +1748,22 @@
          - __redist
          - tmp
 
+ - name: "Dr. Fetus' Mean Meat Machine"
+   id: dr-fetus-mean-meat-machine
+   xxh3sum: 9ec90c683ded9d72
+   provider: steam
+   platform: windows
+   exec: '"Dr. Fetus'' Mean Meat Machine.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2228030/d303519846820eebfbd449571eb7a7972b4c7746.ico"
+       xxh3sum: c051232f212007c7
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Dr. Fetus Mean Meat Machine"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Dread Templar"
    id: dread-templar
    xxh3sum: 3a9f2c30e8abf592
