@@ -898,6 +898,22 @@
        destination: CakeBash_Win64_Steam_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Calico"
+   id: calico
+   xxh3sum: fe16f49baf4b9e56
+   provider: steam
+   platform: windows
+   exec: Calico.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1112890/d4df3f6a2be3542ddd1d7476da7f7ce9e664b082.ico"
+       xxh3sum: c8d0f66ef522e760
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Calico"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Caravan SandWitch"
    id: caravan-sandwitch
    xxh3sum: 2f346e526ff552ac
