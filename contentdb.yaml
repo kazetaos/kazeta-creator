@@ -1722,6 +1722,20 @@
          - __redist
          - tmp
 
+ - name: "The Expendabros"
+   id: the-expendabros
+   xxh3sum: db65f28cd355a2bd
+   provider: steam
+   platform: windows
+   exec: Expendabros.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/312990/9bb9adcffe24e0063cac3bf259104b2a34637b6c.ico"
+       xxh3sum: 0157c73284434dab
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Broforce The Expendables Missions"
+
  - name: "The Falconeer"
    id: falconeer
    provider: gog
