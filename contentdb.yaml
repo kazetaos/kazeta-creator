@@ -530,6 +530,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Black Future '88"
+   id: black-future-88
+   xxh3sum: fa6b950c85b494ca
+   provider: steam
+   platform: windows
+   exec: '"BlackFuture''88.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/751820/9c4a7841bfc46627241c1a78b61a83592e87e2d1.ico"
+       xxh3sum: dad769cd59a268de
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Black Future '88"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Blade of Darkness"
    id: blade-of-darkness
    xxh3sum: 52fc050a4b8c0483
