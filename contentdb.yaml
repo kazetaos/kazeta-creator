@@ -5455,6 +5455,22 @@
        destination: org.kazeta.icon.png
      - uri: "epic://RiverCityGirls"
 
+ - name: "Rock of Ages 3: Make & Break"
+   id: rock-of-ages-3
+   xxh3sum: 55a14eb89da5f7a3
+   provider: steam
+   platform: windows
+   exec: ROA3.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1101360/4b1efdba5c64add3bc3058ea4818a21407229b7b.ico"
+       xxh3sum: 1f4cc6f87b5dd52e
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Rock of Ages III Make & Break"
+       exclude:
+         - _CommonRedist
+
  - name: "Rogue Legacy"
    id: rogue-legacy
    provider: gog
