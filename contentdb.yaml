@@ -3277,6 +3277,23 @@
          - 'data/noarch/game/goggame*'
          - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Road Redemption"
+   id: road-redemption
+   xxh3sum: 10085e7dd8ea2d49
+   provider: steam
+   platform: linux
+   exec: ./RoadRedemption.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/300380/e8eb8de7348fe97c6b433e8ce54ced7c531e8588.ico"
+       xxh3sum: e83306b2e50fb982
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://RoadRedemption"
+       exclude:
+         - RoadRedemption_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Robot Roller-Derby Disco Dodgeball"
    id: robot-roller-derby-disco-dodgeball
    xxh3sum: 4741edd267864406
