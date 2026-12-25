@@ -6985,9 +6985,9 @@
 
  - name: "Sonic Mania"
    id: sonic-mania
+   xxh3sum: 321ad1d221aa9440
    provider: steam
    platform: windows
-   xxh3sum: ceed31ce8301a63e
    exec: LD_LIBRARY_PATH=$(pwd) ./RSDKv5U
    runtime: none
    gamescope: --filter pixel
@@ -6995,9 +6995,10 @@
      - uri: "https://cdn2.steamgriddb.com/icon/9d5a197b365fa7a34ba672e92d784640/8/32x32.png"
        xxh3sum: 4cb0df36dddf36e6
        destination: org.kazeta.icon.png
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libtheoradec.so.2.1.1"
-       xxh3sum: 01fe240cb295f9cd
-       destination: libtheoradec.so.2
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include: steam-runtime/usr/lib/x86_64-linux-gnu/libtheoradec.so.1.1.4
+       destination: libtheoradec.so.2 # the engine was built against 1.2, which has the same symbol version
      - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/rsdk/Game.so"
        xxh3sum: c13cace8190b650c
      - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/rsdk/RSDKv5U"
