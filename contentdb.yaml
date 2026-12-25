@@ -2892,6 +2892,26 @@
          - 'ktane_Data/*/x86'
          - ktane_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Kentucky Route Zero"
+   id: kentucky-route-zero
+   xxh3sum: 3e1032ea9f9519e9
+   provider: steam
+   platform: linux
+   exec: ./KentuckyRouteZero.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/231200/a701bd8077ba30f5a3b053e8f5146c1baa2e6d56.ico"
+       xxh3sum: 978cb35aeb8b5ed7
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://KentuckyRouteZero"
+       exclude:
+         - 'KRZ SFX COLLECTION'
+         - Soundtrack
+         - Wallpapers
+         - subscribe_to_mailing_list.txt
+
  - name: "Kingdom Two Crowns"
    id: kingdom-two-crowns
    xxh3sum: af280224ee7bf268
