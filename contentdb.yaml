@@ -1852,6 +1852,32 @@
        destination: lib64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Super Meat Boy"
+   id: super-meat-boy
+   xxh3sum: b839e1f6941ebbe7
+   provider: steam
+   platform: linux
+   exec: ./amd64/SuperMeatBoy
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/40800/d75e88ba6068701df0440e303c4e1ed61a47d502.ico"
+       xxh3sum: 4531aa0a2cce2efd
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "steam://Super Meat Boy"
+       exclude:
+         - x86
+         - mariadb-mac-patch.diff
+         - 'README*.txt'
+         - SuperMeatBoy
+         - drsfulln.ame
+     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libopenal.so.1.24.2"
+       xxh3sum: 664be4a8ba209b79
+       destination: amd64/libopenal.so.1
+     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libfmt.so.11.2.0"
+       xxh3sum: 4be2cf53a02ca954
+       destination: amd64/libfmt.so.11
+
  - name: "Trine 2: Complete Story"
    id: trine-2
    xxh3sum: 998925b2457293e9
