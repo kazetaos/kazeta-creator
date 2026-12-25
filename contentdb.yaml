@@ -2258,6 +2258,35 @@
          [app::dlcs]
          unlock_all=0
 
+ - name: "Frog Detective 2: The Case of the Invisible Wizard"
+   id: frog-detective-2
+   xxh3sum: 1f0f67f3f6e82672
+   provider: steam
+   platform: windows
+   exec: Frog_Detective_2.exe
+   runtime: windows
+   steam_app_id: 1047220
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1047220/39531e11976385acb34dbfe3fbf67d74e2a90b64.ico"
+       xxh3sum: 562deafce932fc67
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Frog_Detective_2"
+       exclude:
+         - Frog_Detective_2_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Frog_Detective_2_Data/Plugins/x86_64/
+     - type: inline
+       destination: Frog_Detective_2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Frog_Detective_2_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "FTL: Faster Than Light"
    id: ftl
    provider: gog
