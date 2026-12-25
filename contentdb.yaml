@@ -4623,6 +4623,20 @@
          - steam_api64.dll
          - Steamworks_x64.dll
 
+ - name: "Ori and the Blind Forest"
+   id: ori-and-the-blind-forest
+   xxh3sum: d9e066b141de911b
+   provider: steam
+   platform: windows
+   exec: Ori.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/261570/855248d5c3b9cc2aa1f200dc7a64884fe84b04db.ico"
+       xxh3sum: 7f5491bfe70093ed
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Ori"
+
  - name: "Otto Matic"
    id: otto-matic
    provider: github
