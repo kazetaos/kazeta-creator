@@ -2159,6 +2159,41 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libvorbisenc.so.2*
        destination: binaries/
 
+ - name: "Mark of the Ninja"
+   id: mark-of-the-ninja
+   xxh3sum: d0eb9107782fbcc8
+   provider: steam
+   platform: linux
+   exec: 'cd bin && ./ninja-bin32'
+   runtime: none
+   steam_app_id: 214560
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' bin/lib32/libsteam_api_original.so | sort -u > bin/lib32/steam_interfaces.txt
+     rm bin/lib32/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/214560/dc84b3331842926bd40d447ef9e058638b383462.ico"
+       xxh3sum: 534cea254d5e4f8a
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "steam://mark_of_the_ninja"
+       exclude:
+         - dlc
+         - bin/lib32/libsteam_api.so
+     - uri: "steam://mark_of_the_ninja"
+       include: bin/lib32/libsteam_api.so
+       destination: bin/lib32/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: bin/lib32/
+     - type: inline
+       destination: bin/lib32/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: bin/lib32/steam_settings/DLC.txt
+       content: ""
+
  - name: "Moonlighter"
    id: moonlighter
    xxh3sum: 98caf6f01ea53ce7
