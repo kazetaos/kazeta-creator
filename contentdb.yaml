@@ -4257,6 +4257,22 @@
        destination: NeonAbyss_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "NEOVERSE"
+   id: neoverse
+   xxh3sum: 03ca5be6a16e8f56
+   provider: steam
+   platform: windows
+   exec: NEOVERSE.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/994220/e7a7017c0f87f649d32c61b27038e3f866279a6e.ico"
+       xxh3sum: 38eb342970f9bc7c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Neoverse"
+       exclude:
+         - UnityCrashHandler32.exe
+
  - name: "New Super Lucky's Tale"
    id: new-super-luckys-tale
    provider: steam
