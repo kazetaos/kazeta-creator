@@ -2436,6 +2436,33 @@
        exclude:
          - 'data/noarch/game/goggame*'
 
+ - name: "Jazzpunk: Director's Cut"
+   id: jazzpunk-directors-cut
+   xxh3sum: 19c172fa3fbda06b
+   provider: steam
+   platform: linux
+   exec: cd linux && LD_LIBRARY_PATH=../libs ./Jazzpunk.x86
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     linux/Jazzpunk_Data/Mono/x86/libmono.so:
+       - 0x10c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/250260/05d43be86820186eeb6d418a251f668578c56210.ico"
+       xxh3sum: b59cf7dd1b016a95
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Jazzpunk"
+       exclude:
+         - linux/Jazzpunk_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: libs/
+
  - name: "Keep Talking and Nobody Explodes"
    id: keep-talking-and-nobody-explodes
    xxh3sum: 8e03217e2d7c5465
