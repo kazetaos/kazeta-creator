@@ -2888,6 +2888,29 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libogg.so.0*
        destination: lib/lib32/
 
+ - name: "Turnip Boy Commits Tax Evasion"
+   id: turnip-boy-commits-tax-evasion
+   xxh3sum: 1e783cd79763c336
+   provider: steam
+   platform: linux
+   exec: '"./Turnip Boy Commits Tax Evasion.x86_64"'
+   runtime: none
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     Turnip Boy Commits Tax Evasion_Data/Plugins/libfmodstudio.so:
+       - 0x15c 07 06
+     Turnip Boy Commits Tax Evasion_Data/Plugins/libfmodstudioL.so:
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1205450/da67f4eefb2f1bd6ee57731bd1414759ec32f1e6.ico"
+       xxh3sum: ee4bbbc99e49ded8
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Turnip Boy Commits Tax Evasion"
+       exclude:
+         - LinuxPlayer_s.debug
+         - UnityPlayer_s.debug
+
  - name: "The Ultimate DOOM"
    id: ultimate-doom
    provider: steam
