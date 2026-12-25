@@ -59,6 +59,46 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "140"
+   id: "140"
+   xxh3sum: 80c14ec56a4892ee
+   provider: steam
+   platform: linux
+   # Unity 5 shows a black picture when the game sets the full screen resolution it already has
+   exec: ./140Linux.x86_64 -screen-width 1920 -screen-height 1080 -screen-fullscreen 0
+   runtime: none
+   steam_app_id: 242820
+   timestamp: 315532800
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' 140Linux_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > 140Linux_Data/Plugins/x86_64/steam_interfaces.txt
+     rm 140Linux_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/242820/bcca1a559d5422735336031dd4011b7b5ecc59df.ico"
+       xxh3sum: 9594250dbf034a3e
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://140"
+       exclude:
+         - 140Linux_Data/Plugins/x86_64/libsteam_api.so
+         - 140Linux.x86
+         - 140Linux_Data/Mono/x86
+         - 140Linux_Data/Plugins/x86
+         - 140Linux_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "steam://140"
+       include: 140Linux_Data/Plugins/x86_64/libsteam_api.so
+       destination: 140Linux_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: 140Linux_Data/Plugins/x86_64/
+     - type: inline
+       destination: 140Linux_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: 140Linux_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "9 Years of Shadows"
    id: 9-years-of-shadows
    provider: gog
