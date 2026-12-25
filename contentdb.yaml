@@ -10064,3 +10064,20 @@
          - goggame*
          - __redist
          - tmp
+
+ - name: "Yuppie Psycho"
+   id: yuppie-psycho
+   xxh3sum: 1c7508d397da46df
+   provider: steam
+   platform: linux
+   exec: ./yuppiepsycho
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/597760/262df36041ce16680f910aa445c5bc04264d5ecf.ico"
+       xxh3sum: 5a0ee748f015067e
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://YuppiePsycho"
+       exclude:
+         - editor_mod.jar
+         - launch_editor.sh
