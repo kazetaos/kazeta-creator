@@ -2462,6 +2462,44 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
        destination: amd64/
 
+ - name: "To the Moon"
+   id: to-the-moon
+   xxh3sum: 7b06c150978f9b37
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib64 ./ToTheMoon.bin.x86_64
+   runtime: none
+   post: | # mkxp numbers buttons in another pad's order (X confirmed): its key bindings file with A = confirm, B = cancel, Start = menu
+     python3 - <<'EOF'
+     import os, struct
+     DOWN, LEFT, RIGHT, UP, A, B, C, X, Y, Z, L, R = 2, 4, 6, 8, 11, 12, 13, 14, 15, 16, 17, 18 # RPG Maker's buttons
+     keys = {80: LEFT, 79: RIGHT, 82: UP, 81: DOWN, 44: C, 40: C, 41: B, 98: B, 225: A, 27: B, 7: Z, 20: L, 26: R, 4: X, 22: Y, 29: A, 6: C} # mkxp's defaults
+     buttons = {0: C, 1: B, 2: A, 3: X, 4: L, 5: R, 6: Y, 7: B}
+     binds = [(1, k, 0, t) for k, t in keys.items()] + [(2, b, 0, t) for b, t in buttons.items()]
+     binds += [(3, 0, 0, LEFT), (3, 0, 1, RIGHT), (3, 1, 0, UP), (3, 1, 1, DOWN)] # left stick: axis, direction
+     binds += [(4, 0 | pos << 8, 0, t) for pos, t in {8: LEFT, 2: RIGHT, 1: UP, 4: DOWN}.items()] # d-pad: hat, position
+     os.makedirs('.local/share/freebirdgames/tothemoon')
+     with open('.local/share/freebirdgames/tothemoon/keybindings.mkxp1', 'wb') as f:
+         f.write(struct.pack('<3I', 2, 1, len(binds)) + b''.join(struct.pack('<4I', *b) for b in binds))
+     EOF
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/206440/70a67628fd3844d02f97521a4dd0ab9d76b7c7b8.ico"
+       xxh3sum: 4c6ff0df09863146
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://To the Moon"
+       exclude:
+         - 'Sigmund Holiday Special 1'
+         - 'Sigmund Holiday Special 2'
+         - ToTheMoon.bin.x86
+         - lib
+         - steamshim
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/x86_64-linux-gnu/libcrypt.so.1*
+       destination: lib64/
+
  - name: "Trine 2: Complete Story"
    id: trine-2
    xxh3sum: 998925b2457293e9
