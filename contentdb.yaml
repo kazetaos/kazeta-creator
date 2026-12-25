@@ -1973,6 +1973,29 @@
          - fw_Data/Plugins/x86_64/ScreenSelector.so
          - lib
 
+ - name: "Goat Simulator"
+   id: goat-simulator
+   xxh3sum: 622ce5a09d2aeb7a
+   provider: steam
+   platform: linux
+   exec: 'cd Binaries/linux-amd64 && ./GoatGame'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/265930/91c6ab17895841b2b9f47552d41ee49aa6548428.ico"
+       xxh3sum: 85ab1306a87fbf70
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://GoatSimulator"
+       exclude:
+         - Binaries/linux-x86
+         - GoatSimulator
+         - UE3_THIRD_PARTY_SOFTWARE.pdf
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: Binaries/linux-amd64/
+
  - name: "Graveyard Keeper"
    id: graveyard-keeper
    xxh3sum: 9a7ddb131ecd0933
