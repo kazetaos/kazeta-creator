@@ -1964,6 +1964,38 @@
          - data/noarch/game/Kingdom_Data/Plugins/x86_64/ScreenSelector.so
          - 'data/noarch/game/Kingdom_Data/*/x86'
 
+ - name: "Lethal League"
+   id: lethal-league
+   xxh3sum: e8d03562de40aef9
+   provider: steam
+   platform: linux
+   exec: ./LethalLeague
+   runtime: none
+   steam_app_id: 261180
+   post: mv binaries/libGLEW.so.1.10.0 binaries/libGLEW.so.1.10 # the name libsfml-graphics looks for
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/261180/c285801da11a333011da858beb0c5380969e746a.ico"
+       xxh3sum: 42cd4bf0c4db7fd6
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://lethalleague"
+       exclude:
+         - 'steam_appid~'
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libFLAC.so.8*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfreetype.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libjpeg.so.8*
+         - steam-runtime/usr/lib/i386-linux-gnu/libogg.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libsndfile.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbis.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbisenc.so.2*
+       destination: binaries/
+
  - name: "Moonlighter"
    id: moonlighter
    xxh3sum: 98caf6f01ea53ce7
