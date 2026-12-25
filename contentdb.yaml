@@ -2168,6 +2168,23 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Family Man"
 
+ - name: "Felix the Reaper"
+   id: felix-the-reaper
+   xxh3sum: 33134481535a7b41
+   provider: steam
+   platform: windows
+   exec: FelixTheReaper.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/919410/87b4212cebcfae9b27845716cc0f841b52431f83.ico"
+       xxh3sum: 23c74798b8f26811
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Felix The Reaper"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler32.exe
+
  - name: "FEZ"
    id: fez
    provider: humble
