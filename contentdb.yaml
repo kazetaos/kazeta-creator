@@ -181,6 +181,29 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Animal Well"
 
+ - name: "Aragami"
+   id: aragami
+   xxh3sum: 237757f37e3817f1
+   provider: steam
+   platform: linux
+   exec: ./Aragami.x86_64
+   runtime: none
+   steam_app_id: 280160
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/280160/9efd16149ddb53a8ac063e8696b4aad80bf7a883.ico"
+       xxh3sum: bf509d50d404d14b
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Aragami"
+       exclude:
+         - 'Aragami - Developer Diaries.pdf'
+         - Digital_Artbook_Aragami.pdf
+         - Aragami.x86
+         - Aragami_Data/Mono/x86
+         - Aragami_Data/Plugins/x86
+         - Aragami_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Arcade Paradise"
    id: arcade-paradise
    xxh3sum: b2722ca4569e0f5c
