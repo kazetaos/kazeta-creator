@@ -869,6 +869,22 @@
          - _CommonRedist
          - Binaries/Redist
 
+ - name: "Bugsnax"
+   id: bugsnax
+   xxh3sum: 059c9f7db584b52a
+   provider: steam
+   platform: windows
+   exec: Bugsnax.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/674140/13da201ec7a2977ce30e917814447c90cb5469e8.ico"
+       xxh3sum: 44f0ec5782cb78eb
+       include: 9
+       destination: org.kazeta.icon.png
+     - uri: "steam://Bugsnax"
+       exclude:
+         - _CommonRedist
+
  - name: "Cake Bash"
    id: cake-bash
    xxh3sum: 87076b8107107566
