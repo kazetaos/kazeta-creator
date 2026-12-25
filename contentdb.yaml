@@ -2432,6 +2432,32 @@
        destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Move or Die"
+   id: move-or-die
+   xxh3sum: 15204ae37325bd3b
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=Love/linux32 SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linuxplatform:Linux' ./Love/linux32/.libs/lt-love .
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/323850/53cc8427ae570dd64b8f1a25bf7b1ea432019853.ico"
+       xxh3sum: b2fd85d66b72de70
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Move or Die"
+       exclude:
+         - Editor.exe
+         - FR.exe
+         - MoveOrDie.exe
+         - Devkit
+         - Love/win
+         - Love/osx32
+         - Love/steamos
+         - editor_linux32.sh
+         - start_linux32.sh
+         - start_osx32.sh
+
  - name: "Night in the Woods"
    id: night-in-the-woods
    xxh3sum: f41d89292ee2bee1
