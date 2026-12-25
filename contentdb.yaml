@@ -1909,6 +1909,25 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "Dust: An Elysian Tail"
+   id: dust-an-elysian-tail
+   xxh3sum: a9572d6f90a82bd1
+   provider: steam
+   platform: linux
+   exec: ./DustAET.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/236090/c881025eac120235d8fcaf2dc5f64dc8f609dfcc.ico"
+       xxh3sum: 96a772d67049edaf
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Dust An Elysian Tail"
+       exclude:
+         - DustAET
+         - DustAET.bin.aarch64
+         - libaarch64
+         - Linux.README
+
  - name: "Enter the Gungeon"
    id: enter-the-gungeon
    xxh3sum: 6884c4bbf4ea6ad1
