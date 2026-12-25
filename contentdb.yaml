@@ -4246,6 +4246,20 @@
        destination: lib/x86_64-pc-linux-gnu/steam_settings/DLC.txt
        content: ""
 
+ - name: "Skulls of the Shogun"
+   id: skulls-of-the-shogun
+   xxh3sum: 0d26fac6140da92b
+   provider: steam
+   platform: linux
+   exec: ./SkullsOfTheShogun
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/228960/fe919c8d80a682cfd1e8ee6fbf601b4e7ad2a72b.ico"
+       xxh3sum: 57c6c57c397f87a9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Skulls of the Shogun"
+
  - name: "Sky Force Anniversary"
    id: sky-force-anniversary
    xxh3sum: 12ca1ba08a44ae5d
