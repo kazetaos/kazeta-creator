@@ -1784,6 +1784,31 @@
          - 'EtG_Data/*/x86'
          - EtG_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Graveyard Keeper"
+   id: graveyard-keeper
+   xxh3sum: 9a7ddb131ecd0933
+   provider: steam
+   platform: linux
+   exec: '"./Graveyard Keeper.x86_64"'
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "Graveyard Keeper_Data/sharedassets2.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x1b5e24 0b000000 10000000
+       - 0x1b5e84 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x1b5ecc 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/599140/251422cde52b40d623afae747b3e8a01f19e10dd.ico"
+       xxh3sum: 770bc9184595aa8a
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Graveyard Keeper"
+       exclude:
+         - '*.debug'
+         - '*/ScreenSelector.so'
+
  - name: "Hyper Light Drifter"
    id: hyper-light-drifter
    xxh3sum: d284c57b2f4939d9
