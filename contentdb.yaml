@@ -3867,6 +3867,35 @@
        destination: bin/steam_settings/DLC.txt
        content: ""
 
+ - name: "Race The Sun"
+   id: race-the-sun
+   xxh3sum: fd091b5bb7decdcd
+   provider: steam
+   platform: linux
+   exec: ./RaceTheSun.x86_64
+   runtime: none
+   steam_app_id: 253030
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/253030/4ecd8938ece7f22e48e9b405183452693557119d.ico"
+       xxh3sum: 0b73eacff577e419
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://RaceTheSun"
+       exclude:
+         - launch_linux.sh
+         - RaceTheSun_Data/Plugins/AnyCPU/libsteam_api.so
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x64/libsteam_api.so
+       destination: RaceTheSun_Data/Plugins/AnyCPU/
+     - type: inline
+       destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+
  - name: "Road Redemption"
    id: road-redemption
    xxh3sum: 10085e7dd8ea2d49
