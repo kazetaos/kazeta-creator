@@ -1488,6 +1488,20 @@
        exclude:
          - "Manifest_*.txt"
 
+ - name: "Desktop Dungeons: Rewind"
+   id: desktop-dungeons-rewind
+   xxh3sum: 4a72df6942a493c2
+   provider: steam
+   platform: windows
+   exec: '"Desktop Dungeons Rewind.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1976950/f86cfca6a5caf768d684206499e9e330f4b004d7.ico"
+       xxh3sum: cac6a4c3b35df50d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Desktop Dungeons Rewind"
+
  - name: "Deus Ex GOTY Edition"
    id: deus-ex-goty
    provider: gog
