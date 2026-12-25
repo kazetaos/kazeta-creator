@@ -3186,6 +3186,22 @@
      - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/noarch/ittle-dew-2/xbox_controller.patch"
        xxh3sum: d04d867a7a0f7713
 
+ - name: "Jamestown"
+   id: jamestown
+   xxh3sum: 2fac1ba7139899d0
+   provider: steam
+   platform: windows
+   exec: Jamestown.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/94200/05cc7476c5ea3bdca6ee5287157ae8a4fc9483c4.ico"
+       xxh3sum: 8116852f1fe14a46
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Jamestown"
+       exclude:
+         - _CommonRedist
+
  - name: "Just Shapes & Beats"
    id: just-shapes-and-beats
    xxh3sum: 2f27b6fdd2b15bc5
