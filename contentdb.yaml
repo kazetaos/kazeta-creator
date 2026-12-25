@@ -2210,6 +2210,38 @@
        destination: F13_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Frog Detective 1: The Haunted Island"
+   id: frog-detective-1
+   xxh3sum: 6b9f808b4a2d9353
+   provider: steam
+   platform: windows
+   exec: The_Haunted_Island.exe
+   runtime: windows
+   steam_app_id: 963000
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/963000/6b7f57e79bd13b6a5252a8858bb6480ebf1b8e7c.ico"
+       xxh3sum: f288efbf0eb4b9d3
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Frog_Detective_1"
+       exclude:
+         - The_Haunted_Island_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-win-release-vs22.7z"
+       xxh3sum: 7edab7bb033e8e4f
+       include: release/regular/x64/steam_api64.dll
+       destination: The_Haunted_Island_Data/Plugins/x86_64/
+     - type: inline
+       destination: The_Haunted_Island_Data/Plugins/x86_64/steam_settings/configs.user.ini
+       content: |
+         [user::general]
+         account_name=Player
+     - type: inline # report no DLC as owned
+       destination: The_Haunted_Island_Data/Plugins/x86_64/steam_settings/configs.app.ini
+       content: |
+         [app::dlcs]
+         unlock_all=0
+
  - name: "FTL: Faster Than Light"
    id: ftl
    provider: gog
