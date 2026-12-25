@@ -2305,6 +2305,24 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
        destination: lib64/
 
+ - name: "Handshakes"
+   id: handshakes
+   xxh3sum: f8ac07a0500fad23
+   provider: steam
+   platform: linux
+   exec: './"Handshakes - Linux.x86_64"'
+   runtime: none
+   steam_app_id: 2171690
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2171690/39915e8f283acef97542be3d40dbd0062b136b39.ico"
+       xxh3sum: 355d17ff644c14d7
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Handshakes"
+       exclude:
+         - Handshakes_BurstDebugInformation_DoNotShip
+
  - name: "Huntdown"
    id: huntdown
    xxh3sum: 4ee3845bf694c31d
