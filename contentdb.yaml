@@ -1785,6 +1785,35 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "Trine Enchanted Edition"
+   id: trine
+   xxh3sum: 1ca2b3a3645bf84d
+   provider: gog
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib/lib32 ./bin/trine1_linux_32bit'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/35700/04bab7fcd0ca6609a4dd1077289c4c2dfc141895.ico"
+       xxh3sum: f12f422ea1f02ae2
+       include: 9
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_trine_enchanted_edition_2.0.0.2.sh"
+       xxh3sum: a09cc31ffb9ed1a2
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/log
+         - data/noarch/game/trine1.sh
+         - data/noarch/game/trine1.png
+         - 'data/noarch/game/bin/*.sh'
+         - data/noarch/game/bin/trine1_linux_launcher_32bit
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfreetype.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libogg.so.0*
+       destination: lib/lib32/
+
  - name: "The Ultimate DOOM"
    id: ultimate-doom
    provider: steam
