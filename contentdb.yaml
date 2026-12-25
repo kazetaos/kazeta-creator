@@ -2372,6 +2372,42 @@
          - libaarch64
          - Linux.README
 
+ - name: "EDGE"
+   id: edge
+   xxh3sum: 168ee54a3185e00f
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib64 ./EDGE.bin.x86_64'
+   runtime: none
+   steam_app_id: 38740
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib64/libsteam_api_original.so | sort -u > lib64/steam_interfaces.txt
+     rm lib64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/38740/34bb022d9f8111917e295dc017abe3392b7cf0df.ico"
+       xxh3sum: b63b5a0a0bbf405d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://EDGE"
+       exclude:
+         - lib64/libsteam_api.so
+         - EDGE.bin.x86
+         - lib
+     - uri: "steam://EDGE"
+       include: lib64/libsteam_api.so
+       destination: lib64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Electronic Super Joy"
    id: electronic-super-joy
    xxh3sum: 9dfd34742eeb5db4
