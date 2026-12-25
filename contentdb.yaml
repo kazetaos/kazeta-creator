@@ -2974,6 +2974,33 @@
        exclude:
          - "Kao the Kangaroo.exe"
 
+ - name: "Katana ZERO"
+   id: katana-zero
+   xxh3sum: 735aef9a828c0691
+   provider: steam
+   platform: windows
+   exec: '"Katana ZERO.exe"'
+   runtime: windows
+   steam_app_id: 460950
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/460950/e82c18ce39580ca5d276678780071e1665b40ea7.ico"
+       xxh3sum: e6141302716cdb89
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Katana ZERO"
+       exclude: steam_api.dll
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Kill It With Fire"
    id: kill-it-with-fire
    xxh3sum: a6b8e76f7c5e0b1c
