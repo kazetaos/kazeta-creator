@@ -3005,6 +3005,35 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Heave Ho 2"
+   id: heave-ho-2
+   xxh3sum: 0c65a6dec229dab5
+   provider: steam
+   platform: windows
+   exec: HeaveHo2.exe
+   runtime: windows
+   steam_app_id: 2802740
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2802740/2ec126f22fc0bdb88093c01149c43a1b7ced1ca4.ico"
+       xxh3sum: 0d77836ae52b2c42
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Heave Ho 2"
+       exclude:
+         - HeaveHo2_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: HeaveHo2_Data/Plugins/x86_64/
+     - type: inline
+       destination: HeaveHo2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: HeaveHo2_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Heaven's Vault"
    id: heavens-vault
    xxh3sum: b23a380dd8a0d5bb
