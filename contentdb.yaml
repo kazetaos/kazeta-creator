@@ -8995,6 +8995,21 @@
        destination: org.kazeta.icon.png
      - uri: "epic://TheVanishingofEthanCarter"
 
+ - name: "Vecter"
+   id: vecter
+   xxh3sum: 931bf6feb6f83a08
+   provider: steam
+   platform: linux
+   exec: ./Vecter.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1175140/cc8c4ea27bcd5ad8989d7294ddb1005579cf4547.ico"
+       xxh3sum: fa1e334c5477df4a
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Vecter"
+
  - name: "Void Bastards"
    id: void-bastards
    xxh3sum: 84ae870cf7ea7360
