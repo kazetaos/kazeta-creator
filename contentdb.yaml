@@ -1130,6 +1130,47 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Children of Morta"
+   id: children-of-morta
+   xxh3sum: c15df1d2669873b0
+   provider: steam
+   platform: linux
+   exec: ./ChildrenOfMorta
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 330020
+   patches:
+     "ChildrenOfMorta_Data/StreamingAssets/AssetBundles/core":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x1ae1484 0b000000 10000000
+       - 0x1ae14e4 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x1ae152c 4445454630343545 3042313230343545
+     ChildrenOfMorta_Data/Plugins/libfmod.so: # no executable stack: glibc refuses to load a library that asks for one
+       - 0x15c 07 06
+     ChildrenOfMorta_Data/Plugins/libfmodL.so:
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/330020/f5f9f815fb8d2c447ed86cdfb6edadfa064c0343.ico"
+       xxh3sum: 6caef8ae4fbb3f1d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://ChildrenOfMorta"
+       exclude:
+         - ChildrenOfMorta_Data/Plugins/x86_64/ScreenSelector.so
+         - ChildrenOfMorta_Data/Plugins/libsteam_api.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: ChildrenOfMorta_Data/Plugins/
+     - type: inline
+       destination: ChildrenOfMorta_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: ChildrenOfMorta_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "COCOON"
    id: cocoon
    provider: epic
