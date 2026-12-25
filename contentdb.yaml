@@ -203,6 +203,24 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Animal Well"
 
+ - name: "Apotheon"
+   id: apotheon
+   xxh3sum: 51e404e62c114b0a
+   provider: steam
+   platform: linux
+   exec: ./Apotheon.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/208750/e90b24bd30cb319cd34a7283e53a1ab2140ba93b.ico"
+       xxh3sum: bfc37351402984a1
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Apotheon"
+       exclude:
+         - Apotheon.bin.aarch64
+         - libaarch64
+         - Linux.README
+
  - name: "Aragami"
    id: aragami
    xxh3sum: 237757f37e3817f1
