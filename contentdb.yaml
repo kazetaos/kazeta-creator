@@ -2331,6 +2331,38 @@
        destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Night in the Woods"
+   id: night-in-the-woods
+   xxh3sum: f41d89292ee2bee1
+   provider: itch
+   platform: linux
+   exec: '"./Night in the Woods.x86_64"'
+   runtime: none
+   timestamp: 315532800
+   patches:
+     Night in the Woods_Data/sharedassets0.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0x104de5c 0b000000 10000000
+       - 0x104df30 4445454630343545 3042313230343545
+     # no executable stack: glibc refuses to load a library that asks for one
+     Night in the Woods_Data/Plugins/x86_64/libfmod.so:
+       - 0x15c 07 06
+     Night in the Woods_Data/Plugins/x86_64/libfmodL.so:
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/481510/5b686e9d97b2691990541bca21f422c89ca69511.ico"
+       xxh3sum: 6a92ba2a29d02dc5
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://night-in-the-woods-linux.zip"
+       xxh3sum: 6c0ccb5c14f9981a
+       exclude:
+         - Night in the Woods.x86
+         - Night in the Woods_Data/Mono/x86
+         - Night in the Woods_Data/Plugins/x86
+         - Night in the Woods_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Nuclear Throne"
    id: nuclear-throne
    xxh3sum: 8b6aaf594de6a5f2
