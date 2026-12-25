@@ -1351,6 +1351,22 @@
          - __redist
          - tmp
 
+ - name: "Darkenstein 3D"
+   id: darkenstein-3d
+   xxh3sum: 8f82276135d53979
+   provider: steam
+   platform: windows
+   exec: Darkenstein3D.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2195910/85cda3aac6e4da151e496bc70a3284a449582784.ico"
+       xxh3sum: 1d55c82583a9b135
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Darkenstein 3D"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Dead Cells"
    id: dead-cells
    steam_app_id: 588650
