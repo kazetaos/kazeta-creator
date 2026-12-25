@@ -624,6 +624,23 @@
        exclude:
          - .DS_Store
 
+ - name: "Bit Blaster XL"
+   id: bit-blaster-xl
+   xxh3sum: 932f1e888393e153
+   provider: steam
+   platform: linux
+   exec: ./BitBlasterXL.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/433950/c1461a1075c0f31f2781015a2c2b3ca567a13a70.ico"
+       xxh3sum: 306185c6f46659c2
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Bit Blaster XL"
+       exclude:
+         - BitBlasterXL_Data/Plugins/ScreenSelector.so
+
  - name: "Black Book"
    id: black-book
    xxh3sum: a8e16a2a4039e0ec
