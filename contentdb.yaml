@@ -2470,6 +2470,23 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
        destination: lib/
 
+ - name: "Iconoclasts"
+   id: iconoclasts
+   xxh3sum: 88719e571c0b2140
+   provider: steam
+   platform: linux
+   exec: ./bin64/Chowdren
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/393520/be72e8673e7c095568d3eca93cf51a4337ca0b1b.ico"
+       xxh3sum: 7a85556a3041c197
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Iconoclasts"
+       exclude:
+         - bin32
+         - run.sh
+
  - name: "Into the Breach"
    id: into-the-breach
    xxh3sum: 748e48f7a14c9caa
