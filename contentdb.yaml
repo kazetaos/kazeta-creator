@@ -5594,6 +5594,20 @@
          - __redist
          - tmp
 
+ - name: "Retimed"
+   id: retimed
+   xxh3sum: dcaf11ffb3371a17
+   provider: steam
+   platform: windows
+   exec: Windows/Retimed.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/760810/581f355ddd30b17586bb3690073ad49b54299f98.ico"
+       xxh3sum: c1515c450c575631
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Retimed"
+
  - name: "Return to Castle Wolfenstein"
    id: return-to-castle-wolfenstein
    provider: gog
