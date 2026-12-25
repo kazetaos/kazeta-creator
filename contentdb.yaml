@@ -6441,6 +6441,36 @@
        destination: org.kazeta.icon.png
      - uri: "epic://TheVanishingofEthanCarter"
 
+ - name: "Void Bastards"
+   id: void-bastards
+   xxh3sum: 84ae870cf7ea7360
+   provider: steam
+   platform: windows
+   exec: '"Void Bastards.exe"'
+   runtime: windows
+   steam_app_id: 857980
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/857980/2d7ce23923a988a47592e3ada0d5076773cd1d25.ico"
+       xxh3sum: a9f04dfea0c8140d
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Void Bastards"
+       exclude:
+         - Void Bastards_Data/Plugins/steam_api64.dll
+         - UnityPlayer_Win32_x64.pdb
+         - WindowsPlayer_x64_Master.pdb
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Void Bastards_Data/Plugins/
+     - type: inline
+       destination: Void Bastards_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Void Bastards_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "Voidigo"
    id: voidigo
    xxh3sum: 88448a0bcffc887b
