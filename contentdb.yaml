@@ -2434,6 +2434,27 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libvorbisenc.so.2*
        destination: binaries/
 
+ - name: "Lovers in a Dangerous Spacetime"
+   id: lovers-in-a-dangerous-spacetime
+   xxh3sum: 3a010b6c4812372b
+   provider: steam
+   platform: linux
+   exec: ./LoversInADangerousSpacetime.x86_64
+   runtime: none
+   steam_app_id: 252110
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/252110/6393ffc7945beb73b6f255525cd33ab501e65ffa.ico"
+       xxh3sum: 44561d9f96ffc663
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Lovers in a Dangerous Spacetime"
+       exclude:
+         - LoversInADangerousSpacetime.x86
+         - LoversInADangerousSpacetime_Data/Mono/x86
+         - LoversInADangerousSpacetime_Data/Plugins/x86
+         - LoversInADangerousSpacetime_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Mark of the Ninja"
    id: mark-of-the-ninja
    xxh3sum: d0eb9107782fbcc8
