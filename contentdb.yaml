@@ -4413,6 +4413,21 @@
        destination: Sundered_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Super Bit Blaster XL"
+   id: super-bit-blaster-xl
+   xxh3sum: 51c82a588759b81f
+   provider: steam
+   platform: linux
+   exec: '''./Super Bit Blaster XL.x86_64'''
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/865040/4f43b6551f0ce981f5233e4425bcc1d383e5c3cc.ico"
+       xxh3sum: 724eb186c8bac113
+       include: 6
+       destination: org.kazeta.icon.png
+     - uri: "steam://Super Bit Blaster XL"
+
  - name: "Super Hexagon"
    id: super-hexagon
    xxh3sum: 54a5c9500651fa3c
