@@ -3187,6 +3187,48 @@
        exclude:
          - readme.txt
 
+ - name: "Magicka 2"
+   id: magicka-2
+   xxh3sum: 43b4979a953a6107
+   provider: steam
+   platform: linux
+   exec: 'cd engine && LD_LIBRARY_PATH=. ./Magicka2_x64'
+   runtime: none
+   steam_app_id: 238370
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' engine/libsteam_api_original.so | sort -u > engine/steam_interfaces.txt
+     rm engine/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/238370/c9d0e3c1f94425b3b7b3b4fcae255bb797e90cd8.ico"
+       xxh3sum: dfb708f02369bed7
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Magicka 2"
+       exclude: engine/libsteam_api.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/x86_64-linux-gnu/libcrypto.so.1.0.0*
+         - steam-runtime/lib/x86_64-linux-gnu/libssl.so.1.0.0*
+       destination: engine/
+     - uri: "steam://Magicka 2"
+       include: engine/libsteam_api.so
+       destination: engine/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: engine/
+     - type: inline
+       destination: engine/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: engine/steam_settings/DLC.txt
+       content: ""
+     - type: inline
+       destination: engine/steam_appid.txt
+       content: "238370"
+
  - name: "Mark of the Ninja"
    id: mark-of-the-ninja
    xxh3sum: d0eb9107782fbcc8
