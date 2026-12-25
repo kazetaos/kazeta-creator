@@ -6585,6 +6585,22 @@
          - __redist
          - tmp
 
+ - name: "Super Meat Boy Forever"
+   id: super-meat-boy-forever
+   xxh3sum: 0aa0076190e1a011
+   provider: steam
+   platform: windows
+   exec: SuperMeatBoyForever.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/581660/06fdc83d25187837074f03df67ff990f83d40ddd.ico"
+       xxh3sum: c6d9fe9681cea8f9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Super Meat Boy Forever"
+       exclude:
+         - _CommonRedist
+
  - name: "Supraland"
    id: supraland
    xxh3sum: 1813d53777f24932
