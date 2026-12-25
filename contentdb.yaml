@@ -2089,6 +2089,25 @@
        exclude:
          - 'data/noarch/game/goggame*'
 
+ - name: "Keep Talking and Nobody Explodes"
+   id: keep-talking-and-nobody-explodes
+   xxh3sum: 8e03217e2d7c5465
+   provider: steam
+   platform: linux
+   exec: ./ktane.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/341800/78c62da1d4eef23a03f536944edc61307f8f5077.ico"
+       xxh3sum: d71fbc92b987e93a
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Keep Talking and Nobody Explodes"
+       exclude:
+         - ktane.x86
+         - 'ktane_Data/*/x86'
+         - ktane_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Kingdom Two Crowns"
    id: kingdom-two-crowns
    xxh3sum: af280224ee7bf268
