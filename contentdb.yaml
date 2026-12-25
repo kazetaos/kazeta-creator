@@ -3788,6 +3788,41 @@
          - app/webcache.zip
          - app/GameIcon.ico
 
+ - name: "LEGO The Hobbit"
+   id: lego-the-hobbit
+   xxh3sum: f1f0fe5fa9b514d6
+   provider: steam
+   platform: windows
+   exec: LEGOHobbit.exe
+   runtime: windows
+   steam_app_id: 285160
+   post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
+     LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
+     rm steam_api_original.dll
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/285160/28ae01df2b87886055368bfec36be7b9f7e22ab3.ico"
+       xxh3sum: 0645716d513e0996
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://LEGO - The Hobbit"
+       include: steam_api.dll
+       destination: steam_api_original.dll
+     - uri: "steam://LEGO - The Hobbit"
+       exclude:
+         - steam_api.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "LEGO Worlds"
    id: lego-worlds
    xxh3sum: c1cf5189aec190b4
