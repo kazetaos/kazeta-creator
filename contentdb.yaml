@@ -2229,6 +2229,38 @@
        destination: KingdomTwoCrowns_Data/Plugins/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Kingdom: Classic"
+   id: kingdom-classic
+   xxh3sum: 7af8602d30c31368
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./Kingdom.x86'
+   runtime: none
+   timestamp: 315532800
+   patches:
+     Kingdom_Data/sharedassets0.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0xa8fd0 0b000000 10000000
+       - 0xa9050 4445454630343545 3042313230343545
+     Kingdom_Data/Mono/x86/libmono.so: # no executable stack: glibc refuses to load a library that asks for one
+       - 0x10c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/368230/e09866653fdc9d8d18e5fd91c91dab223f54ba2c.ico"
+       xxh3sum: abd6e0d09b2e2b6f
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Kingdom"
+       exclude:
+         - Kingdom_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Kingdom: New Lands"
    id: kingdom-new-lands
    xxh3sum: dced4cac6b507baf
