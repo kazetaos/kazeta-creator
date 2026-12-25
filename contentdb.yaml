@@ -3068,6 +3068,22 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "Shotgun King: The Final Checkmate"
+   id: shotgun-king
+   xxh3sum: 999b5c1bfbf62415
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=. ./shotgun_king'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1972440/bf0d4ba0e1e90c37883332007523e5c75d9b6910.ico"
+       xxh3sum: 9bd230aede1aab5d
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Shotgun King The Final Checkmate"
+       exclude:
+         - '*.bat'
+
  - name: "Skullgirls 2nd Encore"
    id: skullgirls-2nd-encore
    xxh3sum: 2960d51bf224023a
