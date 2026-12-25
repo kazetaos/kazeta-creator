@@ -1035,6 +1035,25 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "Bzzzt"
+   id: bzzzt
+   xxh3sum: cccc6d3202756891
+   provider: gog
+   platform: linux
+   exec: ./Bzzzt.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1293170/c12ff55a3492e98ee50a8f9229f2658c67c9c2ad.ico"
+       xxh3sum: 402ce4c5a9bd557f
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://bzzzt_1_325f_240802_75329.sh"
+       xxh3sum: 4c3baf388f879519
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+
  - name: "Bō: Path of the Teal Lotus"
    id: bo-path-of-the-teal-lotus
    xxh3sum: aeaae72071087adb
