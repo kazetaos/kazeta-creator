@@ -2334,6 +2334,28 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "Duet"
+   id: duet
+   xxh3sum: 07e4f78ea70e84cf
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=. ./Duet'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/292600/00785233881c287e987642450dfcfa1d87ead306.ico"
+       xxh3sum: 220212f9a2a32026
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Duet"
+       exclude:
+         - EmptySteamDepot
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libFLAC.so.8*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: ./
+
  - name: "DUSK"
    id: dusk
    xxh3sum: 56f0cb8b076e8c7b
