@@ -4090,6 +4090,34 @@
        destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Reigns"
+   id: reigns
+   xxh3sum: 4e491606cacbd238
+   provider: gog
+   platform: linux
+   exec: ./Reigns.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     Reigns_Data/sharedassets0.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0xf8f110 0b000000 10000000
+       - 0xf8f1e4 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/474750/64cd0f5ad4bf2d8a6cc8547e5eb72f3f2475eee2.ico"
+       xxh3sum: 94b0adfbd85e0b1b
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_reigns_2.1.0.3.sh"
+       xxh3sum: a098828360fa7ca2
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/Reigns.x86
+         - data/noarch/game/Reigns_Data/Mono/x86
+         - data/noarch/game/Reigns_Data/Plugins/x86
+         - data/noarch/game/Reigns_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Road Redemption"
    id: road-redemption
    xxh3sum: 10085e7dd8ea2d49
