@@ -4167,6 +4167,24 @@
    # /usr/share/kazeta/runtimes/none.kzr. `run` gets the file holding the cart's Exec, then the
    # directory (relative to the cart root) to run it from when the cart has a Path or Env, then the
    # file holding the cart's Env lines (NAME=value) when it has any
+
+ - name: "Nidhogg"
+   id: nidhogg
+   xxh3sum: dc7cf2d563504818
+   provider: steam
+   platform: windows
+   exec: Nidhogg.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/94400/ee5713f38aadfb2443ce2e2a780f5e51a334d41a.ico"
+       xxh3sum: db78eee0861a62c0
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Nidhogg"
+       exclude:
+         - _CommonRedist
+         - Nidhogg_OST
+
  - name: "None Runtime"
    id: none
    xxh3sum: db2934de0b72e413
