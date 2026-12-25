@@ -2725,6 +2725,42 @@
        exclude:
          - Handshakes_BurstDebugInformation_DoNotShip
 
+ - name: "Hitman GO: Definitive Edition"
+   id: hitman-go
+   xxh3sum: 9414367312b6587f
+   provider: steam
+   platform: linux
+   exec: ./HitmanGo.x86_64
+   runtime: none
+   steam_app_id: 427820
+   timestamp: 315532800
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' HitmanGo_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > HitmanGo_Data/Plugins/x86_64/steam_interfaces.txt
+     rm HitmanGo_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/427820/d87ef9e3a69658a3e2295884e5eb518fbe325486.ico"
+       xxh3sum: 6384011a79e728f2
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Hitman GO"
+       exclude:
+         - HitmanGo_Data/Plugins/x86_64/libsteam_api.so
+         - HitmanGo_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "steam://Hitman GO"
+       include: HitmanGo_Data/Plugins/x86_64/libsteam_api.so
+       destination: HitmanGo_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: HitmanGo_Data/Plugins/x86_64/
+     - type: inline
+       destination: HitmanGo_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: HitmanGo_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Huntdown"
    id: huntdown
    xxh3sum: 4ee3845bf694c31d
