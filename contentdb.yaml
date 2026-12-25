@@ -2434,6 +2434,53 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libvorbisenc.so.2*
        destination: binaries/
 
+ - name: "Lethal League Blaze"
+   id: lethal-league-blaze
+   xxh3sum: 5551bfe2cd39ab23
+   provider: steam
+   platform: linux
+   exec: ./LLBlaze.x86_64
+   runtime: none
+   steam_app_id: 553310
+   timestamp: 315532800
+   patches:
+     "Bundles/input":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0xcdd04 0b000000 10000000
+       - 0xcdd64 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0xcddac 4445454630343545 3042313230343545
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' LLBlaze_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > LLBlaze_Data/Plugins/x86_64/steam_interfaces.txt
+     rm LLBlaze_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/553310/f05ceb1be77de300c34ee280cd81d043df3eb43d.ico"
+       xxh3sum: 9bec5bcdeee719be
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://LLBlaze"
+       exclude:
+         - LLBlaze_Data/Plugins/x86_64/libsteam_api.so
+         - LLBlaze.x86
+         - LLBlaze_Data/Mono/x86
+         - LLBlaze_Data/Plugins/x86
+         - LLBlaze_Data/Plugins/x86_64/ScreenSelector.so
+         - output_log.lnk
+     - uri: "steam://LLBlaze"
+       include: LLBlaze_Data/Plugins/x86_64/libsteam_api.so
+       destination: LLBlaze_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: LLBlaze_Data/Plugins/x86_64/
+     - type: inline
+       destination: LLBlaze_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: LLBlaze_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Lovers in a Dangerous Spacetime"
    id: lovers-in-a-dangerous-spacetime
    xxh3sum: 3a010b6c4812372b
