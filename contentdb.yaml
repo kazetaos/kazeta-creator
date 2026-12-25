@@ -2584,6 +2584,90 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
        destination: lib64/
 
+ - name: "Half-Life 2"
+   id: half-life-2
+   xxh3sum: 69ee81f34dfc8cb8
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./hl2.sh -game hl2_complete -gamepadui -forcejoy' # reads the controller directly instead of through Steam Input, which needs Steam
+   runtime: none
+   steam_app_id: 220
+   post: |
+     for f in */cfg/config_default.cfg; do printf '\nsc_enable "0"\njoystick "1"\n' >> $f; done
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/220/85c721efacb1b0903fa11e993291c33da8f643d1.ico"
+       xxh3sum: 9c2de9333abe5024
+       include: 9
+       destination: org.kazeta.icon.png
+     - uri: "steam://Half-Life 2"
+       exclude:
+         - thirdpartylegalnotices.txt
+         - hl2_linux.deck-cache-primer
+         - bin/libsteam_api.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/i386-linux-gnu/libbz2.so.1*
+         - steam-runtime/lib/i386-linux-gnu/libexpat.so.1*
+         - steam-runtime/lib/i386-linux-gnu/libpng12.so.0*
+         - steam-runtime/lib/i386-linux-gnu/libuuid.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libxml2.so.2*
+       destination: lib/
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x86/libsteam_api.so
+       destination: bin/
+     - type: inline
+       destination: bin/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: bin/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+     # the controller bindings of hl2/cfg/360controller.cfg (the engine loads this file on Linux, and the
+     # game's own one has another game's incomplete bindings), with the menu on Start
+     - type: inline
+       destination: hl2_complete/cfg/360controller-linux.cfg
+       content: |
+         joy_advanced 1
+         joy_advaxisx 3
+         joy_advaxisy 1
+         joy_advaxisz 0
+         joy_advaxisr 2
+         joy_advaxisu 4
+         joy_advaxisv 0
+         joy_forwardsensitivity -1
+         joy_sidesensitivity 1
+         joy_pitchsensitivity 1.0
+         joy_yawsensitivity -1.25
+         joy_autoaimdampenrange 0.85
+         joy_autoaimdampen 0.5
+         joy_lowend 0.65
+         joy_lowmap 0.15
+         joy_accelscale 1.4
+         joy_response_move 5
+         joy_response_look 1
+         joyadvancedupdate
+         crosshair 1
+         bind "L_TRIGGER" "+attack2"
+         bind "R_TRIGGER" "+attack"
+         bind "A_BUTTON" "+jump"
+         bind "B_BUTTON" "+reload"
+         bind "X_BUTTON" "+use"
+         bind "Y_BUTTON" "impulse 100"
+         bind "L_SHOULDER" "+speed"
+         bind "R_SHOULDER" "phys_swap"
+         bind "BACK" "impulse 50"
+         bind "START" "gameui_activate"
+         bind "STICK1" "toggle_duck"
+         bind "STICK2" "+zoom"
+         bind "UP" "slot1"
+         bind "RIGHT" "slot2"
+         bind "DOWN" "slot3"
+         bind "LEFT" "slot4"
+         +jlook
+
  - name: "Hand of Fate"
    id: hand-of-fate
    xxh3sum: ac4e4c3fcdd652c1
