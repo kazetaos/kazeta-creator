@@ -2211,6 +2211,35 @@
          - libaarch64
          - Linux.README
 
+ - name: "Electronic Super Joy"
+   id: electronic-super-joy
+   xxh3sum: 9dfd34742eeb5db4
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=libs ./ElectronicSuperJoy
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     ElectronicSuperJoy_Data/Mono/x86/libmono.so:
+       - 0x10c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/244870/17d5fb0232d4d1956129c9a741751ca12e368237.ico"
+       xxh3sum: f97b832803fc62ee
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://ElectronicSuperJoy"
+       exclude:
+         - ChangeLog.txt
+         - Readme.txt
+         - RunForTheCure.zip
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: libs/
+
  - name: "Enter the Gungeon"
    id: enter-the-gungeon
    xxh3sum: 6884c4bbf4ea6ad1
