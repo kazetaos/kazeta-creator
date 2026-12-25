@@ -5376,6 +5376,35 @@
          - app/language_setup*
          - app/Support
 
+ - name: "Republique"
+   id: republique
+   xxh3sum: fdc30ffcd11f0b1b
+   provider: steam
+   platform: windows
+   exec: Republique.exe
+   runtime: windows
+   steam_app_id: 317100
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/317100/579378e06bd0c7daffc48f0fef79b2a825abab40.ico"
+       xxh3sum: dde03ce750dd5400
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Republique"
+       exclude:
+         - Republique_Data/Plugins/steam_api64.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Republique_Data/Plugins/
+     - type: inline
+       destination: Republique_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Republique_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "Resident Evil HD Remaster"
    id: resident-evil-hd-remaster
    provider: gog
