@@ -6013,6 +6013,20 @@
          - tmp
          - UnityCrashHandler64.exe
 
+ - name: "Titan Souls"
+   id: titan-souls
+   xxh3sum: 9c9a46f49160473a
+   provider: steam
+   platform: windows
+   exec: TITAN.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/297130/451d888a0043e928e526291b426af3af292a3a32.ico"
+       xxh3sum: b6fbe996f777371f
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Titan Souls"
+
  - name: "Tomb Raider I-III Remastered Starring Lara Croft"
    id: tomb-raider-i-iii-remastered
    provider: gog
