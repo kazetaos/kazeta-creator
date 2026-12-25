@@ -1599,6 +1599,28 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Darkwood"
+   id: darkwood
+   xxh3sum: d27cd79b24dd0d1a
+   provider: steam
+   platform: linux
+   exec: ./Darkwood.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "Darkwood_Data/resources.assets":
+       # Rewired (the input library) knows the Xbox Series pad with 12 buttons; InputPlumber's has 16 (the d-pad is also 4)
+       - 0x4692c7c 0c000000 10000000
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/274520/d9e936a5d93b0d193581b0f9f6a1364ab858ad15.ico"
+       xxh3sum: b9e65ff92e3cf4bb
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Darkwood"
+       exclude:
+         - 'Darkwood Artbook'
+         - 'Darkwood OST'
+
  - name: "Dead Cells"
    id: dead-cells
    steam_app_id: 588650
