@@ -2317,6 +2317,40 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "SpeedRunners"
+   id: speedrunners
+   xxh3sum: 2d64547a2f996ab7
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib64 ./SpeedRunners.bin.x86_64'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/207140/58f80ecac8bfefb9d37ed831c710ed76fa2964f3.ico"
+       xxh3sum: 8d7ce003e6349056
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://SpeedRunners"
+       exclude:
+         - SpeedRunners
+         - '*.debug'
+         - FAudio.dll
+         - FNA3D.dll
+         - freetype6.dll
+         - libtheorafile.dll
+         - SDL2.dll
+         - steam_api.dll
+         - lib64/libsteam_api.so
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: lib64/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+
  - name: "Super Hexagon"
    id: super-hexagon
    xxh3sum: 54a5c9500651fa3c
