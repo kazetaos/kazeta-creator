@@ -3418,6 +3418,27 @@
        destination: lib64/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Train Valley 2"
+   id: train-valley-2
+   xxh3sum: 190ba99bdce8ec4b
+   provider: steam
+   platform: linux
+   exec: ./TrainValley2.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches:
+     "TrainValley2_Data/sharedassets5.assets":
+       # Rewired (the input library) knows the Xbox Series pad with 12 buttons; InputPlumber's has 16 (the d-pad is also 4)
+       - 0x14c92e8c 0c000000 10000000
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/602320/4b9a58858b785807ee9eaeb964d6587f9e509c53.ico"
+       xxh3sum: 22369fdb5f18660c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Train Valley 2"
+       exclude:
+         - TrainValley2_Data/Plugins/ScreenSelector.so
+
  - name: "Trine 2: Complete Story"
    id: trine-2
    xxh3sum: 998925b2457293e9
