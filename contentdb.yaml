@@ -1858,6 +1858,33 @@
        destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "The Pedestrian"
+   id: the-pedestrian
+   xxh3sum: 620f8fdc28a2bd00
+   provider: gog
+   platform: linux
+   exec: ./ThePed_Linux_64.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "ThePed_Linux_64_Data/sharedassets3.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x10dd34 0b000000 10000000
+       - 0x10dd94 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x10dddc 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/466630/44d28d1101d772989d996805f6df440f24082cec.ico"
+       xxh3sum: 7485c074998aa9a9
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://the_pedestrian_1_0_9_36404.sh"
+       xxh3sum: 4cf00d19326fa4a9
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+         - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
