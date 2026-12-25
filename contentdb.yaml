@@ -2126,6 +2126,40 @@
        destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Nuclear Throne"
+   id: nuclear-throne
+   xxh3sum: 8b6aaf594de6a5f2
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib ./nuclearthrone
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/242680/e370479c876c5ba67b9e8e8a50e6731ee26e23c1.ico"
+       xxh3sum: 6b1d3b9a218942f0
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Nuclear Throne"
+       exclude:
+         - run.sh
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/x86_64-linux-gnu/libcrypto.so.1.0.0*
+         - steam-runtime/lib/x86_64-linux-gnu/libgcrypt.so.11*
+         - steam-runtime/lib/x86_64-linux-gnu/libssl.so.1.0.0*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libhogweed.so.4*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libidn.so.11*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libnettle.so.6*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/librtmp.so.0*
+       destination: lib/
+     - type: inline # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+       destination: assets/gamecontrollerdb.txt
+       content: |
+         030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux
+
  - name: "One Step From Eden"
    id: one-step-from-eden
    xxh3sum: acd8ffa6b00d94a6
