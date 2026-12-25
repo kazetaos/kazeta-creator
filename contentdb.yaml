@@ -3722,6 +3722,22 @@
        include: linux-icons/icon-32
        destination: org.kazeta.icon.png
 
+ - name: "Minishoot' Adventures"
+   id: minishoot-adventures
+   xxh3sum: 36c9de015f2962e3
+   provider: steam
+   platform: windows
+   exec: Windows/Minishoot.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1634860/efea3b622b5f6e4ff29bbdc18d3c1214f2367a1f.ico"
+       xxh3sum: 02d1c47300a04226
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Minishoot' Adventures"
+       exclude:
+         - Windows/UnityCrashHandler64.exe
+
  - name: "Mirror's Edge"
    id: mirrors-edge
    provider: gog
