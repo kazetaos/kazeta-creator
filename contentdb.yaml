@@ -3660,6 +3660,41 @@
        destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/DLC.txt
        content: ""
 
+ - name: "Outland"
+   id: outland
+   xxh3sum: 3a6c189ff516e6b6
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./Outland.bin.x86'
+   runtime: none
+   steam_app_id: 305050
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib/libsteam_api_original.so | sort -u > lib/steam_interfaces.txt
+     rm lib/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/305050/77546bc76fa138639fc53e1c2889c6a7173dbfd3.ico"
+       xxh3sum: 3a49e9c3b83d8d63
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Outland"
+       exclude:
+         - lib/libsteam_api.so
+         - RunGameNoSteamRT.sh
+     - uri: "steam://Outland"
+       include: lib/libsteam_api.so
+       destination: lib/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: lib/
+     - type: inline
+       destination: lib/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib/steam_settings/DLC.txt
+       content: ""
+
  - name: "Outlast"
    id: outlast
    xxh3sum: 48a0da0271cad53e
