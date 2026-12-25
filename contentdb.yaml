@@ -828,6 +828,27 @@
          - 'data/noarch/game/Icon.*'
          - 'data/noarch/game/READ*'
 
+ - name: "The Bridge"
+   id: the-bridge
+   xxh3sum: fb34e28f6e286f8d
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=. ./thebridge.x86_64'
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches: # on Linux the triggers turned the world the other way round than the bumpers: swap their axes
+     thebridge_Data/globalgamemanagers:
+       - 0x924 02 05 # axis of 360_AnalogAxis3
+       - 0x9fc 05 02 # axis of 360_AnalogAxis6
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/204240/63f7a4314287c86b70c3b6eccc08c34153f2e822.ico"
+       xxh3sum: 9092c9011171cc4d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://TheBridge"
+       exclude:
+         - run.sh
+
  - name: "Broforce"
    id: broforce
    xxh3sum: 2b0e9cbe27a0d96c
