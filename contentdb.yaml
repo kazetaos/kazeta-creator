@@ -2875,6 +2875,33 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
        destination: lib/
 
+ - name: "SteamWorld Heist"
+   id: steamworld-heist
+   xxh3sum: 2f60a6ba40a87a87
+   provider: gog
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=lib SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./Heist
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/322190/e4116da685f1e8b751f3118822c8f418daf42dbc.ico"
+       xxh3sum: 157affab729f06e4
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://steamworld_heist_2_1_26995.sh"
+       xxh3sum: 077cf3a8cd333d1a
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/icon.bmp
+         - data/noarch/game/readme.txt
+         - data/noarch/game/install.sh
+         - data/noarch/game/Heist.debug
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+       destination: lib/
+
  - name: "Super Hexagon"
    id: super-hexagon
    xxh3sum: 54a5c9500651fa3c
