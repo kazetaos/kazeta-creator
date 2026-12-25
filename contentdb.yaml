@@ -1009,6 +1009,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Cave Story's Secret Santa"
+   id: cave-storys-secret-santa
+   xxh3sum: 5097e9525a5a90d9
+   provider: steam
+   platform: windows
+   exec: '"Cave Story''s Secret Santa.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1812280/f7f142fb12e1e9adb9f77b2a5f89322f31b43183.ico"
+       xxh3sum: 15d1b71eaf0e28d7
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://CSSecretSanta"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Cavern of Dreams"
    id: cavern-of-dreams
    xxh3sum: e7eaaf14b07b6a6b
