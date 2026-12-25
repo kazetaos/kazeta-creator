@@ -4615,6 +4615,22 @@
          - Engine/Extras/Redist
          - Engine/Binaries/Win64/CrashReportClient.exe
 
+ - name: "Path of Giants"
+   id: path-of-giants
+   xxh3sum: e5efad45b0a99f2a
+   provider: steam
+   platform: windows
+   exec: '"Path of Giants.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1181400/11dc9550479866ca39521e0b3ad4e605705580b2.ico"
+       xxh3sum: 529cd85c19881f9f
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Path of Giants"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Penny’s Big Breakaway"
    id: pennys-big-breakaway
    xxh3sum: 722ba982c64a5a8b
