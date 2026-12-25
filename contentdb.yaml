@@ -4666,6 +4666,33 @@
          - steam-runtime/lib/x86_64-linux-gnu/libcrypt.so.1*
        destination: lib64/
 
+ - name: "Tonight We Riot"
+   id: tonight-we-riot
+   xxh3sum: 5ecbaec44e2c9e46
+   provider: gog
+   platform: linux
+   exec: ./TonightWeRiot_Linux.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "TonightWeRiot_Linux_Data/sharedassets0.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x51f494 0b000000 10000000
+       - 0x51f4f4 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x51f53c 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/290690/b13436503f8a11a4930bd55d05d4c2d9b23009a8.ico"
+       xxh3sum: 0092b1074cdd32da
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://tonight_we_riot_linuxrelease_c_38381.sh"
+       xxh3sum: c41cca01ab093f87
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+         - data/noarch/game/TonightWeRiot_Linux_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "TowerFall Ascension"
    id: towerfall-ascension
    xxh3sum: 0230fb574109e23d
