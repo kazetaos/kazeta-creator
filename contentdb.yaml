@@ -2872,6 +2872,41 @@
          - steam-runtime/lib/x86_64-linux-gnu/libcrypt.so.1*
        destination: lib64/
 
+ - name: "TowerFall Ascension"
+   id: towerfall-ascension
+   xxh3sum: 0230fb574109e23d
+   provider: steam
+   platform: linux
+   exec: ./TowerFall.bin.x86_64
+   runtime: none
+   patches: # the game opens its sounds with FileStream(path, FileMode.Open), which also asks for write access, so
+     # they were all copied to the save (78 MB). Make that constructor ask for read access for FileMode.Open
+     mscorlib.dll:
+       - 0x128e5e 1c 19 # mode == Append -> mode == Open
+       - 0x128e64 18 17 # FileAccess.Write -> FileAccess.Read
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/251470/7cb04cbae65ee9a6a4f4e35c5f08d23b983b7c25.ico"
+       xxh3sum: 540d69b32b6818dc
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://TowerFall"
+       exclude:
+         - lib64/libsteam_api.so
+         - DarkWorldContent
+         - libaarch64
+         - TowerFall.bin.aarch64
+         - Linux.README
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: lib64/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+
  - name: "Trine 2: Complete Story"
    id: trine-2
    xxh3sum: 998925b2457293e9
