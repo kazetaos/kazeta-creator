@@ -2180,6 +2180,36 @@
      - uri: "steam://Freedom Planet 2"
        exclude: steam_api.dll
 
+ - name: "Friday the 13th: Killer Puzzle"
+   id: friday-the-13th-killer-puzzle
+   xxh3sum: 3c24a5ce38330ee9
+   provider: steam
+   platform: windows
+   exec: F13.exe
+   runtime: windows
+   steam_app_id: 795100
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/795100/52e17cdb075caddc64a9b124295a940d466d95a3.ico"
+       xxh3sum: 5918e2851ead053c
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Friday the 13th Killer Puzzle"
+       exclude:
+         - F13_Data/Plugins/steam_api64.dll
+         - UnityCrashHandler64.exe
+         - __MACOSX
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: F13_Data/Plugins/
+     - type: inline
+       destination: F13_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: F13_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "FTL: Faster Than Light"
    id: ftl
    provider: gog
