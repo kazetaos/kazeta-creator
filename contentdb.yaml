@@ -1140,6 +1140,20 @@
          - __redist
          - tmp
 
+ - name: "Cook, Serve, Delicious! 3?!"
+   id: cook-serve-delicious-3
+   xxh3sum: 2e23fc700986192e
+   provider: steam
+   platform: windows
+   exec: CSD3.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1000030/f7181dd6ef6bd7dcd2e55c079e6e148b2a660ff5.ico"
+       xxh3sum: a356b2d7045c138c
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://CookServeDelicious3"
+
  - name: "Costume Quest"
    id: costume-quest
    xxh3sum: 94d26cfc2caa2dc5
