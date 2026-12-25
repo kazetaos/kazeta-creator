@@ -2990,6 +2990,31 @@
          - steam-runtime/usr/lib/i386-linux-gnu/librtmp.so.0*
        destination: lib/
 
+ - name: "Monstrum"
+   id: monstrum
+   xxh3sum: 399d07f2a920b342
+   provider: steam
+   platform: linux
+   exec: ./Monstrum.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/296710/bffa1bdae0b07c4f703758f29a368a3bbcc5c9de.ico"
+       xxh3sum: 7f12f921e1e614ba
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Monstrum"
+       exclude:
+         - Monstrum_Data/Plugins/x86_64/ScreenSelector.so
+         - Monstrum_Data/Plugins/x86_64/libOculusPlugin.so
+     - type: inline # it starts at 1600x900 in a corner of the screen
+       destination: .config/unity3d/Team Junkfish/Monstrum/prefs
+       content: |
+         <unity_prefs version_major="1" version_minor="1">
+         	<pref name="Resolution Height" type="int">1080</pref>
+         	<pref name="Resolution Width" type="int">1920</pref>
+         </unity_prefs>
+
  - name: "Moonlighter"
    id: moonlighter
    xxh3sum: 98caf6f01ea53ce7
