@@ -2128,6 +2128,36 @@
        type: zip
        include: steam_api.dll
 
+ - name: "Fling to the Finish"
+   id: fling-to-the-finish
+   xxh3sum: e98cbb60531aaf5f
+   provider: steam
+   platform: windows
+   exec: '"Fling to the Finish.exe"'
+   runtime: windows
+   steam_app_id: 1054430
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1054430/2060db780b3215aed416630afae1caa340173cb2.ico"
+       xxh3sum: cfc78fc32384b197
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Fling to the Finish"
+       exclude:
+         - Fling to the Finish_Data/Plugins/x86_64/steam_api64.dll
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: Fling to the Finish_Data/Plugins/x86_64/
+     - type: inline
+       destination: Fling to the Finish_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Fling to the Finish_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Flower"
    id: flower
    provider: gog
