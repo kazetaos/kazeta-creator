@@ -802,6 +802,20 @@
        type: zip
        include: steam_api64.dll
 
+ - name: "Breath of Death VII"
+   id: breath-of-death-vii
+   xxh3sum: 955396ed57c2b30a
+   provider: steam
+   platform: windows
+   exec: BoDVIIPC.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/107300/7eb6a3e34a7e606b5033bd6ad0b350913c8d0a51.ico"
+       xxh3sum: a9660989139f022a
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Breath of Death VII"
+
  - name: "Breathedge"
    id: breathedge
    xxh3sum: 7dd89f3d4a669410
