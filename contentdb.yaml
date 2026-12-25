@@ -1804,6 +1804,34 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "Super Hexagon"
+   id: super-hexagon
+   xxh3sum: 54a5c9500651fa3c
+   provider: steam
+   platform: linux
+   exec: ./SuperHexagon
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/221640/fda497f69752fb9f77e7f327f5c39263bd813c0b.ico"
+       xxh3sum: b5629868a4c946e3
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Super Hexagon"
+       exclude:
+         - Linux.README
+         - lib64/libsteam_api.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Trine 2: Complete Story"
    id: trine-2
    xxh3sum: 998925b2457293e9
