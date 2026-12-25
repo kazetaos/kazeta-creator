@@ -3486,6 +3486,77 @@
          - 'data/noarch/game/goggame*'
          - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Portal Stories: Mel"
+   id: portal-stories-mel
+   xxh3sum: 3f547996ab209d16
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./portal2.sh -game portal_stories'
+   runtime: none
+   steam_app_id: 317400
+   gamescope: --force-grab-cursor
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     bin/engine.so:
+       - 0x10c 07 06
+     bin/valve_avi.so:
+       - 0xec 07 06
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' bin/libsteam_api_original.so | sort -u > bin/steam_interfaces.txt
+     rm bin/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/317400/9c6862818fd7cf4ee47aa90255f723ef31269000.ico"
+       xxh3sum: 0b4f7dc8217df188
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Portal Stories Mel"
+       exclude:
+         - bin/libsteam_api.so
+         - installscript_osx.vdf
+         - portal2.ico
+         - portal2_osx
+         - sdk_content
+         - bin/osx32
+         - bin/win64
+         - bin/linux32
+         - 'bin/*.exe'
+         - 'bin/*.asi'
+         - 'bin/*.flt'
+         - 'bin/*_osx'
+         - 'bin/*.dsym'
+         - bin/vbsp_linux
+         - bin/vrad_linux
+         - bin/vvis_linux
+         - bin/libsteam_api_linux.so
+         - 'portal_stories/bin/*.dll'
+         - portal_stories/console.log
+         - portal_stories/thirdpartylegalnotices.doc
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/i386-linux-gnu/libbz2.so.1*
+         - steam-runtime/lib/i386-linux-gnu/libexpat.so.1*
+         - steam-runtime/lib/i386-linux-gnu/libpng12.so.0*
+         - steam-runtime/lib/i386-linux-gnu/libuuid.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfontconfig.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfreetype.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+       destination: lib/
+     - uri: "steam://Portal Stories Mel"
+       include: bin/libsteam_api.so
+       destination: bin/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: bin/
+     - type: inline
+       destination: bin/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: bin/steam_settings/DLC.txt
+       content: ""
+
  - name: "Road Redemption"
    id: road-redemption
    xxh3sum: 10085e7dd8ea2d49
