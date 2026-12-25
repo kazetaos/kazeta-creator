@@ -5241,6 +5241,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Savant - Ascent REMIX"
+   id: savant-ascent-remix
+   xxh3sum: c8736cb5510374c2
+   provider: steam
+   platform: windows
+   exec: savantremix.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2279330/01f17007f0dd8baa6dd8b13d8ed9c5b60a9c9f08.ico"
+       xxh3sum: 4972823f7cc395d4
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Savant - Ascent REMIX"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Sea of Stars"
    id: sea-of-stars
    provider: gog
