@@ -2157,6 +2157,28 @@
        exclude:
          - _CommonRedist
 
+ - name: "Divinity: Original Sin Enhanced Edition"
+   id: divinity-original-sin-enhanced-edition
+   xxh3sum: 2268ed370070583c
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=. SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./EoCApp
+   runtime: none
+   post: | # a ready-made player profile: naming one needs a keyboard
+     p="Larian Studios/Divinity Original Sin Enhanced Edition/PlayerProfiles"
+     mkdir -p "$p/player"
+     echo AAAAQKoAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAMAAAANAAAAQWN0aXZlUHJvZmlsZQIAAAAMAAAAVXNlclByb2ZpbGVzAAAAAAQAAAByb290AQAAAAEAAAAAAAAAbQAAAAEAAAABAAAAAAAAAAIAAAAWAAAAJQAAADYyMzNiMTVhLThhNTktNGY0NS1kMzY3LTAzMzYwNTg1MWQyNAA= | base64 -d > "$p/playerprofiles.lsb"
+     echo AAAAQHwBAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAgAAAASAAAARW9jUHJvZmlsZUdhbWVEYXRhBgAAAAwAAABLU0JhY2tlckdVSUQHAAAADQAAAFBsYXllclByb2ZpbGUAAAAAEQAAAFBsYXllclByb2ZpbGVOYW1lAgAAABgAAABQbGF5ZXJQcm9maWxlRGlzcGxheU5hbWUDAAAADwAAAFBsYXllclByb2ZpbGVJRAQAAAAEAAAAcm9vdAEAAAAHAAAAVmVyc2lvbgUAAAABAAAAAAAAAOYAAAABAAAABAAAAAEAAAADAAAAHgAAAAcAAABQAGwAYQB5AGUAcgAAAAQAAAAWAAAAJQAAADYyMzNiMTVhLThhNTktNGY0NS1kMzY3LTAzMzYwNTg1MWQyNAACAAAAHgAAAAcAAABwAGwAYQB5AGUAcgAAAAUAAAAEAAAAAQAAEAYAAAABAAAAAAAAAAcAAAAWAAAAAQAAAAA= | base64 -d > "$p/player/profile.lsb"
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/373420/2f42cea42b452bad35569be5f83ce1c21ff7a8b3.ico"
+       xxh3sum: 4b91d5783eb8f501
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Divinity Original Sin Enhanced Edition"
+       exclude:
+         - installscript_linux.vdf
+
  - name: "Don't Starve"
    id: dont-starve
    xxh3sum: d662c5d535fd30b5
