@@ -2559,6 +2559,38 @@
        destination: bin/lib32/steam_settings/DLC.txt
        content: ""
 
+ - name: "Momodora: Reverie Under the Moonlight"
+   id: momodora-reverie-under-the-moonlight
+   xxh3sum: 4e5fb8248fbeacbf
+   provider: steam
+   platform: linux
+   exec: 'LANG=C LC_ALL=C LD_LIBRARY_PATH=lib ./MomodoraRUtM'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/428550/3515d3929eec7e4337483b6b299ea8575f5fbcfb.ico"
+       xxh3sum: 1288b80e61d7f6c9
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Momodora RUtM"
+       exclude:
+         - MomodoraRUtM.out
+         - '*.sh'
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/i386-linux-gnu/libcrypto.so.1.0.0*
+         - steam-runtime/lib/i386-linux-gnu/libssl.so.1.0.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libcurl.so.4*
+         - steam-runtime/usr/lib/i386-linux-gnu/libhogweed.so.4*
+         - steam-runtime/usr/lib/i386-linux-gnu/libidn.so.11*
+         - steam-runtime/usr/lib/i386-linux-gnu/libnettle.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/librtmp.so.0*
+       destination: lib/
+
  - name: "Moonlighter"
    id: moonlighter
    xxh3sum: 98caf6f01ea53ce7
