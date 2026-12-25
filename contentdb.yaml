@@ -1929,6 +1929,27 @@
          - __redist
          - tmp
 
+ - name: "Defender's Quest: Valley of the Forgotten"
+   id: defenders-quest
+   xxh3sum: e38f495d8618a664
+   provider: steam
+   platform: linux
+   exec: 'cd deluxe && LD_LIBRARY_PATH=. ./DefendersQuest'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/218410/7c749dd714fe9f92cd93998353e044bbb37b5dee.ico"
+       xxh3sum: "1157316555611086"
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://DefendersQuest"
+       exclude:
+         - legacy
+         - soundtrack
+         - TouchMenuIcons
+         - deluxe/LevelEditor
+         - deluxe/LevelEditor.sh
+         - deluxe/crashdumper
+
  - name: "Denshattack!"
    id: denshattack
    xxh3sum: a9d689bb93017178
