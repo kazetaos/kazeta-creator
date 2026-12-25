@@ -3157,6 +3157,42 @@
          - data/noarch/game/Icons.zip
          - data/noarch/game/icon_512x512.png
 
+ - name: "Oddworld: New 'n' Tasty"
+   id: oddworld-new-n-tasty
+   xxh3sum: 5c2356ab87f681a4
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=libs ./NNT.x86
+   runtime: none
+   steam_app_id: 314660
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches:
+     "NNT_Data/Mono/x86/libmono.so": # no executable stack: glibc refuses to load a library that asks for one
+       - 0xec 07 06
+     "NNT_Data/Managed/Assembly-CSharp.dll":
+       # the Linux build always uses its "custom" controller map, which is empty until set up with a keyboard:
+       # use its Xbox One map, with the triggers on Linux's axes 3 and 6 instead of 9 and 10
+       - 0x82515 18 19
+       - 0x85fa4 1f09 1f03
+       - 0x85fee 1f09 1f03
+       - 0x85fc9 1f0a 1f06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/314660/643f230f454f8122a92bfeb669df12267cdbdf60.ico"
+       xxh3sum: d5c4d7dacf4fc353
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Oddworld New n Tasty"
+       exclude:
+         - NNT_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: libs/
+
  - name: "One Step From Eden"
    id: one-step-from-eden
    xxh3sum: acd8ffa6b00d94a6
