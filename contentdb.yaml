@@ -2323,6 +2323,26 @@
          - fw_Data/Plugins/x86_64/ScreenSelector.so
          - lib
 
+ - name: "FRAMED Collection"
+   id: framed-collection
+   xxh3sum: f48da22251ffc7f8
+   provider: steam
+   platform: linux
+   exec: 'cd application && LD_LIBRARY_PATH=. ./Framed'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/322450/572ee0c6588fb92162ec8846277ae9c3a3a28c59.ico"
+       xxh3sum: c034d5815356b1cc
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://FRAMED"
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/x86_64-linux-gnu/libpng12.so.0*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: application/
+
  - name: "Fury Unleashed"
    id: fury-unleashed
    xxh3sum: 7aa719654df79217
