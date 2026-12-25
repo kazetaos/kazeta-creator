@@ -9542,6 +9542,26 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Valfaris"
 
+ - name: "Valley"
+   id: valley
+   xxh3sum: e7a331905d81fdbf
+   provider: steam
+   platform: linux
+   exec: ./Valley.x86_64
+   runtime: none
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/378610/40887f1d11b38a027fb676f0aa5974591870c722.ico"
+       xxh3sum: b3b0d61ab06b2c68
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Valley"
+       exclude:
+         - Valley.x86
+         - Valley_Data/Mono/x86
+         - Valley_Data/Plugins/x86
+         - Valley_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Vampire Crawlers"
    id: vampire-crawlers
    xxh3sum: d23baf79f8fa26f7
