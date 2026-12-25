@@ -6396,6 +6396,20 @@
          - data/noarch/game/Terraria
          - data/noarch/game/Terraria.png
 
+ - name: "The Textorcist: The Story of Ray Bibbia"
+   id: the-textorcist
+   xxh3sum: ba6e3570a94b4c4f
+   provider: steam
+   platform: windows
+   exec: Textorcist.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/940680/203e89fff38108c58075acd4a7d2676d352454e8.ico"
+       xxh3sum: 3465722e8a0e1927
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Textorcist"
+
  - name: "Thank You Bus Driver"
    id: thank-you-bus-driver
    provider: humble
