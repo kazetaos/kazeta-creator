@@ -2027,6 +2027,31 @@
        destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "One Step From Eden"
+   id: one-step-from-eden
+   xxh3sum: acd8ffa6b00d94a6
+   provider: steam
+   platform: linux
+   exec: ./OSFE.x86_64
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 960690
+   patches:
+     "OSFE_Data/StreamingAssets/AssetBundles/rewired":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0xc3eec 0b000000 10000000
+       - 0xc3f4c 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0xc3f94 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/960690/bf2a61c79b6c282f3f9bb6d95047fa050f642ad1.ico"
+       xxh3sum: 467e7c41c2f85c9e
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://One Step From Eden"
+       exclude:
+         - OSFE_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "The Pedestrian"
    id: the-pedestrian
    xxh3sum: 620f8fdc28a2bd00
