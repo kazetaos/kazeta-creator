@@ -514,6 +514,22 @@
        exclude:
          - .DS_Store
 
+ - name: "Black Book"
+   id: black-book
+   xxh3sum: a8e16a2a4039e0ec
+   provider: steam
+   platform: windows
+   exec: '"Black Book.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1138660/2f5424ea45a3049635ec770c99083d2d2cb2febc.ico"
+       xxh3sum: c03877d3e8aec800
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Black Book"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Blade of Darkness"
    id: blade-of-darkness
    xxh3sum: 52fc050a4b8c0483
