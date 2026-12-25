@@ -901,6 +901,22 @@
          - CaravanSandWitch.exe
          - "*.lnk"
 
+ - name: "Carto"
+   id: carto
+   xxh3sum: 21a7a442dbb55369
+   provider: steam
+   platform: windows
+   exec: Carto.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1172450/7eb152496e9c7d82e9cc1b84154d76f9dcd2b03b.ico"
+       xxh3sum: a7e4cd0808dfddf2
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Carto"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Cat Quest"
    id: cat-quest
    provider: epic
