@@ -3543,6 +3543,22 @@
        exclude:
          - Binaries/Linux/OLGame.i686
 
+ - name: "Owlboy"
+   id: owlboy
+   xxh3sum: bf22a93a0e1c8593
+   provider: steam
+   platform: linux
+   exec: ./Owlboy
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/115800/251a9c7507d934c3de6c0cba512ec820da0f4d62.ico"
+       xxh3sum: 1d0a55306e6cf461
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Owlboy"
+       exclude:
+         - Owlboy.debug
+
  - name: "The Pedestrian"
    id: the-pedestrian
    xxh3sum: 620f8fdc28a2bd00
