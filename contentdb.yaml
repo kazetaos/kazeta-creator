@@ -2002,6 +2002,22 @@
          - "Manual (*).pdf"
          - installscript.vdf
 
+ - name: "FlatOut: Ultimate Carnage Collector's Edition"
+   id: flatout-ultimate-carnage-collectors-edition
+   xxh3sum: ba577426f9535b81
+   provider: steam
+   platform: windows
+   exec: Fouc.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/12360/3bda7946e4293258ca259f2dc4fb11f49e7a117b.ico"
+       xxh3sum: 50c460953002458f
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://FlatOut Ultimate Carnage CE"
+       exclude:
+         - _CommonRedist
+
  - name: "Flight Control HD"
    id: flight-control-hd
    steam_app_id: 62000
