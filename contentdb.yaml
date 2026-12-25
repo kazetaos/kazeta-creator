@@ -1764,6 +1764,26 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "Enter the Gungeon"
+   id: enter-the-gungeon
+   xxh3sum: 6884c4bbf4ea6ad1
+   provider: steam
+   platform: linux
+   exec: ./EtG.x86_64
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 311690
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/311690/1bcc29ddf451bf781613f6a0bdb8fed9e7183ccd.ico"
+       xxh3sum: 6c8009674ea18837
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Enter the Gungeon"
+       exclude:
+         - EtG.x86
+         - 'EtG_Data/*/x86'
+         - EtG_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Into the Breach"
    id: into-the-breach
    xxh3sum: 748e48f7a14c9caa
