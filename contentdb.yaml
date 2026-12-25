@@ -3329,6 +3329,47 @@
          - start_linux32.sh
          - start_osx32.sh
 
+ - name: "Never Alone (Kisima Ingitchuna)"
+   id: never-alone
+   xxh3sum: f295a83b629db445
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib ./Never_Alone.x64
+   runtime: none
+   steam_app_id: 295790
+   timestamp: 315532800
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Never_Alone_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Never_Alone_Data/Plugins/x86_64/steam_interfaces.txt
+     rm Never_Alone_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/295790/de6e3729edcfc2e7196d60b1fe328bf86823fe65.ico"
+       xxh3sum: 0cdc2fedf6648fb9
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://NeverAlone"
+       exclude:
+         - Never_Alone_Data/Plugins/x86_64/libsteam_api.so
+         - Never_Alone_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: lib/
+     - uri: "steam://NeverAlone"
+       include: Never_Alone_Data/Plugins/x86_64/libsteam_api.so
+       destination: Never_Alone_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Never_Alone_Data/Plugins/x86_64/
+     - type: inline
+       destination: Never_Alone_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Never_Alone_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Night in the Woods"
    id: night-in-the-woods
    xxh3sum: f41d89292ee2bee1
