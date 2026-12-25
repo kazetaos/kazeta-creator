@@ -5412,6 +5412,20 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Shovel Knight Pocket Dungeon"
+   id: shovel-knight-pocket-dungeon
+   xxh3sum: 86054cbc783876b5
+   provider: steam
+   platform: windows
+   exec: '"Shovel Knight Pocket Dungeon.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1184760/c98419a48e06e71d6a0f8e1bc6e6ee182f074706.ico"
+       xxh3sum: 3ed0e3d4006d896d
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Shovel Knight Pocket Dungeon"
+
  - name: "Shovel Knight: Treasure Trove"
    id: shovel-knight-treasure-trove
    provider: humble
