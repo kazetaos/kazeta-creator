@@ -1764,6 +1764,27 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "Slime Rancher"
+   id: slime-rancher
+   xxh3sum: 98226596af4dbd15
+   provider: gog
+   platform: linux
+   exec: ./SlimeRancher.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/433340/2ee0a3613e9c28aed5582bca68d742ec586d8422.ico"
+       xxh3sum: f5f945f234901189
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "file://slime_rancher_1_4_4_51897.sh"
+       xxh3sum: 96f47655083fde83
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/__game
+         - 'data/noarch/game/goggame*'
+         - 'data/noarch/game/*.debug'
+
  - name: "The Ultimate DOOM"
    id: ultimate-doom
    provider: steam
