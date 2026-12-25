@@ -1764,6 +1764,25 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "Into the Breach"
+   id: into-the-breach
+   xxh3sum: 748e48f7a14c9caa
+   provider: gog
+   platform: linux
+   exec: ./Breach
+   runtime: none
+   post: mkdir -p .local/share/IntoTheBreach # it warns that it can't save when the directory doesn't exist yet
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/590380/d9157d92d45689e1ec92aea00980fcfad0ce977e.ico"
+       xxh3sum: 5346319d244c3c47
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://into_the_breach_1_2_93_71869.sh"
+       xxh3sum: ab2bfda95dd18dba
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
