@@ -7490,6 +7490,20 @@
          [app::dlcs]
          unlock_all=0
 
+ - name: "Vane"
+   id: vane
+   xxh3sum: a819251cd029a211
+   provider: steam
+   platform: windows
+   exec: game.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1063310/7229d7c5a0b0fef505204842511cf326cff5fdaf.ico"
+       xxh3sum: 4922bbe114afd253
+       include: 8
+       destination: org.kazeta.icon.png
+     - uri: "steam://Vane"
+
  - name: "The Vanishing of Ethan Carter"
    id: the-vanishing-of-ethan-carter
    xxh3sum: ebcf5e699d6bd77d
