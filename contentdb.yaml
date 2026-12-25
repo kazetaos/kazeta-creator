@@ -1954,6 +1954,25 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "DUSK"
+   id: dusk
+   xxh3sum: 56f0cb8b076e8c7b
+   provider: steam
+   platform: linux
+   exec: ./DUSK.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/519860/d9cf07965eb6732731e2587897bd4ea88626b282.ico"
+       xxh3sum: 6cad4aa043477dd8
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Dusk"
+       exclude:
+         - DUSK_Data/Plugins/x86_64/ScreenSelector.so
+         - duskworld_Data
+         - duskworld.x86_64
+
  - name: "Dust: An Elysian Tail"
    id: dust-an-elysian-tail
    xxh3sum: a9572d6f90a82bd1
