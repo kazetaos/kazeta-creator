@@ -4983,6 +4983,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Peaky Blinders: Mastermind"
+   id: peaky-blinders-mastermind
+   xxh3sum: 29e7747a285417f5
+   provider: steam
+   platform: windows
+   exec: PeakyBlinders.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1013310/123719094093dab385d5d8c37c16e172affb1e9a.ico"
+       xxh3sum: f0e7971ef59af7c9
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Peaky Blinders Mastermind"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Penny’s Big Breakaway"
    id: pennys-big-breakaway
    xxh3sum: 722ba982c64a5a8b
