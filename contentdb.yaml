@@ -3764,6 +3764,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Machinika Museum"
+   id: machinika-museum
+   xxh3sum: e8f491f522ba4830
+   provider: steam
+   platform: windows
+   exec: MachinikaMuseum.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1507190/05d237fdf6079f80534fa98c5946ebea71926d67.ico"
+       xxh3sum: c14c83af5b86c470
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Machinika Museum"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Mages of Mystralia"
    id: mages-of-mystralia
    xxh3sum: e091327a5a2d60d1
