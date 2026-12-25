@@ -5876,6 +5876,20 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Runner3"
+   id: runner3
+   xxh3sum: 0412879d3aebaf04
+   provider: steam
+   platform: windows
+   exec: Runner3.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/516130/5a4442fd887ff09326fb4fb7b48b62196408a457.ico"
+       xxh3sum: 33b62c010dc5cc98
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Runner3"
+
  - name: "RV There Yet?"
    id: rv-there-yet
    xxh3sum: 387ce129b7f40e10
