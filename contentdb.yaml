@@ -985,6 +985,35 @@
        exclude:
          - run.sh
 
+ - name: "Brigador: Up-Armored Edition"
+   id: brigador-up-armored-edition
+   xxh3sum: 94bde60775369843
+   provider: gog
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: LD_LIBRARY_PATH=lib SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./brigador
+   runtime: none
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     lib/libfmod.so.9:
+       - 0x15c 07 06
+     brigador: # open assets.pack read-only: opened for writing (though never written) it's copied whole to the save
+       - 0xbf943 01f6 31f6
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/274500/9b20780a9d90debfe0a7404631923fd6d44d543b.ico"
+       xxh3sum: 0b68a2d2859e5d47
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://brigador_up_armored_edition_v1_65_56925.sh"
+       xxh3sum: a97775e156e876f7
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: lib/
+
  - name: "Broforce"
    id: broforce
    xxh3sum: 2b0e9cbe27a0d96c
