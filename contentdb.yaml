@@ -4979,6 +4979,22 @@
    # directory (relative to the cart root) to run it from when the cart has a Path or Env, then the
    # file holding the cart's Env lines (NAME=value) when it has any
 
+ - name: "The Next Penelope"
+   id: the-next-penelope
+   xxh3sum: 719ee6700d6d222c
+   provider: steam
+   platform: windows
+   exec: nw.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/332250/7144ac3c050235a9b6c337537f19e0987998f0d1.ico"
+       xxh3sum: 52f27fdac1aae8bc
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://The Next Penelope"
+       exclude:
+         - _CommonRedist
+
  - name: "Nidhogg"
    id: nidhogg
    xxh3sum: dc7cf2d563504818
