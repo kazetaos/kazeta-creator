@@ -2926,6 +2926,52 @@
        exclude:
          - OSFE_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Organ Trail: Director's Cut"
+   id: organ-trail
+   xxh3sum: 6bae7443fee7d433
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=libs ./OrganTrailLinux
+   runtime: none
+   steam_app_id: 233740
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   patches:
+     "OrganTrailLinux_Data/Mono/x86/libmono.so": # no executable stack: glibc refuses to load a library that asks for one
+       - 0x10c 07 06
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' OrganTrailLinux_Data/Plugins/x86/libsteam_api_original.so | sort -u > OrganTrailLinux_Data/Plugins/x86/steam_interfaces.txt
+     rm OrganTrailLinux_Data/Plugins/x86/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/233740/b4bb8000f5f4e11797b55a904db1d11bc3f60a13.ico"
+       xxh3sum: 9344949d84975d30
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://OrganTrailDC"
+       exclude:
+         - OrganTrailLinux_Data/Plugins/x86/libsteam_api.so
+         - "OrganTrailLinux_Data/Plugins/x86/ScreenSelector.so"
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: libs/
+     - uri: "steam://OrganTrailDC"
+       include: OrganTrailLinux_Data/Plugins/x86/libsteam_api.so
+       destination: OrganTrailLinux_Data/Plugins/x86/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: OrganTrailLinux_Data/Plugins/x86/
+     - type: inline
+       destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/DLC.txt
+       content: ""
+
  - name: "Outlast"
    id: outlast
    xxh3sum: 48a0da0271cad53e
