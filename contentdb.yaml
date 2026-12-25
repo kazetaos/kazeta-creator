@@ -2263,7 +2263,7 @@
 
  - name: "Super Meat Boy"
    id: super-meat-boy
-   xxh3sum: b839e1f6941ebbe7
+   xxh3sum: 0df60030818ed96a
    provider: steam
    platform: linux
    exec: ./amd64/SuperMeatBoy
@@ -2280,12 +2280,11 @@
          - 'README*.txt'
          - SuperMeatBoy
          - drsfulln.ame
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libopenal.so.1.24.2"
-       xxh3sum: 664be4a8ba209b79
-       destination: amd64/libopenal.so.1
-     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/64/libfmt.so.11.2.0"
-       xxh3sum: 4be2cf53a02ca954
-       destination: amd64/libfmt.so.11
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: amd64/
 
  - name: "Trine 2: Complete Story"
    id: trine-2
