@@ -118,6 +118,20 @@
          - __redist
          - tmp
 
+ - name: "Aegis Defenders"
+   id: aegis-defenders
+   xxh3sum: 1c0b010913b70297
+   provider: steam
+   platform: windows
+   exec: AegisDefenders.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/371140/6a4b259e52e35ac41aa093d33eacd15d4c0f3d10.ico"
+       xxh3sum: 3eba92a9d84266d8
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Aegis Defenders"
+
  - name: "Alba: A Wildlife Adventure"
    id: alba-a-wildlife-adventure
    xxh3sum: b728ab2b9f970f3c
