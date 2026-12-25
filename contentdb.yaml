@@ -1827,6 +1827,37 @@
        exclude:
          - 'data/noarch/game/goggame*'
 
+ - name: "Moonlighter"
+   id: moonlighter
+   xxh3sum: 98caf6f01ea53ce7
+   provider: steam
+   platform: linux
+   exec: ./Moonlighter.x86_64
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 606150
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/606150/29f3223b830942cf585ffd4a462975ec944cdf1a.ico"
+       xxh3sum: 40350f6304f3a8eb
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Moonlighter"
+       exclude:
+         - Moonlighter_Data/Plugins/x86_64/ScreenSelector.so
+         - v1.14.38.txt
+         - Moonlighter_Data/Plugins/libsteam_api.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Moonlighter_Data/Plugins/
+     - type: inline
+       destination: Moonlighter_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
