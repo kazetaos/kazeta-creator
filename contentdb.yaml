@@ -97,6 +97,28 @@
        exclude:
          - _CommonRedist
 
+ - name: "A Story About My Uncle"
+   id: a-story-about-my-uncle
+   xxh3sum: f7d92a3700e801ba
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: cd Binaries/linux-amd64 && SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./ASAMU
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/278360/3545ab3201741f697fcfc9d3642d41521161e384.ico"
+       xxh3sum: ce255f13a38965e5
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://A Story About My Uncle"
+       exclude:
+         - Binaries/linux-x86
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: Binaries/linux-amd64/
+
  - name: "ABZU"
    id: abzu
    provider: gog
