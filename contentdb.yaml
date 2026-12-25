@@ -2819,6 +2819,46 @@
        destination: HitmanGo_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Hue"
+   id: hue
+   xxh3sum: e6059893449d8e7e
+   provider: steam
+   platform: linux
+   # Unity 5 shows a blank picture when the game sets the full screen resolution it already has
+   exec: ./Hue.x86_64 -screen-width 1920 -screen-height 1080 -screen-fullscreen 0
+   runtime: none
+   steam_app_id: 383270
+   timestamp: 315532800
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Hue_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Hue_Data/Plugins/x86_64/steam_interfaces.txt
+     rm Hue_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/383270/6847de55d8d9558574c1a8df415fa063c749bf54.ico"
+       xxh3sum: 5f70dbd2cb1ae1eb
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Hue"
+       exclude:
+         - Hue_Data/Plugins/x86_64/libsteam_api.so
+         - Hue.x86
+         - Hue_Data/Mono/x86
+         - Hue_Data/Plugins/x86
+         - Hue_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "steam://Hue"
+       include: Hue_Data/Plugins/x86_64/libsteam_api.so
+       destination: Hue_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Hue_Data/Plugins/x86_64/
+     - type: inline
+       destination: Hue_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Hue_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Huntdown"
    id: huntdown
    xxh3sum: 4ee3845bf694c31d
