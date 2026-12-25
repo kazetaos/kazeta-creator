@@ -4752,6 +4752,23 @@
          - _CommonRedist
          - Nidhogg_OST
 
+ - name: "Night Call"
+   id: night-call
+   xxh3sum: 0414bbb39ea69478
+   provider: steam
+   platform: windows
+   exec: '"Night Call.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/680380/730735989382ac4668e19c8024ac48c86024c2c6.ico"
+       xxh3sum: 563e176105116738
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Night Call"
+       exclude:
+         - _CommonRedist
+         - UnityCrashHandler64.exe
+
  - name: "None Runtime"
    id: none
    xxh3sum: db2934de0b72e413
