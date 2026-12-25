@@ -5870,6 +5870,24 @@
          - dependencies
          - UnityCrashHandler64.exe
 
+ - name: "SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated"
+   id: spongebob-battle-for-bikini-bottom-rehydrated
+   xxh3sum: fa82dc1d220d5449
+   provider: steam
+   platform: windows
+   exec: Pineapple/Binaries/Win64/Pineapple-Win64-Shipping.exe
+   runtime: windows
+   steam_app_id: 969990
+   post: cp steam_appid.txt Pineapple/Binaries/Win64/ # the game looks for it next to its exe
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/969990/552655e377513a842050bf41ee4b4c57968409a4.ico"
+       xxh3sum: 2175edcd132a5e99
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://SpongeBob SquarePants Battle for Bikini Bottom - Rehydrated"
+       exclude:
+         - _CommonRedist
+
  - name: "STAR WARS Episode I: Racer"
    id: star-wars-episode-i-racer
    provider: gog
