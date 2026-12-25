@@ -3193,6 +3193,33 @@
          - 'data/noarch/game/goggame*'
          - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Robot Roller-Derby Disco Dodgeball"
+   id: robot-roller-derby-disco-dodgeball
+   xxh3sum: 4741edd267864406
+   provider: steam
+   platform: linux
+   exec: './"Disco Dodgeball"'
+   runtime: none
+   steam_app_id: 270450
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/270450/17d7eb361e92285bdbc262c3de5d6db6804ae7df.ico"
+       xxh3sum: 93bcb5b042accf3c
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Disco Dodgeball"
+       exclude: 'Disco Dodgeball_Data/Plugins/AnyCPU/libsteam_api.so'
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-linux-release.tar.bz2"
+       xxh3sum: c268a3bc325ca53b
+       include: release/regular/x64/libsteam_api.so
+       destination: Disco Dodgeball_Data/Plugins/AnyCPU/
+     - type: inline
+       destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
+       content: "[user::general]\naccount_name=Player\n"
+     - type: inline
+       destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
+       content: "[app::dlcs]\nunlock_all=0\n"
+
  - name: "Shank"
    id: shank
    xxh3sum: 073774461c5dfd7a
