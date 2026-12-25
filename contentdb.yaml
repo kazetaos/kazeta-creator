@@ -1840,6 +1840,23 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Drake Hollow"
+   id: drake-hollow
+   xxh3sum: dd8a5e71bd9c195a
+   provider: steam
+   platform: windows
+   exec: DrakeHollow.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/739650/cf17874d889e0649f40257afb6d2bf6649840e7f.ico"
+       xxh3sum: e3cf5f29c7eef6db
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Drake Hollow"
+       exclude:
+         - _CommonRedist
+         - Engine/Extras/Redist
+
  - name: "Dread Templar"
    id: dread-templar
    xxh3sum: 3a9f2c30e8abf592
