@@ -2197,6 +2197,31 @@
          - '*.debug'
          - '*/ScreenSelector.so'
 
+ - name: "Grow Home"
+   id: grow-home
+   xxh3sum: d376dd86d9855b7f
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib64 ./GrowHome.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/323320/1c140686e8139f0ffd69af8c622f0472f3d818ac.ico"
+       xxh3sum: 84e6bcb06cea26dc
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://GrowHome"
+       exclude:
+         - GrowHome.x86
+         - GrowHome_Data/Mono/x86
+         - GrowHome_Data/Plugins/x86
+         - GrowHome_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: lib64/
+
  - name: "Huntdown"
    id: huntdown
    xxh3sum: 4ee3845bf694c31d
