@@ -6718,6 +6718,22 @@
          - __redist
          - tmp
 
+ - name: "Tools Up!"
+   id: tools-up
+   xxh3sum: 8c1347f299c2439f
+   provider: steam
+   platform: windows
+   exec: '"Tools Up.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1004490/448f1a03fc900ddfdb8442a9ca1b87dc58e94978.ico"
+       xxh3sum: 244b012b59d9391e
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Tools Up!"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Toree 2"
    id: toree-2
    xxh3sum: 48e01bb142a4353f
