@@ -3409,6 +3409,35 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Late Shift"
+   id: late-shift
+   xxh3sum: f841e2ce56d98601
+   provider: steam
+   platform: windows
+   exec: LateShift.exe
+   runtime: windows
+   steam_app_id: 584980
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/584980/dcd5e41b2796205baf321702c39d64ebd7473c4f.ico"
+       xxh3sum: d88e94a4f695ab0c
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Late Shift"
+       exclude:
+         - LateShift_Data/Plugins/x86_64/steam_api64.dll
+         - UnityCrashHandler64.exe
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: LateShift_Data/Plugins/x86_64/
+     - type: inline
+       destination: LateShift_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: LateShift_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
    xxh3sum: 3f4a29465dc75ad3
