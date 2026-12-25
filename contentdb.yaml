@@ -2212,6 +2212,26 @@
          - 'data/noarch/game/goggame*'
          - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Shogun Showdown"
+   id: shogun-showdown
+   xxh3sum: cc5313186930d203
+   provider: gog
+   platform: linux
+   exec: ./ShogunShowdown.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2084000/29de2e464a7c024d5a09a0111b0e1404a33855bf.ico"
+       xxh3sum: fd70a43f3d023d53
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://shogun_showdown_1_0_2_1_76761.sh"
+       xxh3sum: 46275e6b16c3abbe
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+         - 'data/noarch/game/*.debug'
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
