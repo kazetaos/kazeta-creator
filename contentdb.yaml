@@ -4230,11 +4230,11 @@
      - uri: "https://github.com/jorio/OttoMatic/releases/download/4.0.1/OttoMatic-4.0.1-linux-x86_64.AppImage"
        xxh3sum: 3633498a84def4a1
 
- - name: "Overcooked"
+ - name: "Overcooked: Gourmet Edition"
    id: overcooked
-   xxh3sum: 330ded4b1e659727
-   provider: steam
+   provider: gog
    platform: windows
+   xxh3sum: 1f0f41e180a6fe91
    exec: Overcooked.exe
    runtime: windows
    sources:
@@ -4242,9 +4242,14 @@
        xxh3sum: 16f0fe038a0c2a1d
        include: 0
        destination: org.kazeta.icon.png
-     - uri: "steam://Overcooked"
+     - uri: "file://setup_overcooked_gourmet_edition_1.1_(28358).exe"
+       xxh3sum: 2e8cbf9be1137011
        exclude:
-         - _CommonRedist
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
 
  - name: "Panzer Dragoon: Remake"
    id: panzer-dragoon-remake
