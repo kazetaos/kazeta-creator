@@ -1163,6 +1163,24 @@
          - CITW/Binaries/Win64/*.pdb
          - Manifest_DebugFiles_Win64.txt
 
+ - name: "Cthulhu Saves the World"
+   id: cthulhu-saves-the-world
+   xxh3sum: dfd460562e604d0f
+   provider: steam
+   platform: windows
+   exec: CSTW.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/107310/f0a27b139a036cf751fd279788332c760f847b15.ico"
+       xxh3sum: 8856558c2cccd756
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Cthulhu Saves the World"
+       exclude:
+         - dotNetFx40_Full_x86_x64.exe
+         - xnafx40_redist.msi
+         - CSTW.pdb
+
  - name: "Cuphead"
    id: cuphead
    provider: steam
