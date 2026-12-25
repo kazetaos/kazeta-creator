@@ -1429,6 +1429,35 @@
        xxh3sum: 22112af04c0819b0
        include: usr/lib/libmd.so.0*
 
+ - name: "Dear Esther: Landmark Edition"
+   id: dear-esther-landmark-edition
+   xxh3sum: ae2a3d1072709a5b
+   provider: steam
+   platform: windows
+   exec: DearEsther.exe
+   runtime: windows
+   steam_app_id: 520720
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/520720/2d5cd7f26ff5c35cfee5ed74bcd14b9d6a8a9637.ico"
+       xxh3sum: f56ee6be32433cd1
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Dear Esther Landmark Edition"
+       exclude:
+         - DearEsther_Data/Plugins/steam_api.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: DearEsther_Data/Plugins/
+     - type: inline
+       destination: DearEsther_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: DearEsther_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "Death Squared"
    id: death-squared
    provider: gog
