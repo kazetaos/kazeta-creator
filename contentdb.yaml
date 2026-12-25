@@ -2701,6 +2701,23 @@
          - LoversInADangerousSpacetime_Data/Plugins/x86
          - LoversInADangerousSpacetime_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "LUFTRAUSERS"
+   id: luftrausers
+   xxh3sum: cd6cb81406250afd
+   provider: steam
+   platform: linux
+   exec: 'cd x86-64 && LD_LIBRARY_PATH=. ./luftrausers'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/233150/f8d9f9676fbd67efcf11fad04bd82ba1989caed2.ico"
+       xxh3sum: bfc4cd759ea8af06
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Luftrausers"
+       exclude:
+         - i686
+         - launch.sh
+
  - name: "LYNE"
    id: lyne
    xxh3sum: 51201345a8e38de4
