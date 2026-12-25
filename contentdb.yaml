@@ -10533,3 +10533,49 @@
        exclude:
          - editor_mod.jar
          - launch_editor.sh
+
+ - name: "Ziggurat"
+   id: ziggurat
+   xxh3sum: 2b98f9a6f4059302
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=libs:Ziggurat_Data/Plugins/x86_64 ./Ziggurat.x86_64
+   runtime: none
+   steam_app_id: 308420
+   timestamp: 315532800 # Unity ignores assemblies with a modification time of 0
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Ziggurat_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Ziggurat_Data/Plugins/x86_64/steam_interfaces.txt
+     rm Ziggurat_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/308420/4833b900fd863d33c2b27f4302f324b99e25f935.ico"
+       xxh3sum: a1f76fbd25be65de
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Ziggurat"
+       exclude:
+         - Ziggurat_Data/Plugins/x86_64/libsteam_api.so
+         - controller.vdf
+         - Ziggurat
+         - Ziggurat.x86
+         - Ziggurat_Data/Mono/x86
+         - Ziggurat_Data/Plugins/x86
+         - Ziggurat_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: libs/
+     - uri: "steam://Ziggurat"
+       include: Ziggurat_Data/Plugins/x86_64/libsteam_api.so
+       destination: Ziggurat_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Ziggurat_Data/Plugins/x86_64/
+     - type: inline
+       destination: Ziggurat_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Ziggurat_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
