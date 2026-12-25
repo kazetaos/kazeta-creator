@@ -3816,6 +3816,72 @@
        destination: lib64/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "The Stanley Parable"
+   id: the-stanley-parable
+   xxh3sum: f896d53eae2f2a1e
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./stanley -game thestanleyparable'
+   runtime: none
+   steam_app_id: 221910
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' bin/libsteam_api_original.so | sort -u > bin/steam_interfaces.txt
+     rm bin/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/221910/0b81982fef93eb71ab99668ed1ee5ae594fc451b.ico"
+       xxh3sum: e9fa9603ff64feff
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://The Stanley Parable"
+       exclude:
+         - bin/libsteam_api.so
+         - installscript_osx.vdf
+         - stanley.exe
+         - '*.jpg'
+         - '*.tga'
+         - '*.vtf'
+         - thirdpartylegalnotices.doc
+         - bin/win64
+         - 'bin/*.dll'
+         - 'bin/*.exe'
+         - 'bin/*.asi'
+         - 'bin/*.flt'
+         - 'bin/*_osx'
+         - bin/vbsp_linux
+         - bin/vrad_linux
+         - bin/vvis_linux
+         - 'thestanleyparable/bin/*.dll'
+         - 'platform/*.dll'
+         - bin/libsteam_api_linux.so
+         - bin/libstdc++.so.6 # too old for Mesa; Kazeta has a newer one
+         - 'bin/libSDL2-2.0.so.0*'
+         - thestanleyparable/cfg/video.txt
+         - thestanleyparable/cfg/config.cfg
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/i386-linux-gnu/libexpat.so.1*
+         - steam-runtime/lib/i386-linux-gnu/libpng12.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfontconfig.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libfreetype.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+       destination: lib/
+     - uri: "steam://The Stanley Parable"
+       include: bin/libsteam_api.so
+       destination: bin/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: bin/
+     - type: inline
+       destination: bin/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: bin/steam_settings/DLC.txt
+       content: ""
+
  - name: "SteamWorld Dig"
    id: steamworld-dig
    xxh3sum: 1b58061f96df7dcf
