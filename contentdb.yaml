@@ -1835,6 +1835,31 @@
          - '*.debug'
          - '*/ScreenSelector.so'
 
+ - name: "Huntdown"
+   id: huntdown
+   xxh3sum: 4ee3845bf694c31d
+   provider: steam
+   platform: linux
+   exec: ./Huntdown.x86_64
+   runtime: none
+   timestamp: 315532800
+   steam_app_id: 598550
+   patches:
+     "Huntdown_Data/sharedassets0.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x109bd4 0b000000 10000000
+       - 0x109c34 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x109c7c 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/598550/c09e874a18c0e17ce059a225cfdaecd704cb9974.ico"
+       xxh3sum: 44a6df7a534a68de
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Huntdown"
+       exclude:
+         - Huntdown_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Hyper Light Drifter"
    id: hyper-light-drifter
    xxh3sum: d284c57b2f4939d9
