@@ -6253,6 +6253,22 @@
          "ION_ROOT"="X:\\"
          "SaveGamePath"="C:\\users\\steamuser\\Documents\\Thief - Deadly Shadows"
 
+ - name: "Timelie"
+   id: timelie
+   xxh3sum: 24619d8ecfd55a3c
+   provider: steam
+   platform: windows
+   exec: Timelie.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1150950/61e07dbd6849c3a7544e17adb4283e38b759d912.ico"
+       xxh3sum: 65ce2cbaa367db58
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Timelie"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Tinykin"
    id: tinykin
    provider: gog
