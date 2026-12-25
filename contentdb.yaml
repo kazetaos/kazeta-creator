@@ -3357,6 +3357,47 @@
        destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Sanctum 2"
+   id: sanctum-2
+   xxh3sum: 066a53bd20df0339
+   provider: steam
+   platform: linux
+   exec: cd Binaries/linux-amd64 && LD_LIBRARY_PATH=. ./SanctumGame
+   runtime: none
+   steam_app_id: 210770
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Binaries/linux-amd64/libsteam_api_original.so | sort -u > Binaries/linux-amd64/steam_interfaces.txt
+     rm Binaries/linux-amd64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/210770/818f141e2f9c99e2f78050bc3a5ae435167cea0e.ico"
+       xxh3sum: ff8ddcdefe309741
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Sanctum2"
+       exclude:
+         - Binaries/linux-amd64/libsteam_api.so
+         - Binaries/linux-x86
+         - UE3_THIRD_PARTY_SOFTWARE.pdf
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: Binaries/linux-amd64/
+     - uri: "steam://Sanctum2"
+       include: Binaries/linux-amd64/libsteam_api.so
+       destination: Binaries/linux-amd64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Binaries/linux-amd64/
+     - type: inline
+       destination: Binaries/linux-amd64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Binaries/linux-amd64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Shank"
    id: shank
    xxh3sum: 073774461c5dfd7a
