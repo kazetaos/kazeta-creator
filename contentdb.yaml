@@ -1852,6 +1852,34 @@
        exclude:
          - 'data/noarch/game/goggame*'
 
+ - name: "Kingdom: New Lands"
+   id: kingdom-new-lands
+   xxh3sum: dced4cac6b507baf
+   provider: gog
+   platform: linux
+   exec: ./Kingdom.x86_64
+   runtime: none
+   timestamp: 315532800
+   post: chmod +x Kingdom.x86_64
+   patches:
+     Kingdom_Data/sharedassets0.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0x2de594 0b000000 10000000
+       - 0x2de668 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/496300/86f5572de5d9caa4f8236e295e0f927b6171f38d.ico"
+       xxh3sum: 07bab08b8bb18bc4
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://kingdom_new_lands_en_1_2_8_19096.sh"
+       xxh3sum: 9ce6090c2ea23cdc
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/Kingdom.x86
+         - data/noarch/game/Kingdom_Data/Plugins/x86_64/ScreenSelector.so
+         - 'data/noarch/game/Kingdom_Data/*/x86'
+
  - name: "Moonlighter"
    id: moonlighter
    xxh3sum: 98caf6f01ea53ce7
