@@ -3371,6 +3371,34 @@
        destination: bin64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Megabyte Punch"
+   id: megabyte-punch
+   xxh3sum: 8fda1be80cb7f49b
+   provider: steam
+   platform: linux
+   exec: LD_LIBRARY_PATH=lib ./MegabytePunch.x86
+   runtime: none
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     MegabytePunch_Data/Mono/x86/libmono.so:
+       - 0xec 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/248550/3b7e5ac25f9433d41a74387b4f5d76bef44d8acd.ico"
+       xxh3sum: 6416acbaff606303
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://MegabytePunch"
+       exclude:
+         - HowTo_CustomLevels.txt
+         - SteamworksNative.dll
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Momodora: Reverie Under the Moonlight"
    id: momodora-reverie-under-the-moonlight
    xxh3sum: 4e5fb8248fbeacbf
