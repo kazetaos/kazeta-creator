@@ -3854,6 +3854,41 @@
        destination: steam_settings/DLC.txt
        content: ""
 
+ - name: "The LEGO Movie 2 - Videogame"
+   id: the-lego-movie-2-videogame
+   xxh3sum: c27e8a4cc8cc920c
+   provider: steam
+   platform: windows
+   exec: '"LEGO The LEGO Movie 2_DX11.exe"'
+   runtime: windows
+   steam_app_id: 881320
+   post: | # goldberg needs the interface versions of the original steam_api64.dll for old SDKs
+     LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api64_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
+     rm steam_api64_original.dll
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/881320/832f7798c6c140e9159d3a282ff93a66006b406c.ico"
+       xxh3sum: de1ad37fdce7f35f
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://The LEGO Movie 2 Videogame"
+       include: steam_api64.dll
+       destination: steam_api64_original.dll
+     - uri: "steam://The LEGO Movie 2 Videogame"
+       exclude:
+         - steam_api64.dll
+         - _CommonRedist
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api64.dll
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "LEGO Party!"
    id: lego-party
    xxh3sum: 9e759b1cfc7fb578
