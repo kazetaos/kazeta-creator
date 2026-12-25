@@ -1784,6 +1784,30 @@
          - 'EtG_Data/*/x86'
          - EtG_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Hyper Light Drifter"
+   id: hyper-light-drifter
+   xxh3sum: d284c57b2f4939d9
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=lib ./HyperLightDrifter'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/257850/6cf3b4beace5ed4c95048591d16bfbd1788e8176.ico"
+       xxh3sum: f63b97f5faf8cc4f
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://HyperLightDrifter"
+       exclude:
+         - run.sh
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+       destination: lib/
+
  - name: "Into the Breach"
    id: into-the-breach
    xxh3sum: 748e48f7a14c9caa
