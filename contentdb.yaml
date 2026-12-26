@@ -3996,6 +3996,28 @@
        destination: LLBlaze_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "LIMBO"
+   id: limbo
+   xxh3sum: 738830b5cecf472a
+   provider: gog
+   platform: windows
+   exec: limbo.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/48000/2c64edc44cbcff0ea8e988c481390860f6734024.ico"
+       xxh3sum: 0c7728cadd564075
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_limbo_3.0.0.1a_(12082).exe"
+       xxh3sum: 7f010611aa015912
+       include: app/*
+       exclude:
+         - 'app/goggame*'
+         - app/__support
+         - 'app/language_setup*'
+         - 'app/gog*'
+         - app/GameuxInstallHelper.dll
+
  - name: "Little Racers STREET"
    id: little-racers-street
    xxh3sum: 8fa7921c7f0c8c47
