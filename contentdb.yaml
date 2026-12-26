@@ -5568,6 +5568,35 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "So Many Me"
+   id: so-many-me
+   xxh3sum: 57e94225b229a2d3
+   provider: steam
+   platform: linux
+   exec: ./SoManyMe.x86_64
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/260530/1cd1ea03d2fec604e221577144386c18d8b65b24.ico"
+       xxh3sum: f96d8c865fb23602
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://So Many Me"
+       exclude:
+         - build.txt
+         - 'SoManyJoystick*'
+         - SoManyMe.x86
+         - SoManyMe_Data/Mono/x86
+         - SoManyMe_Data/Plugins/x86
+         - steam_api.dll
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: lib/
+
  - name: "SpeedRunners"
    id: speedrunners
    xxh3sum: 2d64547a2f996ab7
