@@ -4798,6 +4798,25 @@
        destination: bin/steam_settings/DLC.txt
        content: ""
 
+ - name: "Proteus"
+   id: proteus
+   xxh3sum: c2fd5505b145cdac
+   provider: steam
+   platform: linux
+   exec: ./Proteus.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/219680/c853deff1e4888d5c4b06186e2314ec9e8e66f62.ico"
+       xxh3sum: cce0aadbfa46c2f9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Proteus"
+       exclude:
+         - Linux.README
+         - libaarch64
+         - Proteus
+         - Proteus.bin.aarch64
+
  - name: "Pyre"
    id: pyre
    xxh3sum: 0a7d693d7aab3d09
