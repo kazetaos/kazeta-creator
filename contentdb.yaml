@@ -4995,6 +4995,35 @@
        destination: Steredenn_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Sunblaze"
+   id: sunblaze
+   xxh3sum: 071c9954fb332b81
+   provider: steam
+   platform: linux
+   exec: ./Sunblaze
+   runtime: none
+   timestamp: 315532800
+   patches:
+     # no executable stack: glibc refuses to load a library that asks for one
+     Sunblaze_Data/Plugins/libfmodstudio.so:
+       - 0x15c 07 06
+     "Sunblaze_Data/sharedassets0.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x4531ac 0b000000 10000000
+       - 0x45320c 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x453254 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1525660/15d94a6d3e0296de654751dda5469a632a3755ca.ico"
+       xxh3sum: 133d5444ef5d1fe8
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Sunblaze"
+       exclude:
+         - LinuxPlayer_s.debug
+         - UnityPlayer_s.debug
+         - __MACOSX
+
  - name: "Sundered: Eldritch Edition"
    id: sundered-eldritch-edition
    xxh3sum: 82b055909594422d
