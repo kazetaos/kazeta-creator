@@ -4308,6 +4308,41 @@
        destination: bin/steam_settings/DLC.txt
        content: ""
 
+ - name: "Pyre"
+   id: pyre
+   xxh3sum: 0a7d693d7aab3d09
+   provider: itch
+   platform: linux
+   exec: ./Pyre.bin.x86_64
+   env:
+     LC_ALL: C
+     MONO_GC_PARAMS: 'nursery-size=64m'
+     MESA_GL_VERSION_OVERRIDE: '4.5COMPAT'
+   runtime: none
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     lib64/libfmod.so.8:
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/462770/d8d0edf3d2bc4532811aa46eaf3e4759fff9a99e.ico"
+       xxh3sum: c75a44aa8403a1d9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://pyre-linux.zip"
+       xxh3sum: 06c5da1331c6c411
+       exclude:
+         - Pyre
+         - Pyre.bin.x86
+         - lib
+         - Linux.README
+         - Engine.pdb
+         - KeraLua.pdb
+         - Newtonsoft.Json.pdb
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: lib64/
+
  - name: "Race The Sun"
    id: race-the-sun
    xxh3sum: fd091b5bb7decdcd
