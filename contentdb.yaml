@@ -1404,6 +1404,47 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Cannon Brawl"
+   id: cannon-brawl
+   xxh3sum: a14aa79e1631845b
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: ./LinuxCannon.bin.x86
+   env:
+     MONO_IOMAP: all
+     SDL_GAMECONTROLLERCONFIG: '030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux'
+   runtime: none
+   steam_app_id: 230860
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib/libsteam_api_original.so | sort -u > lib/steam_interfaces.txt
+     rm lib/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/230860/2d45a82660c375c17e5f42b7f51427c8324429df.ico"
+       xxh3sum: 7d481bef4cd47cbf
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Cannon Brawl"
+       exclude:
+         - lib/libsteam_api.so
+         - LinuxCannon
+         - cannonbrawlerrorLog.txt
+         - include
+     - uri: "steam://Cannon Brawl"
+       include: lib/libsteam_api.so
+       destination: lib/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: lib/
+     - type: inline
+       destination: lib/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # the full game is a "DLC" of its demo on Steam; other DLC isn't owned (without this file Goldberg unlocks all)
+       destination: lib/steam_settings/DLC.txt
+       content: "324920=Cannon Brawl - Main Game\n"
+
  - name: "Caravan SandWitch"
    id: caravan-sandwitch
    xxh3sum: 2f346e526ff552ac
