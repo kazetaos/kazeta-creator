@@ -1012,6 +1012,25 @@
        exclude:
          - run.sh
 
+ - name: "Bridge Constructor Portal"
+   id: bridge-constructor-portal
+   xxh3sum: 25241d6b9733b0c5
+   provider: gog
+   platform: linux
+   exec: ./Bridge_Constructor_Portal.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/684410/93c9c836749d1e9c83e7b50a4bf7795739acd3b9.ico"
+       xxh3sum: bb44f8eaa1db9bde
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://bridge_constructor_portal_8_12_87323.sh"
+       xxh3sum: 85f9950e9d7982a1
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+
  - name: "Brigador: Up-Armored Edition"
    id: brigador-up-armored-edition
    xxh3sum: 94bde60775369843
