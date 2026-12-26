@@ -856,6 +856,38 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libSDL-1.2.so.1.2.76*
        destination: runner2-1.0-64/runner2/
 
+ - name: "BIT.TRIP Presents... Runner2: Future Legend of Rhythm Alien"
+   id: runner2
+   xxh3sum: 70f81374a8fd1e9b
+   provider: gog
+   platform: windows
+   exec: Runner2.exe
+   path: Runner2 # it crashes when it's in the root of a drive
+   runtime: windows
+   post: |
+     cabextract -q -d Runner2 -F '*.dll' Jun2010_*.cab
+     rm Jun2010_*.cab
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/218060/499f56bf216f784510bb946ab7e44f195bce2702.ico"
+       xxh3sum: 876471e73fae067d
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_bittrip_runner2_2.0.0.3.exe"
+       xxh3sum: a5d834740ef18f1a
+       include: app/*
+       exclude:
+         - app/GameuxInstallHelper.dll
+         - app/goggame*
+         - app/README.html
+       destination: Runner2/
+     # Microsoft's shader compiler (DirectX June 2010): Wine's builtin one fails on the game's shaders
+     - uri: "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe"
+       xxh3sum: dbe05aa8421b71b1
+       type: 7z
+       include:
+         - Jun2010_d3dx9_43_x86.cab
+         - Jun2010_D3DCompiler_43_x86.cab
+
  - name: "Black Book"
    id: black-book
    xxh3sum: a8e16a2a4039e0ec
