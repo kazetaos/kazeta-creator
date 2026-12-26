@@ -1,11 +1,13 @@
 [package]
-name = "kazeta-creator-ui"
+name = "kazeta-creator"
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-description = "Graphical interface for Kazeta Creator"
+description = "Makes Kazeta carts from recipes, in a window or on the command line"
 
 [dependencies]
+# text of MSI packages and Mac disc images
+encoding_rs = "0.8"
 # glow (OpenGL) keeps the build small; the default features would bring in wgpu
 eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
 image = { version = "0.25", default-features = false, features = ["ico", "png", "bmp", "jpeg", "webp"] }
@@ -16,10 +18,13 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml_ng = "0.10"
 ureq = "3"
+uuid = { version = "1", features = ["v5"] }
 xxhash-rust = { version = "0.8", features = ["xxh3"] }
 
-[target.'cfg(target_os = "linux")'.dependencies]
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
 zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
 
 [target.'cfg(not(target_os = "linux"))'.dependencies]

@@ -203,7 +203,7 @@ mod tests {
             for d in ["creator", "content", "runtimes", "drive/kazeta/content", "drive/kazeta/runtimes"] {
                 fs::create_dir_all(dir.join(d)).unwrap();
             }
-            let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b.json") };
+            let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b.json"), output: None };
             Setup { dir, places, task: Task::default() }
         }
 

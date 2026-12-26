@@ -2,7 +2,7 @@
 //!
 //! GOG and itch.io are used through their web APIs. Epic, Amazon and Steam games are installed by
 //! legendary, nile (both Heroic's) and Valve's steamcmd. Sign-ins are kept in
-//! ~/.config/kazeta-creator, or Heroic's configuration for its tools.
+//! ~/.config/kazeta-creator; those of Epic and Amazon are Heroic's, when it has them.
 
 mod epic;
 mod amazon;
@@ -25,6 +25,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 
 use crate::catalog::{LibraryGame, STORES, norm, store_title};
 use crate::command::{Task, lock};
+use crate::places::{cache_dir, config_dir};
 use crate::recipes::{Recipe, SourceDirs};
 
 /// Where the stores' data is
@@ -60,6 +61,10 @@ pub fn store_lock(store: &str) -> MutexGuard<'static, ()> {
 }
 
 impl Stores {
+    pub fn new(creator: &Path) -> Stores {
+        Stores { config: config_dir(), cache: cache_dir(), steamcmd: creator.join("steamcmd") }
+    }
+
     pub fn status(&self) -> HashMap<String, Status> {
         STORES.iter().map(|(store, _)| {
             let signed_in = match *store {
@@ -92,16 +97,16 @@ impl Stores {
         }
     }
 
-    /// Signs in, asking for what's needed through the task. `user` is only for Steam. `open` opens a
-    /// page in the browser
-    pub fn login(&self, store: &str, user: &str, task: &Arc<Task>, open: &dyn Fn(&str)) -> Result<(), String> {
+    /// Signs in, asking for what's needed through the task. `answer` is Steam's user name, or what the
+    /// other stores' sign-ins end on, if it's known already. `open` opens a page in the browser
+    pub fn login(&self, store: &str, answer: &str, task: &Arc<Task>, open: &dyn Fn(&str)) -> Result<(), String> {
         let _store = store_lock(store);
         match store {
-            "gog" => gog::login(self, task, open),
-            "itch" => itch::login(self, task, open),
-            "epic" => epic::login(self, task),
-            "amazon" => amazon::login(self, task),
-            _ => steam::login(self, user, task),
+            "gog" => gog::login(self, answer, task, open),
+            "itch" => itch::login(self, answer, task, open),
+            "epic" => epic::login(self, answer, task),
+            "amazon" => amazon::login(self, answer, task),
+            _ => steam::login(self, answer, task),
         }
     }
 
@@ -109,7 +114,7 @@ impl Stores {
     pub fn download(&self, recipe: &Recipe, dirs: &SourceDirs, task: &Arc<Task>) -> Result<(), String> {
         let _store = store_lock(&recipe.provider);
         let missing = dirs.missing(recipe);
-        let (files, game_dirs): (Vec<PathBuf>, Vec<PathBuf>) = missing.into_iter().partition(|p| dirs.is_file_source(recipe, p));
+        let (files, game_dirs): (Vec<PathBuf>, Vec<PathBuf>) = missing.into_iter().partition(|p| dirs.file_source(recipe, p).is_some());
         if !game_dirs.is_empty() {
             let wanted = Wanted { recipe, dirs: game_dirs };
             match recipe.provider.as_str() {
@@ -145,7 +150,7 @@ impl Stores {
                 _ => unreachable!("files are only offered by GOG and itch.io"),
             };
             task.say(&format!("Downloading {name}"));
-            fetch(&url, file, dirs.hash_of(recipe, name), task)?;
+            fetch(&url, file, dirs.file_source(recipe, file).and_then(|s| s.xxh3sum.as_deref()), task)?;
         }
         Ok(())
     }
@@ -348,15 +353,16 @@ fn install_in_place(dir: &Path, title: &str, run: impl FnOnce() -> Result<(), St
         .map_err(|e| format!("{}: {e}", marker.display()))?;
     run()?;
     if !dir.is_dir() {
-        return Err(format!("{title} wasn't installed in {} (if Heroic has it installed elsewhere, move or uninstall it there)", dir.display()));
+        return Err(format!("{title} wasn't installed in {}", dir.display()));
     }
     fs::remove_file(&marker).map_err(|e| format!("{}: {e}", marker.display()))
 }
 
-/// One of Heroic's store tools and its configuration: Heroic's configuration (`config`, relative to
-/// Heroic's, if it exists) with Heroic's own copy of the tool, which may be newer than the one on
-/// PATH; otherwise `own_config` with the tool on PATH, or Heroic's
-fn heroic_tool(tool: &str, config: &str, own_config: PathBuf) -> Result<(PathBuf, PathBuf), String> {
+/// One of Heroic's store tools and the directory of its configuration, `own`. It's Kazeta Creator's
+/// own, so the tool keeps the games it installs here apart from Heroic's (it would update a game Heroic
+/// installed there instead of installing it here). Only the sign-in is shared with Heroic, whose
+/// configuration is in `shared` (relative to Heroic's directory), when Heroic has one
+fn heroic_tool(tool: &str, shared: &str, own: &Path) -> Result<PathBuf, String> {
     let home = std::env::home_dir().unwrap_or_default();
     let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let (configs, installs, bin) = if cfg!(windows) {
@@ -367,13 +373,56 @@ fn heroic_tool(tool: &str, config: &str, own_config: PathBuf) -> Result<(PathBuf
          vec![Some(Path::new("/var/lib/flatpak").join(flatpak)), Some(home.join(".local/share/flatpak").join(flatpak)), Some("/opt/Heroic".into())],
          format!("linux/{tool}"))
     };
-    let heroic = configs.into_iter().flatten().map(|c| c.join("heroic").join(config)).find(|c| c.is_dir());
-    let own = installs.into_iter().flatten()
+    let heroic = configs.into_iter().flatten().map(|c| c.join("heroic").join(shared)).find(|c| c.is_dir());
+    let bundled = installs.into_iter().flatten()
         .map(|d| d.join("resources/app.asar.unpacked/build/bin/x64").join(&bin)).find(|b| b.is_file());
     let path = std::env::split_paths(&env("PATH").unwrap_or_default())
         .map(|d| d.join(format!("{tool}{}", std::env::consts::EXE_SUFFIX))).find(|b| b.is_file());
-    let found = if heroic.is_some() { own.or(path) } else { path.or(own) };
-    Ok((found.ok_or_else(|| format!("{tool} not found: install Heroic or {tool}"))?, heroic.unwrap_or(own_config)))
+    fs::create_dir_all(own).map_err(|e| format!("{}: {e}", own.display()))?;
+    share_sign_in(heroic.as_deref(), own)?;
+    // Heroic's copy may be newer than the one on PATH, and wrote its sign-in
+    let found = if heroic.is_some() { bundled.or(path) } else { path.or(bundled) };
+    found.ok_or_else(|| format!("{tool} not found: install Heroic or {tool}"))
+}
+
+/// Links Heroic's sign-in into our own configuration of a tool, unless that has one itself. The tools
+/// write to these files in place, so a renewed sign-in reaches Heroic too: with a copy, renewing one
+/// would end the other
+fn share_sign_in(heroic: Option<&Path>, own: &Path) -> Result<(), String> {
+    // legendary's, and nile's: the account and its encrypted tokens
+    let is_sign_in = |name: &str| name == "user.json" || name == "current_user.json" || name.ends_with(".enc");
+    let files = |dir: &Path| -> Vec<PathBuf> {
+        fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path())
+            .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(is_sign_in)).collect()
+    };
+    let ours = files(own);
+    if ours.iter().any(|f| !f.is_symlink()) {
+        return Ok(());
+    }
+    let theirs = heroic.map(files).unwrap_or_default();
+    let is_linked = |f: &PathBuf| fs::read_link(own.join(f.file_name().unwrap_or_default())).is_ok_and(|l| l == *f);
+    if ours.len() == theirs.len() && theirs.iter().all(is_linked) {
+        return Ok(());
+    }
+    for link in ours {
+        fs::remove_file(&link).map_err(|e| format!("{}: {e}", link.display()))?;
+    }
+    #[cfg(unix)]
+    for file in theirs {
+        let link = own.join(file.file_name().unwrap_or_default());
+        std::os::unix::fs::symlink(&file, &link).map_err(|e| format!("{}: {e}", link.display()))?;
+    }
+    Ok(())
+}
+
+/// Makes a tool forget a game whose directory was deleted, which it would otherwise take for installed.
+/// `remove` takes the game out of the tool's list, and tells whether it was there
+fn forget_deleted(dir: &Path, installed: &Path, remove: impl FnOnce(&mut Value) -> bool) -> Result<(), String> {
+    if dir.exists() {
+        return Ok(());
+    }
+    let Some(mut list) = fs::read(installed).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else { return Ok(()) };
+    if remove(&mut list) { write_private(installed, &list.to_string()) } else { Ok(()) }
 }
 
 fn text<'a>(value: &'a Value, key: &str) -> &'a str {
@@ -434,6 +483,48 @@ mod tests {
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 0);
         fetch(&serve(whole), &file, Some(&hash), &task).unwrap();
         assert_eq!(fs::read(&file).unwrap(), b"hello");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn shares_heroics_sign_in() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-share", std::process::id()));
+        let (heroic, own) = (dir.join("heroic"), dir.join("own"));
+        fs::create_dir_all(&heroic).unwrap();
+        fs::create_dir_all(&own).unwrap();
+        for f in ["user.json", "installed.json", "a.enc"] {
+            fs::write(heroic.join(f), "heroic").unwrap();
+        }
+        for _ in 0..2 {
+            share_sign_in(Some(&heroic), &own).unwrap();
+            assert_eq!(fs::read_dir(&own).unwrap().count(), 2);
+        }
+        fs::write(own.join("user.json"), "renewed").unwrap();
+        assert_eq!(fs::read_to_string(heroic.join("user.json")).unwrap(), "renewed");
+        // signed out of Heroic, then signed in here
+        fs::remove_file(heroic.join("user.json")).unwrap();
+        fs::remove_file(heroic.join("a.enc")).unwrap();
+        share_sign_in(Some(&heroic), &own).unwrap();
+        assert_eq!(fs::read_dir(&own).unwrap().count(), 0);
+        fs::write(own.join("user.json"), "own").unwrap();
+        fs::write(heroic.join("user.json"), "heroic").unwrap();
+        share_sign_in(Some(&heroic), &own).unwrap();
+        assert_eq!(fs::read_to_string(own.join("user.json")).unwrap(), "own");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn forgets_deleted_games() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-forget", std::process::id()));
+        fs::create_dir_all(dir.join("there")).unwrap();
+        let list = dir.join("installed.json");
+        fs::write(&list, r#"{"a": 1, "b": 2}"#).unwrap();
+        let forget = |game: &str| forget_deleted(&dir.join(game), &list, |l| l.as_object_mut().is_some_and(|l| l.remove("a").is_some()));
+        forget("there").unwrap();
+        assert!(fs::read_to_string(&list).unwrap().contains("\"a\""));
+        forget("gone").unwrap();
+        assert_eq!(fs::read_to_string(&list).unwrap(), r#"{"b":2}"#);
         fs::remove_dir_all(dir).unwrap();
     }
 

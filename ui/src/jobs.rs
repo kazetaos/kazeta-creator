@@ -1,11 +1,15 @@
 //! Downloads, cart builds, and writes to and checks of drives, done one after the other in the order they were
 //! asked for.
 
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 
+use portable_pty::CommandBuilder;
+
+use crate::build::Built;
 use crate::builds;
 use crate::catalog::{has_library, store_title};
 use crate::command::{Task, lock};
@@ -14,6 +18,9 @@ use crate::places::Places;
 use crate::recipes::{Recipe, SourceDirs, base_game};
 use crate::store::Stores;
 use crate::verify::{self, Checker};
+
+/// The command that makes a cart
+pub const BUILD: &str = "__build";
 
 pub enum Action {
     /// Get a recipe's files from its store
@@ -78,11 +85,16 @@ pub struct Queue {
     tx: mpsc::Sender<Arc<Job>>,
 }
 
-struct Context {
-    places: Places,
-    recipes: Arc<Vec<Recipe>>,
-    dirs: SourceDirs,
-    stores: Stores,
+/// What jobs work with
+pub struct Context {
+    pub places: Places,
+    pub recipes: Arc<Vec<Recipe>>,
+    pub dirs: SourceDirs,
+    pub stores: Stores,
+    /// The command that makes a recipe, given its id and a file for the outcome: this program itself
+    pub builder: Vec<OsString>,
+    /// Whether to make images as before their reproducibility changes (see `build`)
+    pub legacy: bool,
 }
 
 /// A cart or runtime that was made
@@ -94,16 +106,15 @@ struct Made {
 
 impl Queue {
     /// `changed` is called when a job starts or ends
-    pub fn new(places: Places, recipes: Arc<Vec<Recipe>>, dirs: SourceDirs, stores: Stores, changed: impl Fn() + Send + 'static) -> Queue {
+    pub fn new(ctx: Context, changed: impl Fn() + Send + 'static) -> Queue {
         let (tx, rx) = mpsc::channel::<Arc<Job>>();
-        let ctx = Context { places, recipes, dirs, stores };
         thread::spawn(move || {
             for job in rx {
                 if !job.task.is_cancelled() {
                     *lock(&job.state) = State::Running;
                     changed();
                 }
-                let result = if job.task.is_cancelled() { Err("Cancelled".into()) } else { ctx.run(&job) };
+                let result = if job.task.is_cancelled() { Err("Cancelled".into()) } else { ctx.run(&job.task, &job.action) };
                 if let Err(e) = &result {
                     job.task.say(&format!("Failed: {e}"));
                 }
@@ -132,10 +143,15 @@ impl Queue {
     }
 }
 
+/// The builder is a program of its own: this one
+pub fn builder() -> Result<Vec<OsString>, String> {
+    let program = std::env::current_exe().map_err(|e| format!("can't find this program: {e}"))?;
+    Ok(vec![program.into(), BUILD.into()])
+}
+
 impl Context {
-    fn run(&self, job: &Job) -> Result<State, String> {
-        let task = &job.task;
-        let done = match &job.action {
+    pub fn run(&self, task: &Arc<Task>, action: &Action) -> Result<State, String> {
+        let done = match action {
             Action::Download(recipe) => {
                 self.download(task, recipe)?;
                 "Files downloaded".into()
@@ -196,7 +212,7 @@ impl Context {
 
     fn make(&self, task: &Arc<Task>, recipe: &Recipe) -> Result<Made, String> {
         self.download(task, recipe)?;
-        // what kazeta-creator leaves behind when it fails can be as large as the game
+        // what the builder leaves behind when it fails can be as large as the game
         let leftovers: Vec<PathBuf> = ["", "_download", "_staging", "_tmp", ".kzp"].iter()
             .map(|s| self.places.creator.join(format!("{}{}", recipe.id, s)))
             .filter(|p| !p.exists()).collect();
@@ -210,33 +226,23 @@ impl Context {
     }
 
     fn build(&self, task: &Arc<Task>, recipe: &Recipe) -> Result<Made, String> {
-        // the messages about an earlier cart of the same job (a DLC's base game) don't count
-        let ok = |task: &Task| lock(&task.term).lines().iter().filter(|l| l.starts_with("OK: xxh3sum matches")).count();
-        let before = ok(task);
-        let mut lent = Vec::new();
-        if let Some((cart, name)) = base_game(recipe, &self.recipes).and_then(|b| Some((self.places.made(b)?, b.output_name()?))) {
-            lent.push(self.places.lend(&cart, &name)?);
+        let outcome = self.places.creator.join(format!("{}.built", recipe.id));
+        let _ = fs::remove_file(&outcome);
+        let mut command = CommandBuilder::from_argv(self.builder.clone());
+        command.args([recipe.full_id().as_ref(), outcome.as_os_str()]);
+        if self.legacy {
+            command.arg("--legacy");
         }
-        if let Some(name) = recipe.runtime.as_ref().filter(|_| recipe.needs_runtime) {
-            let file = self.places.runtime(name).ok_or_else(|| format!("Making this cart needs the {name} runtime in {}", self.places.runtimes.display()))?;
-            lent.push(self.places.lend(&file, &format!("{name}.kzr"))?);
+        if let Some(dir) = &self.places.output {
+            command.args(["--output".as_ref(), dir.as_os_str()]);
         }
-        task.run(&self.places.creator, "kazeta-creator", &[&recipe.full_id()])?;
-        drop(lent);
-        let verified = ok(task) > before;
-        // kazeta-creator also ends normally when the hash differs. Its last message then has the actual one
-        let hash = if verified { recipe.hash.clone() } else {
-            lock(&task.term).lines().iter().rev()
-                .find_map(|l| l.strip_prefix("Actual: ").or(l.strip_prefix("WARNING: recipe has no xxh3sum; build not verified: ")))
-                .map(|h| h.trim().to_string())
-        };
-        let hash = hash.filter(|h| h.len() >= 5 && h.is_ascii()).ok_or("kazeta-creator didn't say what it made, see the log")?;
-        let name = if recipe.is_runtime { format!("{}.kzr", recipe.id) } else { format!("{}_{}.kzp", recipe.id, &hash[..5]) };
-        let mut file = self.places.creator.join(name);
-        if !file.is_file() {
-            return Err(format!("{} wasn't made, see the log", file.display()));
-        }
-        if !recipe.is_runtime {
+        command.cwd(&self.places.creator);
+        let result = task.run_command(command);
+        let built = fs::read(&outcome).ok().and_then(|b| serde_json::from_slice::<Built>(&b).ok());
+        let _ = fs::remove_file(&outcome);
+        result?;
+        let Built { mut file, hash, verified } = built.filter(|b| b.file.is_file()).ok_or("the builder didn't say what it made, see the log")?;
+        if !recipe.is_runtime || self.places.output.is_some() {
             match self.places.keep(&file) {
                 Ok(kept) => file = kept,
                 Err(e) => task.say(&format!("{e}. It stays in {}", self.places.creator.display())),
@@ -332,25 +338,29 @@ mod tests {
         }
     }
 
-    /// A creator directory with a stand-in for kazeta-creator, and the files of some recipes
+    /// A creator directory with a stand-in for the builder, and the files of some recipes. `made(file, hash,
+    /// verified)` tells what it made
     fn creator(name: &str, script: &str, files: &[&str]) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-{name}", std::process::id()));
         fs::create_dir_all(dir.join("files")).unwrap();
-        fs::write(dir.join("kazeta-creator"), script).unwrap();
+        fs::write(dir.join("builder"), format!("{MADE}{script}")).unwrap();
         files.iter().for_each(|f| fs::write(dir.join("files").join(f), "").unwrap());
         dir
     }
 
     fn places(dir: &Path) -> Places {
-        Places { creator: dir.into(), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("builds.json") }
+        Places { creator: dir.into(), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("builds.json"), output: None }
     }
 
     fn run(dir: &Path, yaml: &str, make: usize) -> State {
         let recipes = Arc::new(crate::recipes::parse(yaml).unwrap());
         let files = dir.join("files");
-        let dirs = SourceDirs { files: files.clone(), steam: files.clone(), heroic: files };
+        let dirs = SourceDirs { games: dir.join("games"), files: files.clone(), steam: files.clone(), heroic: files, installers: None };
         let stores = Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") };
-        let mut q = Queue::new(places(dir), recipes.clone(), dirs, stores, || {});
+        let mut q = Queue::new(Context {
+            places: places(dir), recipes: recipes.clone(), dirs, stores, legacy: false,
+            builder: vec!["python3".into(), dir.join("builder").into()],
+        }, || {});
         q.add("x".into(), Action::Make(recipes[make].clone()));
         wait_until_idle(&q, Duration::from_secs(20));
         let state = lock(&q.jobs[0].state).clone();
@@ -362,28 +372,32 @@ mod tests {
 - {name: More, id: more, provider: gog, platform: linux, xxh3sum: cccccddddd, extends: game}
 - {name: Other, id: other, provider: humble, platform: linux, xxh3sum: aaaaabbbbb, sources: [{uri: 'file://o.zip'}]}
 ";
+    const MADE: &str = "
+import json, os, sys
+id = sys.argv[1].split(':')[0]
+def made(file, hash, verified):
+    open(file, 'w').write('x')
+    json.dump({'file': os.path.abspath(file), 'hash': hash, 'verified': verified}, open(sys.argv[2], 'w'))
+";
     const GOOD: &str = "
-import sys, os
-i = sys.argv[1].split(':')[0]
-if i == 'more' and not os.path.exists('game_aaaaa.kzp'): sys.exit('ERROR: no base')
-open(i + {'game': '_aaaaa', 'more': '_ccccc'}[i] + '.kzp', 'w').write('x')
-print('OK: xxh3sum matches: x')
+if id == 'more' and not os.path.exists('content/game_aaaaa.kzp'): sys.exit('ERROR: no base')
+hash = {'game': 'aaaaabbbbb', 'more': 'cccccddddd'}[id]
+made(id + '_' + hash[:5] + '.kzp', hash, True)
 ";
 
     #[test]
     fn makes_the_base_game_first() {
         let dir = creator("base", GOOD, &["g.zip"]);
         assert!(matches!(run(&dir, DB, 1), State::Done(m) if m.ends_with("more_ccccc.kzp")));
-        // both are kept in the content directory, and the base game was only lent to kazeta-creator
+        // both are kept in the content directory
         assert_eq!(fs::read_dir(dir.join("content")).unwrap().count(), 2);
-        assert!(fs::symlink_metadata(dir.join("game_aaaaa.kzp")).is_err() && !dir.join("more_ccccc.kzp").exists());
+        assert!(!dir.join("game_aaaaa.kzp").exists() && !dir.join("more_ccccc.kzp").exists() && !dir.join("more.built").exists());
         fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]
     fn a_different_hash_is_not_verified() {
-        let bad = "import os, sys\nid = sys.argv[1].split(':')[0]\nos.mkdir(id + '_staging')\n\
-            print('ERROR: xxh3sum mismatch: x.kzp\\nExpect: aaaaabbbbb\\nActual: fffff00000000000')\nopen(id + '_fffff.kzp','w')";
+        let bad = "os.mkdir(id + '_staging')\nmade(id + '_fffff.kzp', 'fffff00000000000', False)";
         let dir = creator("hash", bad, &["g.zip"]);
         fs::create_dir(dir.join("game_tmp")).unwrap(); // not this build's
         assert!(matches!(run(&dir, DB, 0), State::Unverified(m) if m.contains("differs")));
@@ -397,21 +411,8 @@ print('OK: xxh3sum matches: x')
     }
 
     #[test]
-    fn lends_the_runtime_for_winetricks() {
-        let made = "assert open('windows.kzr').read() == 'rt'\nprint('OK: xxh3sum matches')\nopen('t_aaaaa.kzp','w')";
-        let dir = creator("tricks", made, &[]);
-        let db = "- {name: T, id: t, provider: gog, platform: windows, xxh3sum: aaaaabbbbb, runtime: windows, tricks: x}";
-        assert!(matches!(run(&dir, db, 0), State::Failed(m) if m.contains("needs the windows runtime")));
-        fs::create_dir(dir.join("runtimes")).unwrap();
-        fs::write(dir.join("runtimes/windows-3.0.kzr"), "rt").unwrap();
-        assert!(matches!(run(&dir, db, 0), State::Done(_)));
-        assert!(fs::symlink_metadata(dir.join("windows.kzr")).is_err());
-        fs::remove_dir_all(dir).unwrap();
-    }
-
-    #[test]
     fn a_recipe_without_a_hash_is_not_verified() {
-        let made = "print('WARNING: recipe has no xxh3sum; build not verified: 1234500000000000')\nopen('new_12345.kzp','w')";
+        let made = "made('new_12345.kzp', '1234500000000000', False)";
         let dir = creator("nohash", made, &[]);
         let db = "- {name: New, id: new, provider: gog, platform: linux}";
         assert!(matches!(run(&dir, db, 0), State::Unverified(m) if m.contains("no hash")));

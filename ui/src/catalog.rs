@@ -194,7 +194,9 @@ mod tests {
     fn recipe(name: &str, id: &str, provider: &str) -> Recipe {
         Recipe {
             name: name.into(), id: id.into(), hash: None, provider: provider.into(), platform: "linux".into(),
-            runtime: None, steam_app_id: None, is_runtime: provider.is_empty(), extends: None, needs_runtime: false, sources: vec![],
+            runtime: None, steam_app_id: None, is_runtime: provider.is_empty(), extends: None, sources: vec![], tricks: None, exec: None, path: None,
+            env: Default::default(), gamescope: None, gamescope_replace: false, own_saves: false, timestamp: None, ini: Default::default(),
+            patches: Default::default(), post: vec![],
         }
     }
 

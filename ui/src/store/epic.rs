@@ -1,5 +1,5 @@
-//! Epic, through legendary (Heroic's Epic backend). With Heroic's configuration the sign-in is shared
-//! with Heroic, and the games show as installed there.
+//! Epic, through legendary (Heroic's Epic backend), with a configuration of its own that shares Heroic's
+//! sign-in.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -8,7 +8,7 @@ use std::sync::Arc;
 use portable_pty::CommandBuilder;
 use serde_json::Value;
 
-use super::{Stores, Wanted, heroic_tool, install_in_place, match_titles, text};
+use super::{Stores, Wanted, forget_deleted, heroic_tool, install_in_place, match_titles, text};
 use crate::catalog::{LibraryGame, norm};
 use crate::command::{Task, output};
 use crate::recipes::Recipe;
@@ -16,7 +16,8 @@ use crate::recipes::Recipe;
 const CONFIG: &str = "LEGENDARY_CONFIG_PATH";
 
 fn tool(stores: &Stores) -> Result<(PathBuf, PathBuf), String> {
-    heroic_tool("legendary", "legendaryConfig/legendary", stores.config.join("legendary"))
+    let config = stores.config.join("legendary");
+    Ok((heroic_tool("legendary", "legendaryConfig/legendary", &config)?, config))
 }
 
 pub fn signed_in(stores: &Stores) -> Result<bool, String> {
@@ -31,7 +32,10 @@ fn run(stores: &Stores, args: &[&str], task: &Arc<Task>) -> Result<(), String> {
     task.run_command(cmd)
 }
 
-pub fn login(stores: &Stores, task: &Arc<Task>) -> Result<(), String> {
+pub fn login(stores: &Stores, code: &str, task: &Arc<Task>) -> Result<(), String> {
+    if !code.is_empty() {
+        return run(stores, &["auth", "--code", code], task);
+    }
     run(stores, &["auth", "--disable-webview"], task)
 }
 
@@ -83,6 +87,8 @@ pub fn install(stores: &Stores, wanted: &Wanted, task: &Arc<Task>) -> Result<(),
         };
         let (app, base) = (text(game, "app_name"), dir.parent().unwrap_or(dir).to_string_lossy());
         task.say(&format!("Installing {} in {}", text(game, "app_title"), dir.display()));
+        let installed = tool(stores)?.1.join("installed.json");
+        forget_deleted(dir, &installed, |games| games.as_object_mut().is_some_and(|g| g.remove(app).is_some()))?;
         // without DLC, and with only the required selective downloads
         install_in_place(dir, text(game, "app_title"), || run(stores, &["-y", "install", app, "--base-path", &base,
             "--game-folder", &name, "--platform", platform, "--skip-sdl", "--skip-dlcs"], task))?;

@@ -1,10 +1,12 @@
-//! The recipes of contentdb.yaml, as far as the UI needs them, and where kazeta-creator looks for
-//! their files. Building is left to kazeta-creator itself, since cart hashes depend on it.
+//! The recipes of contentdb.yaml, and where the games' files they need are.
 
+use std::fmt;
 use std::fs;
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
+use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
 use crate::store::incomplete;
 
@@ -24,15 +26,132 @@ struct RawRecipe {
     base: Option<String>,
     extends: Option<String>,
     tricks: Option<String>,
+    exec: Option<String>,
+    path: Option<String>,
+    env: Option<Pairs<String>>,
+    gamescope: Option<String>,
+    gamescope_replace: Option<bool>,
+    own_saves: Option<bool>,
+    timestamp: Option<String>,
+    ini: Option<Pairs<Pairs<Pairs<String>>>>,
+    patches: Option<Pairs<Vec<String>>>,
+    post: Option<String>,
     #[serde(default)]
     sources: Vec<Source>,
 }
 
-#[derive(Deserialize, Clone, Debug)]
+#[derive(Deserialize, Clone, Debug, Default)]
+#[serde(default)]
 pub struct Source {
     pub uri: Option<String>,
     pub xxh3sum: Option<String>,
     pub destination: Option<String>,
+    #[serde(rename = "type")]
+    pub kind: Option<String>,
+    pub include: Option<List>,
+    pub exclude: List,
+    /// A file's text, for `type: inline`
+    pub content: Option<String>,
+    pub executable: bool,
+    pub process: Option<bool>,
+    pub skip: List,
+    pub features: Option<List>,
+    pub gac: Option<String>,
+}
+
+/// A map in the order it's written, without the duplicates
+#[derive(Clone, Debug, PartialEq)]
+pub struct Pairs<T>(Vec<(String, T)>);
+
+impl<T> Default for Pairs<T> {
+    fn default() -> Self {
+        Pairs(Vec::new())
+    }
+}
+
+impl<T> Pairs<T> {
+    pub fn iter(&self) -> impl Iterator<Item = (&String, &T)> {
+        self.0.iter().map(|(k, v)| (k, v))
+    }
+
+    /// The value of a key, added at the end if there's none
+    pub fn entry(&mut self, key: &str) -> &mut T where T: Default {
+        let at = self.0.iter().position(|p| p.0 == key).unwrap_or_else(|| {
+            self.0.push((key.into(), T::default()));
+            self.0.len() - 1
+        });
+        &mut self.0[at].1
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Pairs<T> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct Map<T>(PhantomData<T>);
+        impl<'de, T: Deserialize<'de>> Visitor<'de> for Map<T> {
+            type Value = Pairs<T>;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("a map")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Pairs<T>, A::Error> {
+                let mut out: Vec<(String, T)> = Vec::new();
+                while let Some((key, value)) = map.next_entry::<String, T>()? {
+                    if out.iter().any(|p| p.0 == key) {
+                        return Err(A::Error::custom(format!("{key} is there twice")));
+                    }
+                    out.push((key, value));
+                }
+                Ok(Pairs(out))
+            }
+        }
+        d.deserialize_map(Map(PhantomData))
+    }
+}
+
+/// One value or a list of them
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct List(Vec<String>);
+
+impl std::ops::Deref for List {
+    type Target = [String];
+    fn deref(&self) -> &[String] {
+        &self.0
+    }
+}
+
+impl List {
+    /// The values, where a single one can also be several separated by spaces
+    pub fn words(&self) -> Vec<String> {
+        match &self.0[..] {
+            [one] => one.split_whitespace().map(str::to_string).collect(),
+            all => all.to_vec(),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for List {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct OneOrMany;
+        impl<'de> Visitor<'de> for OneOrMany {
+            type Value = List;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("text or a list")
+            }
+            fn visit_str<E: Error>(self, v: &str) -> Result<List, E> {
+                Ok(List(vec![v.into()]))
+            }
+            fn visit_u64<E: Error>(self, v: u64) -> Result<List, E> {
+                Ok(List(vec![v.to_string()]))
+            }
+            fn visit_seq<A: SeqAccess<'de>>(self, mut seq: A) -> Result<List, A::Error> {
+                let mut out = Vec::new();
+                while let Some(v) = seq.next_element::<String>()? {
+                    out.push(v);
+                }
+                Ok(List(out))
+            }
+        }
+        d.deserialize_any(OneOrMany)
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -47,18 +166,30 @@ pub struct Recipe {
     pub steam_app_id: Option<String>,
     pub is_runtime: bool,
     pub extends: Option<String>,
-    /// Whether making the cart runs winetricks, which needs the runtime
-    pub needs_runtime: bool,
+    /// The winetricks verbs applied to the runtime, which making the cart then needs
+    pub tricks: Option<String>,
+    pub exec: Option<String>,
+    pub path: Option<String>,
+    pub env: Pairs<String>,
+    pub gamescope: Option<String>,
+    pub gamescope_replace: bool,
+    /// Whether DLC has save data of its own
+    pub own_saves: bool,
+    pub timestamp: Option<String>,
+    pub ini: Pairs<Pairs<Pairs<String>>>,
+    pub patches: Pairs<Vec<String>>,
+    /// Shell scripts, those of the bases first
+    pub post: Vec<String>,
     pub sources: Vec<Source>,
 }
 
 impl Recipe {
-    /// The id as kazeta-creator takes it, unambiguous between stores and platforms
+    /// The id as the command line takes it, unambiguous between stores and platforms
     pub fn full_id(&self) -> String {
         if self.is_runtime { self.id.clone() } else { format!("{}:{}:{}", self.id, self.provider, self.platform) }
     }
 
-    /// The file kazeta-creator makes, when the recipe says what its hash is
+    /// The file that's made, when the recipe says what its hash is
     pub fn output_name(&self) -> Option<String> {
         if self.is_runtime {
             return Some(format!("{}.kzr", self.id));
@@ -89,7 +220,7 @@ pub fn parse(text: &str) -> Result<Vec<Recipe>, String> {
     Ok(raw.iter().map(|r| with_base(r, &raw, 0)).collect())
 }
 
-/// Applies `base`, as kazeta-creator does: the recipe's own keys replace the base's, its sources
+/// Applies `base`: the recipe's own keys replace the base's, its sources
 /// come after the base's
 fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
     let base = r.base.as_ref().filter(|_| depth < 8)
@@ -98,23 +229,40 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
     let b = base.as_ref();
     let mut sources = b.map(|b| b.sources.clone()).unwrap_or_default();
     sources.extend(r.sources.iter().cloned());
+    let mut post = b.map(|b| b.post.clone()).unwrap_or_default();
+    post.extend(r.post.clone());
+    // the recipe's own key, else the base's
+    macro_rules! key {
+        ($name:ident) => { r.$name.clone().or_else(|| b.and_then(|b| b.$name.clone())) };
+        ($name:ident or default) => { r.$name.clone().or_else(|| b.map(|b| b.$name.clone())).unwrap_or_default() };
+    }
     let is_runtime = r.kind.as_deref().map_or(b.is_some_and(|b| b.is_runtime), |k| k == "runtime");
     Recipe {
         name: r.name.clone(),
         id: r.id.clone(),
         hash: r.xxh3sum.clone(),
-        provider: r.provider.clone().or_else(|| b.map(|b| b.provider.clone())).unwrap_or_default(),
-        platform: r.platform.clone().or_else(|| b.map(|b| b.platform.clone())).unwrap_or_default(),
-        runtime: r.runtime.clone().or_else(|| b.and_then(|b| b.runtime.clone())).filter(|r| r != "none"),
-        steam_app_id: r.steam_app_id.clone().or_else(|| b.and_then(|b| b.steam_app_id.clone())),
+        provider: key!(provider or default),
+        platform: key!(platform or default),
+        runtime: key!(runtime).filter(|r| r != "none"),
+        steam_app_id: key!(steam_app_id),
         is_runtime,
-        extends: r.extends.clone().or_else(|| b.and_then(|b| b.extends.clone())),
-        needs_runtime: r.tricks.is_some() || b.is_some_and(|b| b.needs_runtime),
+        extends: key!(extends),
+        tricks: key!(tricks),
+        exec: key!(exec),
+        path: key!(path),
+        env: key!(env or default),
+        gamescope: key!(gamescope),
+        gamescope_replace: key!(gamescope_replace or default),
+        own_saves: key!(own_saves or default),
+        timestamp: key!(timestamp),
+        ini: key!(ini or default),
+        patches: key!(patches or default),
+        post,
         sources,
     }
 }
 
-/// The game a DLC recipe extends, matched like kazeta-creator does (`id[:provider[:platform]]`)
+/// The game a DLC recipe extends (`id[:provider[:platform]]`)
 pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
     let mut parts = dlc.extends.as_deref()?.split(':');
     let (id, provider, platform) = (parts.next()?, parts.next(), parts.next());
@@ -128,69 +276,94 @@ pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
     if found.len() == 1 { found.pop() } else { None }
 }
 
-/// Where kazeta-creator looks for game files
+/// Where game files are looked for. What's downloaded goes in `games`, a directory of Kazeta Creator's
+/// own; the others are only read
 #[derive(Clone, Debug)]
 pub struct SourceDirs {
+    /// Downloaded games: `<store>/<file>` for installers, `<store>/<platform>/<game>` for installed games
+    /// (a store can have one directory name for a game's versions for both platforms)
+    pub games: PathBuf,
+    /// Where files to get by hand are looked for
     pub files: PathBuf,
+    /// Games installed by the Steam client
     pub steam: PathBuf,
+    /// Games installed by Heroic
     pub heroic: PathBuf,
+    /// Where to download installers to instead, if asked for
+    pub installers: Option<PathBuf>,
+}
+
+/// ~/.config/kazeta-creator/settings.yaml, which can change these directories
+#[derive(Deserialize, Default)]
+#[serde(default, deny_unknown_fields)]
+struct Settings {
+    games_dir: Option<PathBuf>,
+    files_dir: Option<PathBuf>,
+    steam_dir: Option<PathBuf>,
+    heroic_dir: Option<PathBuf>,
 }
 
 impl SourceDirs {
-    /// As set at the top of kazeta-creator, so local changes there apply here too
-    pub fn load(creator: &Path) -> SourceDirs {
-        let script = fs::read_to_string(creator.join("kazeta-creator")).unwrap_or_default();
+    pub fn load(config: &Path, data: &Path) -> Result<SourceDirs, String> {
+        let path = config.join("settings.yaml");
+        let settings: Settings = match fs::read_to_string(&path) {
+            Ok(text) if text.trim().is_empty() => Settings::default(),
+            Ok(text) => serde_yaml_ng::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))?,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Settings::default(),
+            Err(e) => return Err(format!("{}: {e}", path.display())),
+        };
         let home = std::env::home_dir().unwrap_or_default();
-        let dir = |name: &str, default: &str| home.join(script_dir(&script, name).unwrap_or(default));
-        SourceDirs {
-            files: dir("FILE_DIR", "Downloads"),
-            steam: dir("STEAM_DIR", ".steam/steam/steamapps/common"),
-            heroic: dir("HEROIC_DIR", "Games/Heroic"),
-        }
+        // relative ones, and those starting with ~, are in the home directory
+        let dir = |set: Option<PathBuf>, default: PathBuf| set
+            .map_or(default, |d| home.join(d.strip_prefix("~").map(Path::to_path_buf).unwrap_or(d)));
+        Ok(SourceDirs {
+            games: dir(settings.games_dir, data.join("games")),
+            files: dir(settings.files_dir, home.join("Downloads")),
+            steam: dir(settings.steam_dir, home.join(".steam/steam/steamapps/common")),
+            heroic: dir(settings.heroic_dir, home.join("Games/Heroic")),
+            installers: None,
+        })
     }
 
     /// The recipe's local files and game directories that aren't there
     pub fn missing(&self, recipe: &Recipe) -> Vec<PathBuf> {
         let mut out = Vec::new();
-        for path in recipe.sources.iter().filter_map(|s| self.path(s)) {
-            if (!path.exists() || incomplete(&path).exists()) && !out.contains(&path) {
+        for path in recipe.sources.iter().filter_map(|s| self.path(recipe, s)) {
+            if !is_complete(&path) && !out.contains(&path) {
                 out.push(path);
             }
         }
         out
     }
 
-    /// The local file or game directory of a source, None for those kazeta-creator downloads itself or
-    /// that are already in the cart
-    fn path(&self, source: &Source) -> Option<PathBuf> {
+    /// The local file or game directory of a source: Kazeta Creator's own copy, else one that's
+    /// elsewhere, else where it's to be put. None for sources that are downloaded while making the cart
+    /// or are already in it
+    pub fn path(&self, recipe: &Recipe, source: &Source) -> Option<PathBuf> {
         let (scheme, path) = source.uri.as_deref()?.split_once("://")?;
-        let dir = match scheme {
-            "file" => &self.files,
-            "steam" => &self.steam,
-            "epic" | "amazon" => &self.heroic,
+        let name = path.trim_end_matches('/').rsplit('/').next().unwrap_or(path);
+        if let Some(dir) = self.installers.as_ref().filter(|_| scheme == "file") {
+            return Some(dir.join(name));
+        }
+        let (own, elsewhere) = match scheme {
+            "file" => (self.games.join(&recipe.provider), &self.files),
+            "steam" => (self.games.join(scheme).join(&recipe.platform), &self.steam),
+            "epic" | "amazon" => (self.games.join(scheme).join(&recipe.platform), &self.heroic),
             _ => return None,
         };
-        Some(dir.join(path.trim_end_matches('/').rsplit('/').next().unwrap_or(path)))
+        let (own, elsewhere) = (own.join(name), elsewhere.join(name));
+        let downloadable = scheme != "file" || ["gog", "itch"].contains(&recipe.provider.as_str());
+        Some(if is_complete(&own) || (downloadable && !is_complete(&elsewhere)) { own } else { elsewhere })
     }
 
-    fn file_source<'a>(&self, recipe: &'a Recipe, path: &Path) -> Option<&'a Source> {
-        recipe.sources.iter().find(|s| s.uri.as_deref().is_some_and(|u| u.starts_with("file://")) && self.path(s).as_deref() == Some(path))
-    }
-
-    /// Whether a path is of a file the recipe needs, rather than of a game's directory
-    pub fn is_file_source(&self, recipe: &Recipe, path: &Path) -> bool {
-        self.file_source(recipe, path).is_some()
-    }
-
-    /// The hash a recipe gives for one of its files
-    pub fn hash_of<'a>(&self, recipe: &'a Recipe, name: &str) -> Option<&'a str> {
-        self.file_source(recipe, &self.files.join(name))?.xxh3sum.as_deref()
+    /// The source of a file the recipe needs, None for a game's directory
+    pub fn file_source<'a>(&self, recipe: &'a Recipe, path: &Path) -> Option<&'a Source> {
+        recipe.sources.iter().find(|s| s.uri.as_deref().is_some_and(|u| u.starts_with("file://")) && self.path(recipe, s).as_deref() == Some(path))
     }
 }
 
-fn script_dir<'a>(script: &'a str, name: &str) -> Option<&'a str> {
-    let start = format!("{name}=os.path.join(Path.home(), '");
-    script.lines().find_map(|l| l.strip_prefix(start.as_str())?.split('\'').next())
+fn is_complete(path: &Path) -> bool {
+    path.exists() && !incomplete(path).exists()
 }
 
 #[cfg(test)]
@@ -244,24 +417,78 @@ mod tests {
     }
 
     #[test]
-    fn finds_script_dirs() {
-        let script = "x=1\nFILE_DIR=os.path.join(Path.home(), 'big/games')\n";
-        assert_eq!(script_dir(script, "FILE_DIR"), Some("big/games"));
-        assert_eq!(script_dir(script, "STEAM_DIR"), None);
+    fn reads_what_the_builder_needs() {
+        let db = parse(r#"
+- name: B
+  id: b
+  provider: gog
+  platform: linux
+  exec: a
+  env: {Z: "1", A: x}
+  post: one
+  sources: [{uri: "https://a/b", include: 3, exclude: [x, "*.y"]}]
+- name: C
+  id: c
+  base: b
+  exec: d
+  timestamp: 315532800
+  post: two
+  ini: {f.ini: {S: {k: 1.10, l: "True"}}}
+  patches: {f: ["0x10 00 01"]}
+  sources: [{type: msi, uri: "https://a/c.msi", features: A B, process: false}]
+"#).unwrap();
+        let c = &db[1];
+        assert_eq!((c.exec.as_deref(), c.timestamp.as_deref()), (Some("d"), Some("315532800")));
+        assert_eq!(c.env.iter().map(|p| p.0.as_str()).collect::<Vec<_>>(), ["Z", "A"]);
+        assert_eq!(c.post, ["one", "two"]);
+        assert_eq!(c.ini.iter().next().unwrap().1.iter().next().unwrap().1.iter().next().unwrap().1, "1.10");
+        assert_eq!(c.sources[0].include.as_deref().unwrap(), ["3"]);
+        assert_eq!(c.sources[0].exclude[..], ["x", "*.y"]);
+        assert_eq!(c.sources[1].features.as_ref().unwrap().words(), ["A", "B"]);
+        assert_eq!(c.sources[1].process, Some(false));
+        assert!(parse("- {name: A, id: a, env: {B: x, B: y}}").is_err());
     }
 
     #[test]
-    fn missing_files() {
-        let db = parse(DB).unwrap();
-        let dirs = SourceDirs { files: "/nope/f".into(), steam: "/nope/s".into(), heroic: "/nope/h".into() };
-        assert_eq!(dirs.missing(&db[0]), [PathBuf::from("/nope/s/140")]);
+    fn finds_and_misses_files() {
+        let db = parse(&(DB.to_string() + "
+ - {name: G, id: g, provider: gog, platform: linux, sources: [{uri: 'file://g.sh', xxh3sum: ab}]}
+ - {name: H, id: h, provider: humble, platform: linux, sources: [{uri: 'file://h.zip'}]}
+")).unwrap();
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-sources", std::process::id()));
+        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let own = dir.join("games/steam/linux/140");
+        // downloads go in the directory of their own; other files are for the user to get
+        assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
+        assert_eq!(dirs.missing(&db[4]), [dir.join("games/gog/g.sh")]);
+        assert_eq!(dirs.file_source(&db[4], &dir.join("games/gog/g.sh")).unwrap().xxh3sum.as_deref(), Some("ab"));
+        assert_eq!(dirs.missing(&db[5]), [dir.join("files/h.zip")]);
 
-        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-incomplete", std::process::id()));
-        fs::create_dir_all(dir.join("140")).unwrap();
-        let dirs = SourceDirs { steam: dir.clone(), ..dirs };
+        // what the Steam client installed is used, until there's a copy of our own
+        fs::create_dir_all(dir.join("steam/140")).unwrap();
         assert!(dirs.missing(&db[0]).is_empty());
-        fs::write(dir.join("140.incomplete"), "").unwrap();
-        assert_eq!(dirs.missing(&db[0]), [dir.join("140")]);
+        assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("steam/140")));
+        fs::create_dir_all(&own).unwrap();
+        fs::write(dir.join("games/steam/linux/140.incomplete"), "").unwrap();
+        assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("steam/140")));
+        fs::remove_dir_all(dir.join("steam/140")).unwrap();
+        assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
+        fs::remove_file(dir.join("games/steam/linux/140.incomplete")).unwrap();
+        assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(own));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn reads_the_settings() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-settings", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let home = std::env::home_dir().unwrap();
+        assert_eq!(SourceDirs::load(&dir, Path::new("/data")).unwrap().games, Path::new("/data/games"));
+        fs::write(dir.join("settings.yaml"), "games_dir: /big/games\nfiles_dir: ~/files\n").unwrap();
+        let dirs = SourceDirs::load(&dir, Path::new("/data")).unwrap();
+        assert_eq!((dirs.games, dirs.files, dirs.heroic), ("/big/games".into(), home.join("files"), home.join("Games/Heroic")));
+        fs::write(dir.join("settings.yaml"), "game_dir: /x").unwrap();
+        assert!(SourceDirs::load(&dir, Path::new("/data")).is_err());
         fs::remove_dir_all(dir).unwrap();
     }
 

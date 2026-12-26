@@ -4,6 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use serde_json::Value;
 
@@ -19,10 +20,14 @@ pub fn key_file(stores: &Stores) -> PathBuf {
     stores.config.join("itch-api-key")
 }
 
-pub fn login(stores: &Stores, task: &Task, open: &dyn Fn(&str)) -> Result<(), String> {
-    task.say(KEYS_PAGE);
-    open(KEYS_PAGE);
-    let key = task.ask("API key:")?;
+pub fn login(stores: &Stores, answer: &str, task: &Arc<Task>, open: &dyn Fn(&str)) -> Result<(), String> {
+    let key = if answer.is_empty() {
+        task.say(KEYS_PAGE);
+        open(KEYS_PAGE);
+        task.ask("API key:")?
+    } else {
+        answer.to_string()
+    };
     if key.is_empty() || !key.chars().all(|c| c.is_ascii_graphic()) {
         return Err("That isn't an API key".into());
     }

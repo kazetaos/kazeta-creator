@@ -8,7 +8,7 @@ use std::sync::Arc;
 use portable_pty::CommandBuilder;
 use serde_json::Value;
 
-use super::{Stores, Wanted, heroic_tool, install_in_place, match_titles, recipes_by_title, text};
+use super::{Stores, Wanted, forget_deleted, heroic_tool, install_in_place, match_titles, recipes_by_title, text};
 use crate::catalog::{LibraryGame, norm};
 use crate::command::{Task, output};
 use crate::recipes::Recipe;
@@ -17,8 +17,8 @@ use crate::recipes::Recipe;
 const CONFIG: &str = "NILE_CONFIG_PATH";
 
 fn tool(stores: &Stores) -> Result<(PathBuf, PathBuf), String> {
-    let (bin, config) = heroic_tool("nile", "nile_config/nile", stores.config.join("nile/nile"))?;
-    Ok((bin, config.parent().map(PathBuf::from).unwrap_or(config)))
+    let config = stores.config.join("nile");
+    Ok((heroic_tool("nile", "nile_config/nile", &config.join("nile"))?, config))
 }
 
 pub fn signed_in(stores: &Stores) -> Result<bool, String> {
@@ -40,7 +40,10 @@ fn run(stores: &Stores, args: &[&str], task: &Arc<Task>) -> Result<(), String> {
     task.run_command(cmd)
 }
 
-pub fn login(stores: &Stores, task: &Arc<Task>) -> Result<(), String> {
+pub fn login(stores: &Stores, answer: &str, task: &Arc<Task>) -> Result<(), String> {
+    if !answer.is_empty() {
+        return Err("Amazon's sign-in can't be finished with an answer given before it starts".into());
+    }
     run(stores, &["auth", "--login"], task)
 }
 
@@ -97,6 +100,12 @@ pub fn install(stores: &Stores, wanted: &Wanted, task: &Arc<Task>) -> Result<(),
         };
         let (id, title) = &games[i];
         task.say(&format!("Installing {title} in {}", dir.display()));
+        let installed = tool(stores)?.1.join("nile/installed.json");
+        forget_deleted(dir, &installed, |games| games.as_array_mut().is_some_and(|games| {
+            let before = games.len();
+            games.retain(|g| text(g, "id") != id);
+            games.len() < before
+        }))?;
         install_in_place(dir, title, || run(stores, &["install", id, "--path", &dir.to_string_lossy()], task))?;
     }
     Ok(())

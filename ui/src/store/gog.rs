@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
@@ -22,11 +23,15 @@ pub fn token_file(stores: &Stores) -> PathBuf {
     stores.config.join("gog-token.json")
 }
 
-pub fn login(stores: &Stores, task: &Task, open: &dyn Fn(&str)) -> Result<(), String> {
+pub fn login(stores: &Stores, answer: &str, task: &Arc<Task>, open: &dyn Fn(&str)) -> Result<(), String> {
     let url = format!("https://auth.gog.com/auth?client_id={CLIENT_ID}&redirect_uri={}&response_type=code&layout=client2", encode(REDIRECT));
-    task.say(&url);
-    open(&url);
-    let answer = task.ask("Address:")?;
+    let answer = if answer.is_empty() {
+        task.say(&url);
+        open(&url);
+        task.ask("Address:")?
+    } else {
+        answer.to_string()
+    };
     authenticate(stores, &format!("grant_type=authorization_code&code={}&redirect_uri={}", encode(&code(&answer)), encode(REDIRECT)))
         .map_err(|e| if e.status.is_some() { "GOG refused the address: sign in and copy it again".into() } else { e.text })?;
     Ok(())

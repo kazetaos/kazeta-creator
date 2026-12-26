@@ -11,11 +11,11 @@ use eframe::egui::{self, Align, Align2, Color32, FontId, Layout, RichText, Sense
 
 use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
-use crate::command::{PYTHON, Task, lock};
+use crate::command::{Task, lock};
 use crate::icons::Icons;
-use crate::jobs::{Action, Job, Queue, State};
+use crate::jobs::{Action, Context, Job, Queue, State, builder};
 use crate::media::{self, Drive, Volume, size_text};
-use crate::places::{Places, kazeta_dir};
+use crate::places::{Places, cache_dir, config_dir, data_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
 use crate::store::{Status, Stores};
 
@@ -182,13 +182,15 @@ pub struct App {
 impl App {
     pub fn new(ctx: &egui::Context, creator: PathBuf) -> Result<App, String> {
         let recipes = Arc::new(recipes::load(&creator)?);
-        let dirs = SourceDirs::load(&creator);
-        let kazeta = kazeta_dir();
-        let places = Places { content: kazeta.join("content"), runtimes: kazeta.join("runtimes"), builds: cache_dir().join("ui-builds.json"), creator };
-        let stores = Stores { config: config_dir(), cache: cache_dir(), steamcmd: places.creator.join("steamcmd") };
+        let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
+        let places = Places::new(creator);
+        let stores = Stores::new(&places.creator);
         let (tx, rx) = mpsc::channel();
         let (job_tx, job_ctx) = (tx.clone(), ctx.clone());
-        let queue = Queue::new(places.clone(), recipes.clone(), dirs.clone(), stores.clone(), move || {
+        let context = Context {
+            places: places.clone(), recipes: recipes.clone(), dirs: dirs.clone(), stores: stores.clone(), builder: builder()?, legacy: false,
+        };
+        let queue = Queue::new(context, move || {
             let _ = job_tx.send(Message::JobChanged);
             job_ctx.request_repaint();
         });
@@ -1262,23 +1264,12 @@ fn store_page(recipe: &Recipe) -> Option<String> {
     })
 }
 
-/// The programs kazeta-creator runs that aren't installed (winetricks is only for a few recipes)
+/// The programs making carts takes that aren't installed (winetricks is only for a few recipes)
 fn missing_tools() -> Vec<&'static str> {
     let path = std::env::var_os("PATH").unwrap_or_default();
     let dirs: Vec<PathBuf> = std::env::split_paths(&path).collect();
-    ["mkfs.erofs", "xxh3sum", "curl", "unzip", "tar", "7z", "innoextract", "cabextract", "magick", PYTHON].into_iter()
+    ["mkfs.erofs", "curl", "unzip", "tar", "7z", "innoextract", "cabextract", "magick"].into_iter()
         .filter(|t| !dirs.iter().any(|d| d.join(format!("{t}{}", std::env::consts::EXE_SUFFIX)).is_file())).collect()
-}
-
-fn config_dir() -> PathBuf {
-    let home = std::env::home_dir().unwrap_or_default();
-    std::env::var_os("APPDATA").filter(|_| cfg!(windows)).map_or(home.join(".config"), PathBuf::from).join("kazeta-creator")
-}
-
-fn cache_dir() -> PathBuf {
-    let home = std::env::home_dir().unwrap_or_default();
-    // the scripts' cache directory on Linux
-    std::env::var_os("LOCALAPPDATA").filter(|_| cfg!(windows)).map_or(home.join(".cache"), PathBuf::from).join("kazeta-creator")
 }
 
 fn library_cache() -> PathBuf {

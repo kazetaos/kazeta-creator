@@ -1,6 +1,6 @@
 ## Overview
 
-Kazeta Creator is a command line application that can generate known good self-contained Kazeta cartridges in the `.kzp` format. It can source data from Steam game directories, or from game files downloaded from Itch, Humble, GOG, and elsewhere.
+Kazeta Creator is an application, with a window and a command line, that can generate known good self-contained Kazeta cartridges in the `.kzp` format. It can source data from Steam game directories, or from game files downloaded from Itch, Humble, GOG, and elsewhere.
 
 Kazeta Creator cannot generate carts for arbitrary games. Each game must have its details specified in the `contentdb.yaml` file.
 
@@ -14,20 +14,24 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
 
  - A Linux OS to run Kazeta Creator on
  - An installation of Kazeta (dev build) to run the resulting carts
- - Python 3.x
- - The script uses the following command line tools which may need to be installed:
+ - [Rust](https://rustup.rs), to build Kazeta Creator
+ - These command line tools, which may need to be installed:
    - mkfs.erofs
-   - xxh3sum
    - curl
+   - tar
    - unzip
+   - 7z
    - innoextract
    - cabextract
    - magick (ImageMagick)
+   - Python 3.x (for a few recipes)
+
+Epic and Amazon games are downloaded with the tools that come with [Heroic](https://heroicgameslauncher.com) (or `legendary` and `nile`), Steam games with Valve's `steamcmd`, which is downloaded when needed. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
 
 
-## Graphical interface
+## Usage
 
-`ui/` has a graphical interface for Kazeta Creator, written in Rust. With it you can:
+Run `./kazeta-creator` from this directory. It builds the program first when needed, then opens the window. With it you can:
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
@@ -35,68 +39,47 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
  - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
  - verify the carts on a drive: whether they're still what was written, or damaged
 
-Install [Rust](https://rustup.rs), then run it from this directory:
+With arguments, it does the same on the command line (`./kazeta-creator --help` lists everything):
 
 ```
-cargo run --release --manifest-path ui/Cargo.toml
+./kazeta-creator recipes                    # list the recipes, with their ids
+./kazeta-creator login gog                  # sign in to a store: gog, itch, epic, amazon, or steam <user>
+./kazeta-creator library --new gog          # list the games you own, here those without a recipe
+./kazeta-creator make celeste:itch:linux    # download a game's files if needed, and make its cart
+./kazeta-creator make -o . balatro          # put the cart in this directory
+./kazeta-creator download sea-of-stars      # only download the files
 ```
+
+An id is `<game>:<store>:<platform>`. The store and platform can be left out if only one recipe has the id.
 
 Carts are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `~/.local/share/kazeta/runtimes`. Carts and runtimes in this directory are found as well.
 
-It runs `kazeta-creator`, so it needs the same programs. Epic and Amazon games are downloaded with the tools that come with [Heroic](https://heroicgameslauncher.com) (or `legendary` and `nile`), Steam games with Valve's `steamcmd`, which is downloaded when needed. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
 
+### Game files
+Games are downloaded to `~/.local/share/kazeta-creator/games`, apart from those of Steam and Heroic. They can be deleted once their cart is made.
 
-## Usage
+Files in your `Downloads` directory and games already installed by Steam or Heroic are used as well, so they aren't downloaded again; they're never changed. Files from other stores, such as Humble, have to be downloaded to `Downloads` by hand. Make sure to get the right version of the game, Linux or Windows, as indicated by the id.
 
-### List available content
-To list all available content, run `./kazeta-creator` with no arguments.
+Other directories can be set in `~/.config/kazeta-creator/settings.yaml`:
 
-The format is the name of the content, followed by its id.
-
-Example output:
-
+```yaml
+games_dir: /mnt/big/games   # where games are downloaded to
+files_dir: ~/Downloads
+steam_dir: ~/.steam/steam/steamapps/common
+heroic_dir: ~/Games/Heroic
 ```
-Balatro | balatro:steam:windows
-Celeste | celeste:itch:linux
-Mina the Hollower | mina-the-hollower:humble:linux
-Mina the Hollower | mina-the-hollower:steam:linux
-Sea of Stars | sea-of-stars:gog:windows
-A Short Hike | a-short-hike:gog:linux
-Xeno Crisis | xeno-crisis:gog:linux
-```
-
-
-### Create a cart
-To create a cart, you must first download the required files. Download the files from the indicated provider and for the indicated platform.
-
-For Steam games, you must install the game through Steam.
-For other providers, you must download the game files from the provider's website.
-Kazeta Creator looks for files in your `Downloads` directory.
-
-Make sure you download or install the correct version of the game, Linux or Windows, as indicated by the id.
-
-Once you have downloaded the required files, run the Kazeta Creator script and pass the cart's id as the first and only argument. You can omit the provider and platform parts of the id if the content is available for only a single provider and platform.
-
-For example, to generate a cart for Balatro, you can run:
- - `./kazeta-creator balatro`
-
-To generate a cart for Mina the Hollower from Humble:
- - `./kazeta-creator mina-the-hollower:humble`
-
-To generate a cart for Mina the Hollower from Steam:
- - `./kazeta-creator mina-the-hollower:steam`
 
 
 ### Create a DLC cart
-DLC is built the same way, with `./kazeta-creator <dlc id>`. Build the base game's cart first: Kazeta Creator looks for it in the current directory and checks its hash, then builds the DLC on top of it (this mounts the base game, so it asks for your sudo password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
+DLC is made the same way, with `./kazeta-creator make <dlc id>`. It's built on top of its base game's cart, which is made first if it isn't there (this mounts the base game, so it asks for your sudo password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
 
 ### Check a cart against its old hash
-Carts are built reproducibly across machines since commit d300ea5, which changed every cart's hash. `./kazeta-creator <id> --legacy` makes the image the way it was made before (with extended attributes and the builder's owner), so it can be checked against the hash recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the hash of a normal build.
+Carts are built reproducibly across machines since commit d300ea5, which changed every cart's hash. `./kazeta-creator make --legacy <id>` makes the image the way it was made before (with extended attributes and the builder's owner), so it can be checked against the hash recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the hash of a normal build.
 
 
 ## Future work
  - Documenting the cart definition format
  - Add the ability to burn carts to CD/DVDs
  - Create a static webpage to list details of all available carts on the Kazeta website
- - Add support for running Kazeta Creator on Windows (the UI already builds for it) for those that do not use Linux
+ - Add support for running Kazeta Creator on Windows (the program already compiles for it) for those that do not use Linux
