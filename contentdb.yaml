@@ -12065,6 +12065,44 @@
         - __redist
         - tmp
 
+ - name: "Warplanes: WW1 Sky Aces"
+   id: warplanes-ww1-sky-aces
+   xxh3sum: b56ba6f9b653afb0
+   provider: steam
+   platform: linux
+   exec: ./WW1.x86_64
+   runtime: none
+   steam_app_id: 1155590
+   timestamp: 315532800
+   patches:
+     "WW1_Data/sharedassets0.assets":
+       # Rewired (the input library) knows the Xbox Series pad with 12 buttons; InputPlumber's has 16 (the d-pad is also 4)
+       - 0x1b390c 0c000000 10000000
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' WW1_Data/Plugins/libsteam_api_original.so | sort -u > WW1_Data/Plugins/steam_interfaces.txt
+     rm WW1_Data/Plugins/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1155590/28cf43c741aea8fd5c65760cc14410005c140e91.ico"
+       xxh3sum: ddf08d97ee117c0c
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Warplanes WW1 Sky Aces"
+       exclude: WW1_Data/Plugins/libsteam_api.so
+     - uri: "steam://Warplanes WW1 Sky Aces"
+       include: WW1_Data/Plugins/libsteam_api.so
+       destination: WW1_Data/Plugins/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: WW1_Data/Plugins/
+     - type: inline
+       destination: WW1_Data/Plugins/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: WW1_Data/Plugins/steam_settings/DLC.txt
+       content: ""
+
  - name: "Wildfire"
    id: wildfire
    xxh3sum: 8537649c77a3a69f
