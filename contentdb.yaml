@@ -4314,6 +4314,34 @@
          - steam-runtime/usr/lib/i386-linux-gnu/librtmp.so.0*
        destination: lib/
 
+ - name: "Monsters Ate My Birthday Cake"
+   id: monsters-ate-my-birthday-cake
+   xxh3sum: 7a6b6c82ecd507b9
+   provider: steam
+   platform: linux
+   exec: ./MAMBC.x86_64
+   env:
+     LD_LIBRARY_PATH: MAMBC_Data/Plugins/x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/297590/97f491b216cab7b1776b29cffd85676b18f6730b.ico"
+       xxh3sum: 91effac4c343d0a6
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Monsters Ate My Birthday Cake"
+       exclude:
+         - MAMBC
+         - MAMBC.x86
+         - MAMBC_Data/Mono/x86
+         - MAMBC_Data/Plugins/x86
+         - MAMBC_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: MAMBC_Data/Plugins/x86_64/
+
  - name: "Monstrum"
    id: monstrum
    xxh3sum: 399d07f2a920b342
