@@ -4863,6 +4863,26 @@
        destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "ROCKETSROCKETSROCKETS"
+   id: rocketsrocketsrockets
+   xxh3sum: f1fcf889b3696c90
+   provider: steam
+   platform: linux
+   exec: ./Rockets.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/289760/f802283973dc44625946966d4998297f3cad46de.ico"
+       xxh3sum: 3dfe75f502415362
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://ROCKETSROCKETSROCKETS"
+       exclude:
+         - Rockets.x86
+         - Rockets_Data/Mono/x86
+         - Rockets_Data/Plugins/x86
+         - Rockets_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Sanctum 2"
    id: sanctum-2
    xxh3sum: 066a53bd20df0339
