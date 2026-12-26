@@ -1184,6 +1184,22 @@
          - 'Broforce_Data/*/x86'
          - Broforce_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Brotato"
+   id: brotato
+   xxh3sum: 255480033ee6a9be
+   provider: epic
+   platform: windows
+   exec: Brotato.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1942280/cf95923a6a3ae16d8b8c89d1092b28ff2e084db7.ico"
+       xxh3sum: 7457c7e55c10c140
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://Brotato"
+       exclude:
+         - .egstore
+
  - name: "Brütal Legend"
    id: brutal-legend
    xxh3sum: 5a49585df04283f1
