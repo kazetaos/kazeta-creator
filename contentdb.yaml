@@ -4896,6 +4896,30 @@
        destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Raining Blobs"
+   id: raining-blobs
+   xxh3sum: a552e7d719b3e84e
+   provider: steam
+   platform: linux
+   exec: ./RainingBlobs.bin.x86_64
+   runtime: none
+   steam_app_id: 414370
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/414370/d37600a104690ce3336b41e03d9028887a09d974.ico"
+       xxh3sum: bbb1d8c9677a654e
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Raining Blobs"
+       exclude:
+         - Icon.ico
+         - kick.bin.osx
+         - osx
+         - RainingBlobs
+         - RainingBlobs.bin.osx
+         - RainingBlobs.bin.x86
+         - RainingBlobs.sh
+         - lib
+
  - name: "Regular Human Basketball"
    id: regular-human-basketball
    xxh3sum: aac1e959f369144c
