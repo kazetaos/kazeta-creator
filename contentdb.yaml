@@ -3029,6 +3029,32 @@
          - bin32
          - run.sh
 
+ - name: "Immortal Redneck"
+   id: immortal-redneck
+   xxh3sum: 17f550d21f32d9eb
+   provider: gog
+   platform: linux
+   exec: ./ImmortalRedneck.x64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "ImmortalRedneck_Data/sharedassets1.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x52c8ed0 0b000000 10000000
+       - 0x52c8f2c 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x52c8f74 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/595140/b973f42b0742fa51f1979f66652f8caec3fcaff7.ico"
+       xxh3sum: 7851ff859e565a75
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://immortal_redneck_en_1_3_3_15778.sh"
+       xxh3sum: da93b5ad1f642f4b
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/ImmortalRedneck_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Into the Breach"
    id: into-the-breach
    xxh3sum: 748e48f7a14c9caa
