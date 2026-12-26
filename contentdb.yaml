@@ -3013,6 +3013,26 @@
        exclude:
          - Handshakes_BurstDebugInformation_DoNotShip
 
+ - name: "hexceed"
+   id: hexceed
+   xxh3sum: 360e3b988098e8d5
+   provider: steam
+   platform: linux
+   exec: ./hexceed
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1463920/2a148d6b0b9acc9e8479680dd8a18c779ad9b8eb.ico"
+       xxh3sum: ee4834f5597c8c81
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://hexceed"
+       exclude:
+         - LinuxPlayer_s.debug
+         - UnityPlayer_s.debug
+         - hexceed_s.debug
+         - hexceed_BurstDebugInformation_DoNotShip
+
  - name: "Hidden Folks"
    id: hidden-folks
    xxh3sum: f7bb791653e6f191
