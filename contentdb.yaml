@@ -849,6 +849,56 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "BLACKHOLE"
+   id: blackhole
+   xxh3sum: 98849f3077ed167d
+   provider: steam
+   platform: linux
+   exec: ./BLACKHOLE
+   env:
+     LD_LIBRARY_PATH: 'lib:.'
+   runtime: none
+   steam_app_id: 322680
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' libsteam_api_original.so | sort -u > steam_interfaces.txt
+     rm libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/322680/f3983c662a24a54e294d45ca03f3e19bc7761913.ico"
+       xxh3sum: 0b8be3245ac9a541
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://BLACKHOLE"
+       exclude: libsteam_api.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/i386-linux-gnu/libcrypto.so.1.0.0*
+         - steam-runtime/lib/i386-linux-gnu/libssl.so.1.0.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libcurl.so.4*
+         - steam-runtime/usr/lib/i386-linux-gnu/libhogweed.so.4*
+         - steam-runtime/usr/lib/i386-linux-gnu/libidn.so.11*
+         - steam-runtime/usr/lib/i386-linux-gnu/libnettle.so.6*
+         - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/librtmp.so.0*
+       destination: lib/
+     - uri: "steam://BLACKHOLE"
+       include: libsteam_api.so
+       destination: libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Blade of Darkness"
    id: blade-of-darkness
    xxh3sum: 52fc050a4b8c0483
