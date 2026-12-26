@@ -2373,6 +2373,48 @@
          - _CommonRedist
          - UnityCrashHandler64.exe
 
+ - name: "Disgaea 2 PC"
+   id: disgaea-2-pc
+   xxh3sum: 283dd07c40e9e500
+   provider: steam
+   platform: linux
+   exec: ./Disgaea2SteamOS
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   steam_app_id: 495280
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib/libsteam_api_original.so | sort -u > lib/steam_interfaces.txt
+     rm lib/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/495280/b8db2965a53fd43515b7b26a254447fdc9d9250c.ico"
+       xxh3sum: 3cee8503e979cbe9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Disgaea 2 PC"
+       exclude:
+         - lib/libsteam_api.so
+         - Disgaea2SteamOS.sh
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libXinerama.so.1*
+       destination: lib/
+     - uri: "steam://Disgaea 2 PC"
+       include: lib/libsteam_api.so
+       destination: lib/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib/
+     - type: inline
+       destination: lib/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib/steam_settings/DLC.txt
+       content: ""
+
  - name: "Disjunction"
    id: disjunction
    xxh3sum: 84f907649b651279
