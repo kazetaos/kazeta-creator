@@ -5429,6 +5429,27 @@
          - 'data/noarch/game/goggame*'
          - 'data/noarch/game/*.debug'
 
+ - name: "Shooty Skies"
+   id: shooty-skies
+   xxh3sum: a6c3a47ba48692b6
+   provider: steam
+   platform: linux
+   exec: ./ShootySkies.x86_64
+   env:
+     LC_ALL: C
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/702810/9660c22df10172c507fdd5fbad3567bfedd865aa.ico"
+       xxh3sum: 77472a6d59be4b2e
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://ShootySkies"
+       exclude:
+         - RunShooty.sh
+         - 'Shooty Skies OST'
+         - ShootySkies_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Shotgun King: The Final Checkmate"
    id: shotgun-king
    xxh3sum: 999b5c1bfbf62415
