@@ -11004,6 +11004,46 @@
        destination: steam_settings/force_account_name.txt
        content: Player
 
+ - name: "Volgarr the Viking"
+   id: volgarr-the-viking
+   xxh3sum: e83eac14db339c55
+   provider: steam
+   platform: linux
+   exec: 'LD_LIBRARY_PATH=. ./Volgarr'
+   runtime: none
+   steam_app_id: 247240
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' libsteam_api_original.so | sort -u > steam_interfaces.txt
+     rm libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/247240/2082c72da06b42363ebe1f4cc879b4892d14645c.ico"
+       xxh3sum: 3310164b924b3a23
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://Volgarr"
+       exclude:
+         - libsteam_api.so
+         - icon.png
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+       destination: ./
+     - uri: "steam://Volgarr"
+       include: libsteam_api.so
+       destination: libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "Warcraft II: Battle.net Edition"
    id: warcraft-ii-bne
    provider: gog
