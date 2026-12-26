@@ -3002,6 +3002,23 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
        destination: application/
 
+ - name: "Fruit Salad"
+   id: fruit-salad
+   xxh3sum: 4708cdd7ec628323
+   provider: steam
+   platform: linux
+   exec: ./FruitSalad
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1848520/4f30ef5c293805838a77efdc67c7d3c1cf14d98a.ico"
+       xxh3sum: ab1ce1963be3bd27
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Fruit Salad"
+       exclude:
+         - libgodotsteam.linux.template_release.x86_64.so
+         - libsteam_api.so
+
  - name: "Fury Unleashed"
    id: fury-unleashed
    xxh3sum: 7aa719654df79217
