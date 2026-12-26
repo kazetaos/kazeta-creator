@@ -25,6 +25,23 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
    - magick (ImageMagick)
 
 
+## Graphical interface
+
+`ui/` has a graphical interface for Kazeta Creator, written in Rust. With it you can:
+ - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
+ - see which games have recipes, or list only those
+ - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
+ - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
+
+Install [Rust](https://rustup.rs), then run it from this directory:
+
+```
+cargo run --release --manifest-path ui/Cargo.toml
+```
+
+It runs `kazeta-creator` and `store-download`, so it needs the same programs. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
+
+
 ## Usage
 
 ### List available content
@@ -76,7 +93,6 @@ Carts are built reproducibly across machines since commit d300ea5, which changed
 
 ## Future work
  - Documenting the cart definition format
- - Add the ability to directly flash carts to SD cards, flash media, and burn to CD/DVDs
+ - Add the ability to burn carts to CD/DVDs
  - Create a static webpage to list details of all available carts on the Kazeta website
- - Design and implement a UI
- - Add support for running Kazeta Creator on Windows for those that do not use Linux
+ - Add support for running Kazeta Creator on Windows (the UI already builds for it) for those that do not use Linux

@@ -1,0 +1,294 @@
+//! Drives through UDisks2, which asks for the user's password when needed: the UI itself never runs
+//! as root.
+
+use std::collections::HashMap;
+use std::ffi::CString;
+use std::fs::File;
+use std::os::fd::{AsRawFd, OwnedFd};
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use zbus::blocking::{Connection, Proxy, connection, fdo::ObjectManagerProxy};
+use zbus::zvariant::{OwnedValue, Value};
+
+use super::{Drive, Volume};
+
+const SERVICE: &str = "org.freedesktop.UDisks2";
+const ROOT: &str = "/org/freedesktop/UDisks2";
+/// Where removable media gets mounted; a drive with anything mounted elsewhere is left alone
+const MEDIA_DIRS: [&str; 3] = ["/run/media", "/media", "/mnt"];
+
+type Props = HashMap<String, OwnedValue>;
+/// {object path: {interface: {property: value}}}
+type Objects = HashMap<String, HashMap<String, Props>>;
+
+fn connect() -> Result<Connection, String> {
+    // password dialogs and slow drives take their time
+    connection::Builder::system().and_then(|b| b.method_timeout(Duration::from_secs(300)).build())
+        .map_err(|e| format!("can't connect to the system bus: {e}"))
+}
+
+fn objects(bus: &Connection) -> Result<Objects, String> {
+    let fail = |e: String| format!("can't list drives (is udisks2 installed?): {e}");
+    let manager = ObjectManagerProxy::builder(bus).destination(SERVICE).and_then(|b| b.path(ROOT))
+        .and_then(|b| b.build()).map_err(|e| fail(e.to_string()))?;
+    let all = manager.get_managed_objects().map_err(|e| fail(e.to_string()))?;
+    Ok(all.into_iter().map(|(path, interfaces)| {
+        let interfaces = interfaces.into_iter()
+            .map(|(name, props)| {
+                let name = name.as_str().trim_start_matches("org.freedesktop.UDisks2.").to_string();
+                (name, props.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+            }).collect();
+        (path.to_string(), interfaces)
+    }).collect())
+}
+
+fn flag(p: &Props, key: &str) -> bool {
+    matches!(p.get(key).map(|v| &**v), Some(Value::Bool(true)))
+}
+
+fn number(p: &Props, key: &str) -> u64 {
+    match p.get(key).map(|v| &**v) {
+        Some(Value::U64(n)) => *n,
+        _ => 0,
+    }
+}
+
+/// A string or object path property
+fn text(p: &Props, key: &str) -> String {
+    match p.get(key).map(|v| &**v) {
+        Some(Value::Str(s)) => s.to_string(),
+        Some(Value::ObjectPath(s)) => s.to_string(),
+        _ => String::new(),
+    }
+}
+
+/// A path as UDisks2 gives it: bytes ending with a zero
+fn path_of(v: &Value) -> Option<PathBuf> {
+    let Value::Array(a) = v else { return None };
+    let bytes: Vec<u8> = a.iter().filter_map(|b| match b { Value::U8(b) => Some(*b), _ => None })
+        .take_while(|b| *b != 0).collect();
+    (!bytes.is_empty()).then(|| PathBuf::from(std::ffi::OsString::from_vec(bytes)))
+}
+
+fn mounts(filesystem: &Props) -> Vec<PathBuf> {
+    match filesystem.get("MountPoints").map(|v| &**v) {
+        Some(Value::Array(a)) => a.iter().filter_map(path_of).collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn free_space(path: &Path) -> Option<u64> {
+    let path = CString::new(path.as_os_str().as_bytes()).ok()?;
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    // (the fields' types differ between architectures)
+    #[allow(clippy::unnecessary_cast)]
+    (unsafe { libc::statvfs(path.as_ptr(), &mut st) } == 0).then(|| st.f_bavail as u64 * st.f_frsize as u64)
+}
+
+/// Built-in card readers show SD cards and soldered eMMC storage the same way, except here
+fn is_sd_card(device: &str) -> bool {
+    let name = device.trim_start_matches("/dev/");
+    std::fs::read_to_string(format!("/sys/block/{name}/device/type")).is_ok_and(|t| t.trim() == "SD")
+}
+
+pub fn drives() -> Result<Vec<Drive>, String> {
+    Ok(find_drives(&objects(&connect()?)?, &is_sd_card))
+}
+
+fn find_drives(objects: &Objects, is_sd_card: &dyn Fn(&str) -> bool) -> Vec<Drive> {
+    let mut out: Vec<Drive> = objects.iter()
+        .filter_map(|(path, interfaces)| find_drive(objects, path, interfaces, is_sd_card)).collect();
+    out.sort_by(|a, b| a.device.cmp(&b.device));
+    out
+}
+
+/// The external, writable drive whose whole-disk block device is `path`
+fn find_drive(objects: &Objects, path: &str, interfaces: &HashMap<String, Props>,
+              is_sd_card: &dyn Fn(&str) -> bool) -> Option<Drive> {
+    let block = interfaces.get("Block")?;
+    let drive_path = text(block, "Drive");
+    let drive = objects.get(&drive_path)?.get("Drive")?;
+    let device = block.get("Device").and_then(|v| path_of(v))?.display().to_string();
+    let external = match text(drive, "ConnectionBus").as_str() {
+        "usb" | "ieee1394" => true,
+        "sdio" => is_sd_card(&device),
+        _ => flag(drive, "MediaRemovable") || flag(drive, "Removable"),
+    };
+    let size = number(block, "Size");
+    if interfaces.contains_key("Partition") || !external || size == 0
+        || flag(block, "HintSystem") || flag(block, "ReadOnly") || flag(drive, "Optical") {
+        return None;
+    }
+    let mut volumes = Vec::new();
+    for (p, i) in objects {
+        let (Some(b), Some(fs)) = (i.get("Block"), i.get("Filesystem")) else {
+            // part of the system: swap, LVM, or a volume opened from an encrypted partition
+            continue;
+        };
+        // a file system in an encrypted partition belongs to the drive too
+        let backing = text(b, "CryptoBackingDevice");
+        let on_drive = text(b, "Drive") == drive_path
+            || objects.get(&backing).and_then(|i| i.get("Block")).is_some_and(|b| text(b, "Drive") == drive_path);
+        if !on_drive {
+            continue;
+        }
+        let mounts = mounts(fs);
+        if mounts.iter().any(|m| !MEDIA_DIRS.iter().any(|d| m.starts_with(d))) {
+            return None; // the system runs from it, or was set up to use it
+        }
+        let mount = mounts.into_iter().next();
+        volumes.push(Volume {
+            id: p.clone(),
+            label: text(b, "IdLabel"),
+            fs: text(b, "IdType"),
+            size: number(b, "Size"),
+            free: mount.as_deref().and_then(free_space),
+            mount,
+        });
+    }
+    volumes.sort_by(|a, b| a.id.cmp(&b.id));
+    let name = format!("{} {}", text(drive, "Vendor"), text(drive, "Model"));
+    let name = name.trim();
+    Some(Drive {
+        id: format!("{path} {drive_path} {} {size}", number(drive, "TimeMediaDetected")),
+        name: if name.is_empty() { "Card or drive".into() } else { name.into() },
+        device,
+        size,
+        volumes,
+    })
+}
+
+fn call(bus: &Connection, path: &str, interface: &str, method: &str,
+            body: &(impl serde::Serialize + zbus::zvariant::DynamicType)) -> Result<zbus::Message, String> {
+    let interface = format!("org.freedesktop.UDisks2.{interface}");
+    Proxy::new(bus, SERVICE, path.to_string(), interface)
+        .and_then(|p| p.call_method(method, body))
+        .map_err(|e| match e {
+            zbus::Error::MethodError(_, Some(text), _) => text,
+            e => e.to_string(),
+        })
+}
+
+type Options<'a> = HashMap<&'a str, Value<'a>>;
+
+pub fn mount(volume: &Volume) -> Result<PathBuf, String> {
+    if let Some(m) = &volume.mount {
+        return Ok(m.clone());
+    }
+    let reply = call(&connect()?, &volume.id, "Filesystem", "Mount", &(Options::new(),))
+        .map_err(|e| format!("Can't mount the drive: {e}"))?;
+    reply.body().deserialize::<String>().map(PathBuf::from).map_err(|e| e.to_string())
+}
+
+/// The drive as it is now, if it's still the one that was chosen
+fn current(bus: &Connection, drive: &Drive) -> Result<Drive, String> {
+    find_drives(&objects(bus)?, &is_sd_card).into_iter().find(|d| d.id == drive.id)
+        .ok_or_else(|| format!("{} was removed or changed since it was chosen", drive.name))
+}
+
+fn unmount_all(bus: &Connection, drive: &Drive) -> Result<(), String> {
+    for v in drive.volumes.iter().filter(|v| v.mount.is_some()) {
+        call(bus, &v.id, "Filesystem", "Unmount", &(Options::new(),))
+            .map_err(|e| format!("Can't unmount the drive: {e}"))?;
+    }
+    Ok(())
+}
+
+/// Unmounts the drive's file systems, so it can be removed
+pub fn eject(drive: &Drive) -> Result<(), String> {
+    let bus = connect()?;
+    unmount_all(&bus, &current(&bus, drive)?)
+}
+
+pub fn open_for_flash(drive: &Drive) -> Result<File, String> {
+    let bus = connect()?;
+    let now = current(&bus, drive)?;
+    unmount_all(&bus, &now)?;
+    let block = drive.id.split(' ').next().unwrap_or_default();
+    // O_EXCL: the kernel refuses while any part of the drive is in use (mounted, swap, encryption, ...)
+    let options = Options::from([("flags", Value::I32(libc::O_EXCL))]);
+    let reply = call(&bus, block, "Block", "OpenDevice", &("rw", options))
+        .map_err(|e| format!("Can't open {}: {}", drive.device, e))?;
+    let fd: zbus::zvariant::OwnedFd = reply.body().deserialize().map_err(|e| e.to_string())?;
+    // the drive may have been swapped while the password was asked for
+    current(&bus, drive)?;
+    Ok(File::from(OwnedFd::from(fd)))
+}
+
+/// Makes later reads come from the drive
+pub fn drop_cache(file: &File) {
+    unsafe { libc::posix_fadvise(file.as_raw_fd(), 0, 0, libc::POSIX_FADV_DONTNEED) };
+}
+
+pub fn sync_dir(dir: &Path) {
+    let _ = File::open(dir).and_then(|d| d.sync_all());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn props(list: &[(&str, Value<'static>)]) -> Props {
+        list.iter().map(|(k, v)| (k.to_string(), v.try_to_owned().unwrap())).collect()
+    }
+
+    fn bytes(s: &str) -> Vec<u8> {
+        s.bytes().chain([0]).collect()
+    }
+
+    /// A drive with one partition: (name, bus, system, mount point)
+    fn add(objects: &mut Objects, name: &str, bus: &'static str, system: bool, mount: Option<&str>) {
+        let drive = format!("/d/{name}");
+        let block = |dev: &str| props(&[
+            ("Drive", Value::from(drive.clone())),
+            ("Device", Value::from(bytes(&format!("/dev/{dev}")))),
+            ("Size", Value::U64(1000)),
+            ("HintSystem", Value::Bool(system)),
+            ("IdType", Value::from("ext4")),
+        ]);
+        objects.insert(drive.clone(), HashMap::from([("Drive".into(), props(&[
+            ("ConnectionBus", Value::from(bus)), ("Model", Value::from("Stick")), ("TimeMediaDetected", Value::U64(7)),
+        ]))]));
+        objects.insert(format!("/b/{name}"), HashMap::from([("Block".into(), block(name))]));
+        let points: Vec<Vec<u8>> = mount.iter().map(|m| bytes(m)).collect();
+        objects.insert(format!("/b/{name}1"), HashMap::from([
+            ("Block".into(), block(&format!("{name}1"))),
+            ("Partition".into(), Props::new()),
+            ("Filesystem".into(), props(&[("MountPoints", Value::from(points))])),
+        ]));
+    }
+
+    fn found(objects: &Objects) -> Vec<String> {
+        find_drives(objects, &|d| d == "/dev/mmcblk1").into_iter().map(|d| d.device).collect()
+    }
+
+    #[test]
+    fn only_external_drives() {
+        let mut o = Objects::new();
+        add(&mut o, "nvme0n1", "", true, Some("/"));
+        add(&mut o, "sda", "", false, None); // internal, not removable
+        add(&mut o, "sdb", "usb", false, Some("/run/media/me/CARD"));
+        add(&mut o, "sdc", "usb", false, Some("/home")); // the system uses it
+        add(&mut o, "sdd", "usb", true, None);
+        add(&mut o, "mmcblk0", "sdio", false, None); // eMMC
+        add(&mut o, "mmcblk1", "sdio", false, None);
+        assert_eq!(found(&o), ["/dev/mmcblk1", "/dev/sdb"]);
+        let d = &find_drives(&o, &|_| false)[0];
+        assert_eq!((d.name.as_str(), d.volumes.len()), ("Stick", 1));
+        assert_eq!(d.volumes[0].mount.as_deref(), Some(Path::new("/run/media/me/CARD")));
+        assert_eq!(d.id, "/b/sdb /d/sdb 7 1000");
+    }
+
+    #[test]
+    fn system_on_an_encrypted_usb_drive() {
+        let mut o = Objects::new();
+        add(&mut o, "sdb", "usb", false, None);
+        o.insert("/b/dm0".into(), HashMap::from([
+            ("Block".into(), props(&[("Drive", Value::from("/")), ("CryptoBackingDevice", Value::from("/b/sdb1"))])),
+            ("Filesystem".into(), props(&[("MountPoints", Value::from(vec![bytes("/")]))])),
+        ]));
+        assert!(found(&o).is_empty());
+    }
+}

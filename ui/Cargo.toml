@@ -1,0 +1,29 @@
+[package]
+name = "kazeta-creator-ui"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Graphical interface for Kazeta Creator"
+
+[dependencies]
+# glow (OpenGL) keeps the build small; the default features would bring in wgpu
+eframe = { version = "0.37", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "glow", "links", "system_fonts", "wayland", "x11"] }
+image = { version = "0.25", default-features = false, features = ["ico", "png", "bmp", "jpeg", "webp"] }
+portable-pty = "0.9"
+# only for its default features: window borders on GNOME Wayland
+winit = "0.30"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml_ng = "0.10"
+ureq = "3"
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+sysinfo = { version = "0.30", default-features = false }
+
+[profile.dev.package."*"]
+opt-level = 2
