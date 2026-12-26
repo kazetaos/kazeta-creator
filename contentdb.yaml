@@ -3140,6 +3140,27 @@
        destination: FuryUnleashed_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Gateways"
+   id: gateways
+   xxh3sum: 27122c33304586f6
+   provider: steam
+   platform: linux
+   exec: ./Gateways.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/216290/9e55d21819115bfb0afe30a5fd88442e30ec7c24.ico"
+       xxh3sum: 4dc0a0c8d6deb0df
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Gateways"
+       exclude:
+         - Gateways
+         - Gateways.bin.aarch64
+         - libaarch64
+         - installscript.vdf
+         - Linux.README
+         - info.txt
+
  - name: "Goat Simulator"
    id: goat-simulator
    xxh3sum: 622ce5a09d2aeb7a
