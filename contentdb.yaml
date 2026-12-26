@@ -2594,6 +2594,27 @@
          - data/noarch/game/lib
          - 'data/noarch/game/uninstall*'
 
+ - name: "Escape Goat 2"
+   id: escape-goat-2
+   xxh3sum: 8f914cad2d0a12c3
+   provider: gog
+   platform: linux
+   exec: ./EscapeGoat2.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/255340/bf805648bcd7a6d99133955e81224c24d8cb0162.ico"
+       xxh3sum: 1bd74c21d3c93929
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_escape_goat_2_2.0.0.11.sh"
+       xxh3sum: 37024455f53c10e8
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/EscapeGoat2
+         - data/noarch/game/EscapeGoat2.bin.x86
+         - data/noarch/game/lib
+         - 'data/noarch/game/uninstall*'
+
  - name: "Firewatch"
    id: firewatch
    xxh3sum: 1f26e7fda695fb3b
