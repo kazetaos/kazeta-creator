@@ -2972,6 +2972,30 @@
        exclude:
          - Handshakes_BurstDebugInformation_DoNotShip
 
+ - name: "Hidden Folks"
+   id: hidden-folks
+   xxh3sum: f7bb791653e6f191
+   provider: itch
+   platform: linux
+   exec: '''./Hidden Folks.x86_64'''
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "Hidden Folks_Data/sharedassets0.assets":
+       # Rewired (the input library) knows the Xbox Series pad with 12 buttons; InputPlumber's has 16 (the d-pad is also 4)
+       - 0x277da4 0c000000 10000000
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/435400/ef09eeb00651bcc50ab281a07a129f91d35bc3bc.ico"
+       xxh3sum: b4e7e61a5a9cb1ce
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "file://hf1-linux-2.1.9.zip"
+       xxh3sum: ff686da5e1212756
+       exclude:
+         - __MACOSX
+         - .DS_Store
+         - 'Hidden Folks_Data/.DS_Store'
+
  - name: "Hidden in Plain Sight"
    id: hidden-in-plain-sight
    xxh3sum: 2b71461086c2c870
