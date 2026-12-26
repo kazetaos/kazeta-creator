@@ -35,6 +35,7 @@ Run `./kazeta-creator` from this directory. It builds the program first when nee
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
+ - play a cart on this computer, if Kazeta is installed (`Play` in a game's details)
  - delete carts it made
  - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
  - verify the carts on a drive: whether they're still what was written, or damaged

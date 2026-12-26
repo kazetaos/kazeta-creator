@@ -11,6 +11,7 @@ mod icons;
 mod jobs;
 mod media;
 mod places;
+mod play;
 mod recipes;
 mod store;
 mod term;

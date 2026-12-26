@@ -1,11 +1,13 @@
 //! Downloads, cart builds, and writes to and checks of drives, done one after the other in the order they were
-//! asked for.
+//! asked for. Games are played at the same time as those.
 
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
+use std::time::Duration;
 
 use portable_pty::CommandBuilder;
 
@@ -15,6 +17,7 @@ use crate::catalog::{has_library, store_title};
 use crate::command::{Task, lock};
 use crate::media::{self, Drive, Volume};
 use crate::places::Places;
+use crate::play;
 use crate::recipes::{Recipe, SourceDirs, base_game};
 use crate::store::Stores;
 use crate::verify::{self, Checker};
@@ -33,6 +36,8 @@ pub enum Action {
     Flash { cart: PathBuf, hash: Option<String>, drive: Drive },
     /// Check the carts on a drive's file system, or the cart flashed there
     Verify { drive: Drive, volume: String, eject: bool },
+    /// Play a recipe's cart
+    Play { cart: PathBuf, recipe: Recipe },
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -42,7 +47,7 @@ pub enum State {
     /// With a message on what was done
     Done(String),
     /// Made, but not the cart the recipe was tested with, or the recipe has no hash to tell. For a
-    /// check of a drive: something on it can't be told to be intact
+    /// check of a drive: something on it can't be told to be intact. For a game: it may have failed
     Unverified(String),
     Failed(String),
 }
@@ -70,11 +75,25 @@ impl Job {
         match &self.action {
             Action::Copy { cart: c, .. } | Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
             Action::Make(r) => base_game(r, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
+            Action::Play { cart: c, recipe } => c.file_name().is_some_and(|n| n == cart)
+                || base_game(recipe, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
             Action::Download(_) | Action::Verify { .. } => false,
         }
     }
 
+    pub fn is_play(&self) -> bool {
+        matches!(self.action, Action::Play { .. })
+    }
+
+    /// Whether the job can't run while a game does: `tricks` and Windows games both use /tmp/kazeta-dosdevices
+    pub fn excludes_playing(&self, recipes: &[Recipe]) -> bool {
+        matches!(&self.action, Action::Make(r) if r.tricks.is_some() || base_game(r, recipes).is_some_and(|b| b.tricks.is_some()))
+    }
+
     pub fn progress(&self) -> Option<f32> {
+        if self.is_play() {
+            return None;
+        }
         lock(&self.task.progress).or_else(|| lock(&self.task.term).progress())
     }
 }
@@ -83,6 +102,10 @@ pub struct Queue {
     pub jobs: Vec<Arc<Job>>,
     next: u64,
     tx: mpsc::Sender<Arc<Job>>,
+    ctx: Arc<Context>,
+    changed: Arc<dyn Fn() + Send + Sync>,
+    /// Whether a game is being played
+    playing: Arc<AtomicBool>,
 }
 
 /// What jobs work with
@@ -106,41 +129,84 @@ struct Made {
 
 impl Queue {
     /// `changed` is called when a job starts or ends
-    pub fn new(ctx: Context, changed: impl Fn() + Send + 'static) -> Queue {
+    pub fn new(ctx: Context, changed: impl Fn() + Send + Sync + 'static) -> Queue {
         let (tx, rx) = mpsc::channel::<Arc<Job>>();
+        let (ctx, changed, playing) = (Arc::new(ctx), Arc::new(changed), Arc::new(AtomicBool::new(false)));
+        let (c, done, game) = (ctx.clone(), changed.clone(), playing.clone());
         thread::spawn(move || {
             for job in rx {
-                if !job.task.is_cancelled() {
+                if game.load(Ordering::Relaxed) && job.excludes_playing(&c.recipes) {
                     *lock(&job.state) = State::Running;
-                    changed();
+                    job.task.say("Waiting for the game being played to end");
+                    while game.load(Ordering::Relaxed) && !job.task.is_cancelled() {
+                        thread::sleep(Duration::from_millis(100));
+                    }
                 }
-                let result = if job.task.is_cancelled() { Err("Cancelled".into()) } else { ctx.run(&job.task, &job.action) };
-                if let Err(e) = &result {
-                    job.task.say(&format!("Failed: {e}"));
-                }
-                *lock(&job.state) = match result {
-                    Ok(done) => done,
-                    Err(e) => State::Failed(e),
-                };
-                changed();
+                run_job(&c, &job, &*done);
             }
         });
-        Queue { jobs: Vec::new(), next: 0, tx }
+        Queue { jobs: Vec::new(), next: 0, tx, ctx, changed, playing }
     }
 
-    pub fn add(&mut self, title: String, action: Action) -> u64 {
+    fn job(&mut self, title: String, action: Action) -> Arc<Job> {
         self.next += 1;
         let job = Arc::new(Job {
             id: self.next, title, action, task: Arc::new(Task::default()), state: Mutex::new(State::Queued),
         });
         self.jobs.push(job.clone());
+        job
+    }
+
+    pub fn add(&mut self, title: String, action: Action) -> u64 {
+        let job = self.job(title, action);
         let _ = self.tx.send(job);
         self.next
+    }
+
+    /// Why no game can be played now
+    pub fn cannot_play(&self) -> Option<&'static str> {
+        if self.jobs.iter().any(|j| j.is_active() && j.is_play()) {
+            Some("A game is being played")
+        } else if self.jobs.iter().any(|j| j.is_active() && j.excludes_playing(&self.ctx.recipes)) {
+            Some("A cart is being made that uses Wine in the same place as games: wait for it to finish")
+        } else {
+            None
+        }
+    }
+
+    /// Plays a cart right away, without waiting for the jobs before it
+    pub fn play(&mut self, title: String, cart: PathBuf, recipe: Recipe) {
+        if self.cannot_play().is_some() {
+            return;
+        }
+        let job = self.job(title, Action::Play { cart, recipe });
+        let (ctx, changed, playing) = (self.ctx.clone(), self.changed.clone(), self.playing.clone());
+        playing.store(true, Ordering::Relaxed);
+        thread::spawn(move || {
+            run_job(&ctx, &job, &*changed);
+            playing.store(false, Ordering::Relaxed);
+        });
     }
 
     pub fn is_active(&self) -> bool {
         self.jobs.iter().any(|j| j.is_active())
     }
+}
+
+fn run_job(ctx: &Context, job: &Job, changed: &dyn Fn()) {
+    if !job.task.is_cancelled() {
+        *lock(&job.state) = State::Running;
+        changed();
+    }
+    let result = if job.task.is_cancelled() { Err("Cancelled".into()) } else { ctx.run(&job.task, &job.action) };
+    if let Err(e) = &result {
+        job.task.say(&format!("Failed: {e}"));
+    }
+    *lock(&job.state) = match result {
+        Ok(done) => done,
+        Err(e) => State::Failed(e),
+    };
+    changed();
 }
 
 /// The builder is a program of its own: this one
@@ -182,6 +248,7 @@ impl Context {
                 }
             }
             Action::Verify { drive, volume, eject } => return self.verify(task, drive, volume, *eject),
+            Action::Play { cart, recipe } => return play::play(task, cart, recipe, &self.recipes, &self.places),
             Action::Flash { cart, hash, drive } => {
                 task.say(&format!("Writing {} over {} ({})", cart.display(), drive.name, drive.device));
                 let device = media::open_for_flash(drive)?;

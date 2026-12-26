@@ -16,6 +16,7 @@ use crate::icons::Icons;
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
 use crate::media::{self, Drive, Volume, size_text};
 use crate::places::{Places, cache_dir, config_dir, data_dir};
+use crate::play;
 use crate::recipes::{self, Recipe, SourceDirs};
 use crate::store::{Status, Stores};
 
@@ -167,6 +168,8 @@ pub struct App {
     status: HashMap<String, Status>,
     refreshing: HashSet<String>,
     missing_tools: Vec<&'static str>,
+    /// Whether Kazeta is installed, to play carts with
+    kazeta: bool,
     queue: Queue,
     open_log: Option<u64>,
     answer: String,
@@ -209,6 +212,7 @@ impl App {
             status: HashMap::new(),
             refreshing: HashSet::new(),
             missing_tools: missing_tools(),
+            kazeta: false,
             queue,
             open_log: None,
             answer: String::new(),
@@ -301,6 +305,7 @@ impl App {
     }
 
     fn check_files(&mut self) {
+        self.kazeta = play::is_installed();
         let unverified = Builds::load(&self.places.builds).unverified(&[&self.places.content, &self.places.creator], &self.recipes);
         let time = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
         self.local = self.recipes.iter().zip(unverified).map(|(r, unverified)| {
@@ -478,6 +483,16 @@ impl App {
             FontId::proportional(12.0), Color32::from_gray(if selected { 0xd0 } else { 0x98 }));
     }
 
+    /// Why carts can't be played now
+    fn cannot_play(&self) -> Option<&'static str> {
+        if self.kazeta { self.queue.cannot_play() } else { Some("Install Kazeta on this computer to play carts here") }
+    }
+
+    fn play(&mut self, recipe: usize, cart: PathBuf) {
+        let recipe = self.recipes[recipe].clone();
+        self.queue.play(format!("Play {}", describe(&recipe)), cart, recipe);
+    }
+
     // ---- details
 
     fn details(&mut self, ui: &mut egui::Ui) {
@@ -591,6 +606,13 @@ impl App {
                 let tested = local.cart.iter().map(|c| (c, None));
                 let carts = tested.chain(local.unverified.iter().map(|u| (&u.file, Some(u))));
                 for (cart, unverified) in carts.filter(|_| !recipe.is_runtime) {
+                    if play::CAN_PLAY {
+                        let label = if unverified.is_some() && local.cart.is_some() { "Play the unverified one" } else { "Play" };
+                        let refusal = self.cannot_play();
+                        if ui.add_enabled(refusal.is_none(), primary(label)).on_disabled_hover_text(refusal.unwrap_or_default()).clicked() {
+                            self.play(index, cart.clone());
+                        }
+                    }
                     let clicked = match unverified {
                         None => ui.add(primary("Write to drive…")).clicked(),
                         Some(_) if local.cart.is_some() => ui.button("Write the unverified one…").clicked(),
@@ -667,7 +689,7 @@ impl App {
                 if job.is_active() {
                     if job.task.is_cancelled() {
                         ui.weak("Stopping…");
-                    } else if ui.button("Cancel").clicked() {
+                    } else if ui.button(if job.is_play() { "Stop" } else { "Cancel" }).clicked() {
                         job.task.cancel();
                     }
                 }
@@ -677,6 +699,7 @@ impl App {
                 }
                 ui.with_layout(Layout::left_to_right(Align::Center), |ui| match &state {
                     State::Queued => { ui.weak("Waiting"); }
+                    State::Running if job.is_play() => { ui.weak("Playing"); }
                     State::Running => {
                         let line = lock(&job.task.term).lines().into_iter().rev().find(|l| !l.trim().is_empty()).unwrap_or_default();
                         if let Some(p) = job.progress() {
@@ -1071,7 +1094,12 @@ impl App {
 
     fn quit(&mut self, ui: &mut egui::Ui) -> bool {
         ui.heading("Tasks are still running");
-        ui.label("Quitting stops them. Unfinished downloads and carts have to be started again.");
+        let playing = self.queue.jobs.iter().any(|j| j.is_active() && j.is_play());
+        ui.label(if playing {
+            "Quitting stops them, and the game being played: save your progress first. Unfinished downloads and carts have to be started again."
+        } else {
+            "Quitting stops them. Unfinished downloads and carts have to be started again."
+        });
         if self.quitting {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -1109,8 +1137,10 @@ impl eframe::App for App {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }
         let signing_in = matches!(&self.dialog, Some(Dialog::Stores(Some(l))) if l.task.is_some());
-        if self.queue.is_active() || signing_in {
+        if self.queue.jobs.iter().any(|j| j.is_active() && !j.is_play()) || signing_in {
             ctx.request_repaint_after(Duration::from_millis(150)); // progress and output
+        } else if self.queue.is_active() {
+            ctx.request_repaint_after(Duration::from_secs(1)); // leaves the computer to the game
         }
 
         self.navigate(&ctx);
