@@ -3435,6 +3435,24 @@
        exclude:
          - Invisigun_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Iris and the giant"
+   id: iris-and-the-giant
+   xxh3sum: 9a5cddb9a4cb8677
+   provider: steam
+   platform: linux
+   exec: '"./Iris and the Giant.x86_64"'
+   runtime: none
+   steam_app_id: 1127610
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1127610/e417ea0d8b8645fce0025bbd71bdeb06237e5302.ico"
+       xxh3sum: a5491c0dc9f06985
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Iris and the giant"
+       exclude:
+         - 'Iris and the Giant_Data/Plugins/x86_64/ScreenSelector.so'
+
  - name: "Jazzpunk: Director's Cut"
    id: jazzpunk-directors-cut
    xxh3sum: 19c172fa3fbda06b
