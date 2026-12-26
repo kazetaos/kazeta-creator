@@ -4048,6 +4048,55 @@
          - Night in the Woods_Data/Plugins/x86
          - Night in the Woods_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Nimble Quest"
+   id: nimble-quest
+   xxh3sum: f1185e9b5ef9764a
+   provider: steam
+   platform: linux
+   exec: ./NimbleQuest-Linux.x86
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   steam_app_id: 259780
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     NimbleQuest-Linux_Data/Mono/x86/libmono.so:
+       - 0xec 07 06
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' NimbleQuest-Linux_Data/Plugins/x86/libsteam_api_original.so | sort -u > NimbleQuest-Linux_Data/Plugins/x86/steam_interfaces.txt
+     rm NimbleQuest-Linux_Data/Plugins/x86/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/259780/b00905526b750bae328051996b3f76d570da892e.ico"
+       xxh3sum: d5ece34bf385692a
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://NimbleQuest"
+       exclude:
+         - NimbleQuest-Linux_Data/Plugins/x86/libsteam_api.so
+         - NimbleQuest-Linux_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+     - uri: "steam://NimbleQuest"
+       include: NimbleQuest-Linux_Data/Plugins/x86/libsteam_api.so
+       destination: NimbleQuest-Linux_Data/Plugins/x86/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: NimbleQuest-Linux_Data/Plugins/x86/
+     - type: inline
+       destination: NimbleQuest-Linux_Data/Plugins/x86/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: NimbleQuest-Linux_Data/Plugins/x86/steam_settings/DLC.txt
+       content: ""
+
  - name: "Nuclear Throne"
    id: nuclear-throne
    xxh3sum: 8b6aaf594de6a5f2
