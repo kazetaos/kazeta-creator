@@ -3507,6 +3507,37 @@
        destination: HitmanGo_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Hotline Miami"
+   id: hotline-miami
+   xxh3sum: 7fd039a5cf22e1c1
+   provider: steam
+   platform: windows
+   exec: HotlineGL.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/219150/7da9736826af2460e353f4196b67f23cd0cd685b.ico"
+       xxh3sum: 4d5a6f4d2dd37438
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://hotline_miami"
+       exclude:
+         - "steam_api.dll"
+         - _CommonRedist
+         - redist
+         - 219150_install.vdf
+         - README.txt
+     - type: inline # the launcher's settings: full HD, English
+       destination: ".kazeta/var/prefix/drive_c/users/steamuser/Documents/My Games/HotlineMiami/hotline.cfg"
+       content: "width=1920\r\nheight=1080\r\nwindowed=0\r\nlanguage=0\r\nalienware=0\r\nrumble=1\r\nvsync=1\r\ntriggerswap=0\r\njoystick=1\r\nversion=1\r\n"
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: steam_api.dll
+       destination: "./"
+     - type: inline
+       destination: "steam_settings/force_account_name.txt"
+       content: Player
+
  - name: "Hue"
    id: hue
    xxh3sum: e6059893449d8e7e
