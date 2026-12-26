@@ -3410,6 +3410,31 @@
        exclude:
          - 'data/noarch/game/goggame*'
 
+ - name: "Invisigun Reloaded"
+   id: invisigun-reloaded
+   xxh3sum: e81c34b5a5eec566
+   provider: steam
+   platform: linux
+   exec: ./Invisigun.x86_64
+   runtime: none
+   steam_app_id: 375750
+   timestamp: 315532800
+   patches:
+     "Invisigun_Data/sharedassets1.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x1a276c 0b000000 10000000
+       - 0x1a27cc 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x1a2814 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/375750/ae7263a08afb514f9944cf6b8d7a3c46d15fa024.ico"
+       xxh3sum: fabe1bbe2e122957
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Invisigun Reloaded"
+       exclude:
+         - Invisigun_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Jazzpunk: Director's Cut"
    id: jazzpunk-directors-cut
    xxh3sum: 19c172fa3fbda06b
