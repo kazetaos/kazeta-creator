@@ -769,6 +769,35 @@
        exclude:
          - BitBlasterXL_Data/Plugins/ScreenSelector.so
 
+ - name: "BIT.TRIP Presents... Runner2: Future Legend of Rhythm Alien"
+   id: runner2
+   xxh3sum: 8c0892b512ca88ca
+   provider: gog
+   platform: linux
+   exec: 'cd runner2-1.0-64/runner2 && LD_LIBRARY_PATH=. ./runner2'
+   runtime: none
+   patches:
+     runner2-1.0-64/runner2/runner2:
+       # it only takes controllers it knows by name: replace "Xbox 360 Wireless Receiver" (same layout) with
+       # SDL's name of Kazeta's controller, "Xbox Series X Controller"
+       - 0x1b8558 58626f782033363020576972656c657373205265636569766572 58626f7820536572696573205820436f6e74726f6c6c65720000
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/218060/499f56bf216f784510bb946ab7e44f195bce2702.ico"
+       xxh3sum: 876471e73fae067d
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_bit_trip_presents_runner2_future_legend_of_rhythm_alien_2.0.0.1.sh"
+       xxh3sum: edec94d026f0e1e6
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/runner2-1.0-32
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libSDL-1.2.so.0*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libSDL-1.2.so.1.2.76*
+       destination: runner2-1.0-64/runner2/
+
  - name: "Black Book"
    id: black-book
    xxh3sum: a8e16a2a4039e0ec
