@@ -4102,6 +4102,31 @@
        destination: lib/py3-linux-x86_64/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Loop Hero"
+   id: loop-hero
+   xxh3sum: 0f5ff60ea03eec40
+   provider: gog
+   platform: windows
+   exec: '"Loop Hero.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1282730/e60ff0a4480db29af33e68bc98cd778d9245f7e5.ico"
+       xxh3sum: 58e87b53c90bcdce
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_loop_hero_1.1054_(55871).exe"
+       xxh3sum: 5ba3fff7a67e3e32
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - __redist
+         - __support
+         - tmp
+     - type: inline # the game stops with an error without this file, which GOG's installer writes
+       destination: username.txt
+       content: Player
+
  - name: "Lovers in a Dangerous Spacetime"
    id: lovers-in-a-dangerous-spacetime
    xxh3sum: 3a010b6c4812372b
