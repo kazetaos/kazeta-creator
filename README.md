@@ -33,6 +33,7 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
  - delete carts it made
  - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
+ - verify the carts on a drive: whether they're still what was written, or damaged
 
 Install [Rust](https://rustup.rs), then run it from this directory:
 

@@ -66,6 +66,11 @@ impl Builds {
         fs::read(store).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
     }
 
+    /// The recipe an unverified file with this hash was made with
+    pub fn recipe_of(&self, hash: &str) -> Option<&str> {
+        self.0.values().find(|b| b.hash == hash).map(|b| b.recipe.as_str())
+    }
+
     /// The newest unverified file of each recipe, in the recipes' order
     pub fn unverified(&self, dirs: &[&Path], recipes: &[Recipe]) -> Vec<Option<Unverified>> {
         let mut by_id: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
@@ -93,6 +98,11 @@ impl Builds {
         }
         found.into_iter().map(|f| f.map(|(_, u)| u)).collect()
     }
+}
+
+/// The start of the hash that a cart's file name (`<id>_<hash>.kzp`) has
+pub fn hash_in_name(name: &str) -> Option<&str> {
+    name.strip_suffix(".kzp")?.rsplit_once('_').map(|(_, h)| h).filter(|h| is_hash_start(h))
 }
 
 fn is_hash_start(text: &str) -> bool {

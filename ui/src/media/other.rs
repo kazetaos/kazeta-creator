@@ -43,6 +43,10 @@ pub fn open_for_flash(_drive: &Drive) -> Result<File, String> {
     Err("Writing over a whole drive isn't supported on this system yet".into())
 }
 
+pub fn open_for_read(_drive: &Drive, _volume: &Volume) -> Result<File, String> {
+    Err("Checking a flashed drive isn't supported on this system yet".into())
+}
+
 pub fn drop_cache(_file: &File) {}
 
 pub fn sync_dir(_dir: &Path) {}

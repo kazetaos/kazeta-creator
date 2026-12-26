@@ -1,7 +1,8 @@
 //! Putting carts on external media: copying the .kzp file to a file system on it, or writing it over
-//! the whole drive. Finding drives and opening them for writing is up to the operating system's
+//! the whole drive; and reading them back to check them. Finding drives and opening them for writing is up to the operating system's
 //! module (`linux`, or `other` where only copying is supported yet); the rest is shared.
 
+use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
@@ -12,7 +13,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 #[cfg_attr(not(target_os = "linux"), path = "other.rs")]
 mod platform;
 
-pub use platform::{drives, eject, mount, open_for_flash};
+pub use platform::{drives, eject, mount, open_for_flash, open_for_read};
 
 /// Whether this system can write a cart over a whole drive
 pub const CAN_FLASH: bool = cfg!(target_os = "linux");
@@ -39,6 +40,13 @@ pub struct Volume {
     /// Known when mounted
     pub free: Option<u64>,
     pub mount: Option<PathBuf>,
+}
+
+impl Volume {
+    /// Whether it's a cart itself, written there by flashing, rather than a file system to keep carts in
+    pub fn is_cart(&self) -> bool {
+        self.fs == "erofs"
+    }
 }
 
 pub fn size_text(bytes: u64) -> String {
@@ -99,7 +107,7 @@ fn write_synced(src: &mut impl Read, dst: &mut File, progress: Progress) -> io::
 }
 
 /// The XXH3 of the first `size` bytes, read back from the drive rather than from memory
-fn read_back(file: &mut File, size: u64, progress: Progress) -> io::Result<u64> {
+pub fn read_back(file: &mut File, size: u64, progress: Progress) -> io::Result<u64> {
     platform::drop_cache(file);
     file.seek(SeekFrom::Start(0))?;
     let mut buf = vec![0; CHUNK];
@@ -187,6 +195,50 @@ pub fn copy(file: &Path, dir: &Path, expected: Option<&str>, progress: &mut dyn 
         let _ = fs::remove_file(&part);
     }
     result
+}
+
+/// The size of the EROFS image (a cart or runtime) that `file` starts with, from its superblock. None
+/// if it isn't one
+pub fn image_size(file: &mut File) -> io::Result<Option<u64>> {
+    let mut sb = [0; 128];
+    file.seek(SeekFrom::Start(1024))?;
+    if read_chunk(file, &mut sb)? < sb.len() {
+        return Ok(None);
+    }
+    let number = |at: usize| u32::from_le_bytes([sb[at], sb[at + 1], sb[at + 2], sb[at + 3]]);
+    let block_bits = sb[12];
+    Ok((number(0) == 0xe0f5_e1e2 && (9..=16).contains(&block_bits)).then(|| (number(36) as u64) << block_bits))
+}
+
+/// The carts and runtimes on a drive, in the places Kazeta looks for them: its root and
+/// kazeta/content, with their immediate subdirectories, and kazeta/runtimes
+pub fn carts_on(root: &Path) -> io::Result<Vec<PathBuf>> {
+    let mut found = BTreeSet::new();
+    let mut dirs = vec![(root.to_path_buf(), 1), (root.join("kazeta/content"), 1), (root.join("kazeta/runtimes"), 0)];
+    while let Some((dir, depth)) = dirs.pop() {
+        let entries = match fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            // lost+found and the like; anything else is a problem of the drive's
+            Err(e) if dir != root && matches!(e.kind(), io::ErrorKind::NotFound | io::ErrorKind::PermissionDenied) => continue,
+            Err(e) => return Err(e),
+        };
+        for entry in entries {
+            let entry = entry?;
+            let (path, name) = (entry.path(), entry.file_name().to_string_lossy().into_owned());
+            // the trash, and what macOS leaves next to files (._game.kzp)
+            if name.starts_with('.') {
+                continue;
+            }
+            if path.is_dir() {
+                if depth > 0 {
+                    dirs.push((path, depth - 1));
+                }
+            } else if name.ends_with(".kzp") || name.ends_with(".kzr") {
+                found.insert(path);
+            }
+        }
+    }
+    Ok(found.into_iter().collect())
 }
 
 /// FAT32's largest file; the other file systems have no limit that matters here

@@ -1,4 +1,4 @@
-//! Downloads, cart builds and writes to drives, done one after the other in the order they were
+//! Downloads, cart builds, and writes to and checks of drives, done one after the other in the order they were
 //! asked for.
 
 use std::fs;
@@ -9,10 +9,11 @@ use std::thread;
 use crate::builds;
 use crate::catalog::{has_library, store_title};
 use crate::command::{Task, lock};
-use crate::media::{self, Drive};
+use crate::media::{self, Drive, Volume};
 use crate::places::Places;
 use crate::recipes::{Recipe, SourceDirs, base_game};
 use crate::store::Stores;
+use crate::verify::{self, Checker};
 
 pub enum Action {
     /// Get a recipe's files from its store
@@ -23,6 +24,8 @@ pub enum Action {
     Copy { cart: PathBuf, hash: Option<String>, runtime: Option<PathBuf>, drive: Drive, volume: String, eject: bool },
     /// Write a cart over a whole drive
     Flash { cart: PathBuf, hash: Option<String>, drive: Drive },
+    /// Check the carts on a drive's file system, or the cart flashed there
+    Verify { drive: Drive, volume: String, eject: bool },
 }
 
 #[derive(Clone, PartialEq, Debug)]
@@ -31,7 +34,8 @@ pub enum State {
     Running,
     /// With a message on what was done
     Done(String),
-    /// Made, but not the cart the recipe was tested with, or the recipe has no hash to tell
+    /// Made, but not the cart the recipe was tested with, or the recipe has no hash to tell. For a
+    /// check of a drive: something on it can't be told to be intact
     Unverified(String),
     Failed(String),
 }
@@ -59,7 +63,7 @@ impl Job {
         match &self.action {
             Action::Copy { cart: c, .. } | Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
             Action::Make(r) => base_game(r, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
-            Action::Download(_) => false,
+            Action::Download(_) | Action::Verify { .. } => false,
         }
     }
 
@@ -161,6 +165,7 @@ impl Context {
                     format!("Copied to {}", drive.name)
                 }
             }
+            Action::Verify { drive, volume, eject } => return self.verify(task, drive, volume, *eject),
             Action::Flash { cart, hash, drive } => {
                 task.say(&format!("Writing {} over {} ({})", cart.display(), drive.name, drive.device));
                 let device = media::open_for_flash(drive)?;
@@ -247,10 +252,25 @@ impl Context {
         Ok(Made { file, doubt })
     }
 
+    fn verify(&self, task: &Task, drive: &Drive, volume: &str, eject: bool) -> Result<State, String> {
+        let volume = volume_now(drive, volume)?;
+        let checker = Checker { task, places: &self.places, recipes: &self.recipes, builds: builds::Builds::load(&self.places.builds) };
+        let results = if volume.is_cart() {
+            let mut device = media::open_for_read(drive, &volume)?;
+            checker.flashed(&mut device, volume.size).map(|v| vec![("the flashed cart".to_string(), v)])
+        } else {
+            checker.files(&media::mount(&volume)?)
+        };
+        // a drive that was pulled out reads like a damaged one
+        volume_now(drive, &volume.id)?;
+        if eject && let Err(e) = media::eject(drive) {
+            task.say(&format!("The drive isn't safe to remove yet: {e}"));
+        }
+        verify::summary(&results?)
+    }
+
     fn copy(&self, task: &Task, cart: &Path, hash: Option<&str>, runtime: Option<&Path>, drive: &Drive, volume: &str) -> Result<(), String> {
-        let now = media::drives()?;
-        let volume = now.iter().filter(|d| d.id == drive.id).flat_map(|d| &d.volumes).find(|v| v.id == volume)
-            .ok_or_else(|| format!("{} was removed or changed since it was chosen", drive.name))?;
+        let volume = &volume_now(drive, volume)?;
         let root = media::mount(volume)?;
         // the volume again, as its free space is only known once mounted
         let free = media::drives()?.iter().flat_map(|d| &d.volumes).find(|v| v.id == volume.id).and_then(|v| v.free);
@@ -284,6 +304,12 @@ impl Context {
         task.say("Copied and checked");
         Ok(())
     }
+}
+
+/// The volume as it is now, if the drive is still the one that was chosen
+fn volume_now(drive: &Drive, volume: &str) -> Result<Volume, String> {
+    media::drives()?.into_iter().filter(|d| d.id == drive.id).flat_map(|d| d.volumes).find(|v| v.id == volume)
+        .ok_or_else(|| format!("{} was removed or changed since it was chosen", drive.name))
 }
 
 /// Whether anything is mounted at or below a path: deleting it would delete through the mount

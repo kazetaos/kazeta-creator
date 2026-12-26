@@ -12,6 +12,7 @@ mod places;
 mod recipes;
 mod store;
 mod term;
+mod verify;
 
 use eframe::egui;
 

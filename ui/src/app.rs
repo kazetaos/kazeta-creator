@@ -85,14 +85,44 @@ struct Login {
     input: String,
 }
 
+/// The connected drives, listed again while a dialog shows them
+#[derive(Default)]
+struct DriveList {
+    found: Option<Result<Vec<Drive>, String>>,
+    /// When they were last asked for, and whether the answer is still to come
+    asked: Option<Instant>,
+    waiting: bool,
+}
+
+impl DriveList {
+    /// Shows what there is to say when there are none
+    fn show(&self, ui: &mut egui::Ui) -> &[Drive] {
+        match &self.found {
+            None => { ui.spinner(); &[] }
+            Some(Err(e)) => { ui.colored_label(BAD, e); &[] }
+            Some(Ok(d)) => {
+                if d.is_empty() {
+                    ui.label("Insert an SD card or connect a USB drive.");
+                }
+                d
+            }
+        }
+    }
+}
+
+/// A drive to check the carts of
+struct Verify {
+    drives: DriveList,
+    /// The chosen drive and volume
+    chosen: Option<(String, String)>,
+    eject: bool,
+}
+
 struct WriteTo {
     recipe: usize,
     cart: PathBuf,
     unverified: Option<Unverified>,
-    drives: Option<Result<Vec<Drive>, String>>,
-    /// When the drives were last asked for, and whether the answer is still to come
-    asked: Option<Instant>,
-    waiting: bool,
+    drives: DriveList,
     whole_drive: bool,
     drive: Option<String>,
     volume: Option<String>,
@@ -113,6 +143,7 @@ struct Delete {
 enum Dialog {
     Stores(Option<Login>),
     Write(WriteTo),
+    Verify(Verify),
     Delete(Delete),
     Quit,
 }
@@ -254,9 +285,9 @@ impl App {
                     self.rebuild();
                 }
                 Message::Drives(drives) => {
-                    if let Some(Dialog::Write(w)) = &mut self.dialog {
-                        w.waiting = false;
-                        w.drives = Some(drives);
+                    if let Some(Dialog::Write(WriteTo { drives: list, .. }) | Dialog::Verify(Verify { drives: list, .. })) = &mut self.dialog {
+                        list.waiting = false;
+                        list.found = Some(drives);
                     }
                 }
                 Message::JobChanged => {
@@ -309,6 +340,9 @@ impl App {
                 let text = if error { RichText::new("⚠ Stores").color(WARN) } else { RichText::new("Stores") };
                 if ui.button(text).on_hover_text("Sign in to stores and see the state of your libraries").clicked() {
                     self.dialog = Some(Dialog::Stores(None));
+                }
+                if ui.button("Verify media…").on_hover_text("Check the carts on an SD card or other drive for damage").clicked() {
+                    self.dialog = Some(Dialog::Verify(Verify { drives: DriveList::default(), chosen: None, eject: true }));
                 }
                 if !self.refreshing.is_empty() {
                     let names: Vec<&str> = STORES.iter().filter(|s| self.refreshing.contains(s.0)).map(|s| s.1).collect();
@@ -562,7 +596,7 @@ impl App {
                     };
                     if clicked {
                         self.dialog = Some(Dialog::Write(WriteTo {
-                            recipe: index, cart: cart.clone(), unverified: unverified.cloned(), drives: None, asked: None, waiting: false, whole_drive: false,
+                            recipe: index, cart: cart.clone(), unverified: unverified.cloned(), drives: DriveList::default(), whole_drive: false,
                             drive: None, volume: None, with_runtime: true, eject: true, confirmed: false,
                         }));
                     }
@@ -673,6 +707,7 @@ impl App {
             match &mut dialog {
                 Dialog::Stores(login) => self.stores(ui, login),
                 Dialog::Write(w) => self.write_to(ui, w),
+                Dialog::Verify(v) => self.verify(ui, v),
                 Dialog::Delete(d) => self.delete(ui, d),
                 Dialog::Quit => self.quit(ui),
             }
@@ -817,15 +852,62 @@ impl App {
         }
     }
 
+    fn look_for_drives(&self, ctx: &egui::Context, list: &mut DriveList) {
+        if !list.waiting && list.asked.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
+            list.asked = Some(Instant::now());
+            list.waiting = true;
+            self.background(ctx, || Message::Drives(media::drives()));
+        }
+        ctx.request_repaint_after(Duration::from_millis(500));
+    }
+
+    fn verify(&mut self, ui: &mut egui::Ui, w: &mut Verify) -> bool {
+        self.look_for_drives(ui.ctx(), &mut w.drives);
+        ui.heading("Verify media");
+        ui.label("Reads every cart and runtime on the drive and checks that it's still what was written. Nothing on the drive is changed.");
+        ui.separator();
+        let mut chosen = None;
+        for d in w.drives.show(ui) {
+            if d.volumes.is_empty() {
+                ui.weak(format!("{} ({}) has nothing that can be read", d.name, size_text(d.size)));
+            }
+            for v in &d.volumes {
+                let is_chosen = |c: &Option<(String, String)>| c.as_ref().is_some_and(|(drive, volume)| *drive == d.id && *volume == v.id);
+                let text = if v.is_cart() {
+                    format!("{}  ·  {}  ·  flashed cart", d.name, size_text(v.size))
+                } else {
+                    volume_text(d, v)
+                };
+                if ui.radio(is_chosen(&w.chosen), text).on_hover_text(format!("{} {}", d.name, d.device)).clicked() {
+                    w.chosen = Some((d.id.clone(), v.id.clone()));
+                }
+                if is_chosen(&w.chosen) {
+                    chosen = Some((d, v));
+                }
+            }
+        }
+        ui.separator();
+        if chosen.is_some_and(|(_, v)| v.is_cart()) {
+            ui.weak("Reading a flashed drive may ask for your password.");
+        }
+        if media::CAN_FLASH {
+            ui.checkbox(&mut w.eject, "Unmount the drive when done, so it can be removed");
+        }
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            let mut close = false;
+            if ui.add_enabled(chosen.is_some(), primary("Verify")).clicked() && let Some((d, v)) = chosen {
+                let name = if v.label.is_empty() || v.is_cart() { &d.name } else { &v.label };
+                self.queue.add(format!("Verify {name}"), Action::Verify { drive: d.clone(), volume: v.id.clone(), eject: w.eject });
+                close = true;
+            }
+            close | ui.button("Cancel").clicked()
+        }).inner
+    }
+
     fn write_to(&mut self, ui: &mut egui::Ui, w: &mut WriteTo) -> bool {
         let recipes = self.recipes.clone();
         let recipe = &recipes[w.recipe];
-        if !w.waiting && w.asked.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
-            w.asked = Some(Instant::now());
-            w.waiting = true;
-            self.background(ui.ctx(), || Message::Drives(media::drives()));
-        }
-        ui.ctx().request_repaint_after(Duration::from_millis(500));
+        self.look_for_drives(ui.ctx(), &mut w.drives);
 
         let size = fs::metadata(&w.cart).map_or(0, |m| m.len());
         ui.heading(format!("Write {} to a drive", recipe.name));
@@ -844,16 +926,7 @@ impl App {
         }
         ui.separator();
 
-        let drives = match &w.drives {
-            None => { ui.spinner(); &Vec::new() }
-            Some(Err(e)) => { ui.colored_label(BAD, e); &Vec::new() }
-            Some(Ok(d)) => {
-                if d.is_empty() {
-                    ui.label("Insert an SD card or connect a USB drive.");
-                }
-                d
-            }
-        };
+        let drives = w.drives.show(ui);
         let was = (w.drive.clone(), w.volume.clone());
         let mut chosen: Option<(&Drive, Option<&Volume>)> = None;
         for d in drives {
@@ -874,9 +947,7 @@ impl App {
             }
             for v in &d.volumes {
                 let on = w.volume.as_ref() == Some(&v.id) && w.drive.as_ref() == Some(&d.id);
-                let label = if v.label.is_empty() { &d.name } else { &v.label };
-                let space = v.free.map_or(size_text(v.size), |f| format!("{} free of {}", size_text(f), size_text(v.size)));
-                if ui.radio(on, format!("{label}  ·  {space}  ·  {}", v.fs)).on_hover_text(format!("{} {}", d.name, d.device)).clicked() {
+                if ui.radio(on, volume_text(d, v)).on_hover_text(format!("{} {}", d.name, d.device)).clicked() {
                     (w.drive, w.volume) = (Some(d.id.clone()), Some(v.id.clone()));
                 }
                 if w.volume.as_ref() == Some(&v.id) && w.drive.as_ref() == Some(&d.id) {
@@ -1082,6 +1153,12 @@ fn danger(text: &str) -> egui::Button<'_> {
 
 fn file_name(path: &Path) -> String {
     path.file_name().unwrap_or_default().to_string_lossy().into_owned()
+}
+
+fn volume_text(drive: &Drive, volume: &Volume) -> String {
+    let label = if volume.label.is_empty() { &drive.name } else { &volume.label };
+    let space = volume.free.map_or(size_text(volume.size), |f| format!("{} free of {}", size_text(f), size_text(volume.size)));
+    format!("{label}  ·  {space}  ·  {}", volume.fs)
 }
 
 fn describe(recipe: &Recipe) -> String {

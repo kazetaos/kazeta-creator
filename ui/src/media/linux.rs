@@ -209,11 +209,22 @@ pub fn open_for_flash(drive: &Drive) -> Result<File, String> {
     let block = drive.id.split(' ').next().unwrap_or_default();
     // O_EXCL: the kernel refuses while any part of the drive is in use (mounted, swap, encryption, ...)
     let options = Options::from([("flags", Value::I32(libc::O_EXCL))]);
-    let reply = call(&bus, block, "Block", "OpenDevice", &("rw", options))
+    open(&bus, drive, block, "rw", options)
+}
+
+/// Opens a volume's device to read it, which can stay mounted
+pub fn open_for_read(drive: &Drive, volume: &Volume) -> Result<File, String> {
+    let bus = connect()?;
+    current(&bus, drive)?;
+    open(&bus, drive, &volume.id, "r", Options::new())
+}
+
+fn open(bus: &Connection, drive: &Drive, block: &str, mode: &str, options: Options) -> Result<File, String> {
+    let reply = call(bus, block, "Block", "OpenDevice", &(mode, options))
         .map_err(|e| format!("Can't open {}: {}", drive.device, e))?;
     let fd: zbus::zvariant::OwnedFd = reply.body().deserialize().map_err(|e| e.to_string())?;
     // the drive may have been swapped while the password was asked for
-    current(&bus, drive)?;
+    current(bus, drive)?;
     Ok(File::from(OwnedFd::from(fd)))
 }
 
