@@ -2573,6 +2573,27 @@
          - 'EtG_Data/*/x86'
          - EtG_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Escape Goat"
+   id: escape-goat
+   xxh3sum: 59a1fa9f46db7962
+   provider: gog
+   platform: linux
+   exec: ./EscapeGoat.bin.x86_64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/251370/b4e7640ecbfe176f05004df5f786e2057854350d.ico"
+       xxh3sum: 21cdc42e0e8364c3
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://gog_escape_goat_2.0.0.8.sh"
+       xxh3sum: 64e53b2bcb31ea3b
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/EscapeGoat
+         - data/noarch/game/EscapeGoat.bin.x86
+         - data/noarch/game/lib
+         - 'data/noarch/game/uninstall*'
+
  - name: "Firewatch"
    id: firewatch
    xxh3sum: 1f26e7fda695fb3b
