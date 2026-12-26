@@ -1992,6 +1992,29 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
        destination: ./
 
+ - name: "CrossCode"
+   id: crosscode
+   xxh3sum: 2fd408c6c83ecbaa
+   provider: gog
+   platform: windows
+   exec: CrossCode.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/368340/96048463cd3d89f7faf499b51725eac0d3280b81.ico"
+       xxh3sum: cb107e61747b67ab
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_crosscode_1.4.2-3_(64bit)_(65218).exe"
+       xxh3sum: 7d4bacb7e14bff37
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - __redist
+         - __support
+         - tmp
+         - notification_helper.exe
+
  - name: "Crush Your Enemies"
    id: crush-your-enemies
    xxh3sum: 9ff2bd25dc4a9e00
