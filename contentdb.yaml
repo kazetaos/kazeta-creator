@@ -2647,6 +2647,22 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
        destination: libs/
 
+ - name: "The Enchanted Cave 2"
+   id: the-enchanted-cave-2
+   xxh3sum: ce8f4126645ecefa
+   provider: steam
+   platform: linux
+   exec: '"./Enchanted Cave 2"'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/368610/a73f72d26ad8e54e03732f49ab340ab9f2294a9e.ico"
+       xxh3sum: 5864ee258d488afd
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://The Enchanted Cave 2"
+       exclude:
+         - changelog.txt
+
  - name: "Enter the Gungeon"
    id: enter-the-gungeon
    xxh3sum: 6884c4bbf4ea6ad1
