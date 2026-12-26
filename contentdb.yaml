@@ -1626,6 +1626,31 @@
        destination: ChildrenOfMorta_Data/Plugins/steam_settings/DLC.txt
        content: ""
 
+ - name: "Closure"
+   id: closure
+   xxh3sum: 1d3ed676901a997e
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: ./Closure
+   env:
+     SDL_GAMECONTROLLERCONFIG: '030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux'
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/72000/bfb23da3dfdedc1fc981d63466b3feff85a348cd.ico"
+       xxh3sum: d0fd711b4df92b08
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Closure"
+       exclude:
+         - lib64/libopenal.so.1
+         - run_steam.sh
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+       destination: lib64/
+
  - name: "COCOON"
    id: cocoon
    provider: epic
