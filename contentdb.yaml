@@ -4896,6 +4896,27 @@
        destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Regular Human Basketball"
+   id: regular-human-basketball
+   xxh3sum: aac1e959f369144c
+   provider: steam
+   platform: linux
+   exec: ./RegularHumanBasketball.x86_64
+   runtime: none
+   steam_app_id: 661940
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/661940/e12b235e2d412239b7251768f19602a463e24a49.ico"
+       xxh3sum: caee7837bc5e166d
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Regular Human Basketball"
+       exclude:
+         - RegularHumanBasketball.x86
+         - RegularHumanBasketball_Data/Mono/x86
+         - RegularHumanBasketball_Data/Plugins/x86
+         - RegularHumanBasketball_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Reigns"
    id: reigns
    xxh3sum: 4e491606cacbd238
