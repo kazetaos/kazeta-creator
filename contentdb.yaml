@@ -1977,6 +1977,42 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libopenal.so.1*
        destination: ./
 
+ - name: "Crush Your Enemies"
+   id: crush-your-enemies
+   xxh3sum: 9ff2bd25dc4a9e00
+   provider: steam
+   platform: linux
+   exec: ./cye.x86
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   steam_app_id: 406850
+   timestamp: 315532800
+   patches:
+     # no executable stack: glibc refuses to load a library that asks for one
+     cye_Data/Mono/x86/libmono.so:
+       - 0x10c 07 06
+     cye_Data/sharedassets0.assets:
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16) and product id (DEEF045E -> 0B12045E)
+       - 0x4301f84 0b000000 10000000
+       - 0x4302058 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/406850/aca1d6a47dba38a1ca170b16deaef3685c384977.ico"
+       xxh3sum: 524c559e301d55de
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Crush Your Enemies"
+       exclude:
+         - cye_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Crypt of the NecroDancer"
    id: crypt-of-the-necrodancer
    xxh3sum: 2ef6fe4832a5bb79
