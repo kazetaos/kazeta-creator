@@ -1718,6 +1718,30 @@
        include: steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "The Count Lucanor"
+   id: the-count-lucanor
+   xxh3sum: b306b4654fd4ac3e
+   provider: gog
+   platform: linux
+   exec: PATH=$PWD/jre/bin:$PATH LD_LIBRARY_PATH=lib MESA_GL_VERSION_OVERRIDE=2.1 java -Dfile.encoding=UTF-8 -Djogamp.gluegen.UseTempJarCache=false -Xmx2048m -cp "res:lib/*" eu.curvedcat.game.Main
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/440880/976d7b45a3364a8f71583ce6663c4fd6ba81853f.ico"
+       xxh3sum: 35ddd390b09949d4
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "file://the_count_lucanor_1_4_23_36418.sh"
+       xxh3sum: c1a7ddda66c679a9
+       include: data/noarch/game/*
+       exclude:
+         - 'data/noarch/game/goggame*'
+         - data/noarch/game/extras
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libva.so.1*
+       destination: lib/
+
  - name: "Crawl"
    id: crawl
    xxh3sum: 82ab32bfee4489ed
