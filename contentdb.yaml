@@ -5045,6 +5045,50 @@
        destination: bin/steam_settings/DLC.txt
        content: ""
 
+ - name: "POSTAL 2"
+   id: postal-2
+   xxh3sum: 3b8c101ce52c3a26
+   provider: gog
+   platform: windows
+   path: System
+   exec: Postal2.exe
+   runtime: windows
+   ini:
+     System/Postal2.ini: # full HD; the menu was 1024x768
+       WinDrv.WindowsClient:
+         FullscreenViewportX: 1920
+         FullscreenViewportY: 1080
+         MenuViewportX: 1920
+         MenuViewportY: 1080
+         StartupFullscreen: "True"
+         UseJoystick: "True" # it checks for a controller only with these
+         UseXboxJoystick: "True"
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/223470/da2f3bc2dbe6f5302de17c41d9f7e8f4f16a1243.ico"
+       xxh3sum: 5693312180b54ee1
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_postal_2_2.0.0.13_gog_gpp_(91219)-1.bin"
+       xxh3sum: b5f46a7b6929be0f
+       process: false
+     - uri: "file://setup_postal_2_2.0.0.13_gog_gpp_(91219).exe"
+       xxh3sum: 5fdd08d0bf65ad3b
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - __redist
+         - __support
+         - tmp
+         - ShareThePain
+         - System/UCC.exe
+         - System/UnrealEd.exe
+         - System/UDebugger.exe
+     - uri: "file://setup_postal_2_2.0.0.13_gog_gpp_(91219).exe" # files GOG's installer puts over the game's
+       xxh3sum: 5fdd08d0bf65ad3b
+       include: __support/app/System/*
+       destination: System/
+
  - name: "Proteus"
    id: proteus
    xxh3sum: c2fd5505b145cdac
