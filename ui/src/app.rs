@@ -129,6 +129,10 @@ pub struct App {
     shown: Vec<usize>,
     filter: Filter,
     selected: Option<String>,
+    /// The list has to show the selected game, which the keyboard chose
+    reveal: bool,
+    /// How many games the list shows at once
+    page: usize,
     status: HashMap<String, Status>,
     refreshing: HashSet<String>,
     missing_tools: Vec<&'static str>,
@@ -167,6 +171,8 @@ impl App {
             shown: Vec::new(),
             filter: Filter { show: Show::All, owned_only: false, store: String::new(), search: String::new() },
             selected: None,
+            reveal: false,
+            page: 1,
             status: HashMap::new(),
             refreshing: HashSet::new(),
             missing_tools: missing_tools(),
@@ -292,7 +298,7 @@ impl App {
         ui.horizontal(|ui| {
             ui.add(egui::Image::new((self.logo.id(), vec2(106.0, 32.0))));
             ui.add_space(4.0);
-            let search = egui::TextEdit::singleline(&mut self.filter.search).hint_text("Search games").desired_width(220.0);
+            let search = egui::TextEdit::singleline(&mut self.filter.search).hint_text("Search games").desired_width(220.0).id(search_id());
             changed |= ui.add(search).changed();
             if !self.filter.search.is_empty() && ui.button("Clear").clicked() {
                 self.filter.search.clear();
@@ -358,6 +364,29 @@ impl App {
 
     // ---- list
 
+    /// Moves the selection with the arrow, Page Up/Down, Home and End keys, also while searching
+    fn navigate(&mut self, ctx: &egui::Context) {
+        // elsewhere these keys are for the control in focus, or the dialog or menu that's open
+        let focus = ctx.memory(|m| m.focused());
+        let searching = focus == Some(search_id());
+        if self.dialog.is_some() || self.shown.is_empty() || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
+            return;
+        }
+        let at = self.shown.iter().position(|g| Some(&self.games[*g].key) == self.selected.as_ref());
+        let to = ctx.input_mut(|i| {
+            let mut count = |key| i.count_and_consume_key(egui::Modifiers::NONE, key) as isize;
+            let by = count(egui::Key::ArrowDown) - count(egui::Key::ArrowUp)
+                + (count(egui::Key::PageDown) - count(egui::Key::PageUp)) * self.page as isize;
+            // (in the search field these move the cursor)
+            let (home, end) = if searching { (0, 0) } else { (count(egui::Key::Home), count(egui::Key::End)) };
+            move_by(at, self.shown.len(), by, home > 0, end > 0)
+        });
+        if let Some(to) = to {
+            self.selected = Some(self.games[self.shown[to]].key.clone());
+            self.reveal = true;
+        }
+    }
+
     fn list(&mut self, ui: &mut egui::Ui) {
         if self.shown.is_empty() {
             ui.add_space(60.0);
@@ -370,8 +399,18 @@ impl App {
             });
             return;
         }
-        ui.spacing_mut().item_spacing.y = 2.0;
+        const GAP: f32 = 2.0;
+        ui.spacing_mut().item_spacing.y = GAP;
+        self.page = ((ui.available_height() / (ROW + GAP)) as usize).max(2) - 1;
+        let reveal = std::mem::take(&mut self.reveal)
+            .then(|| self.shown.iter().position(|g| Some(&self.games[*g].key) == self.selected.as_ref())).flatten();
         egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, ROW, self.shown.len(), |ui, rows| {
+            if let Some(row) = reveal {
+                // its place is known even if it isn't among the rows drawn
+                let top = ui.max_rect().top() + (row as f32 - rows.start as f32) * (ROW + GAP);
+                let rect = egui::Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), vec2(1.0, ROW));
+                ui.scroll_to_rect_animation(rect, None, egui::style::ScrollAnimation::none());
+            }
             for row in rows {
                 self.row(ui, self.shown[row]);
             }
@@ -1001,6 +1040,7 @@ impl eframe::App for App {
             ctx.request_repaint_after(Duration::from_millis(150)); // progress and output
         }
 
+        self.navigate(&ctx);
         egui::Panel::top("top").show(ui, |ui| self.top_bar(ui));
         if !self.queue.jobs.is_empty() {
             // a panel remembers its size: one of its own when there's a log to show
@@ -1015,6 +1055,22 @@ impl eframe::App for App {
 }
 
 // ---- pieces
+
+fn search_id() -> egui::Id {
+    egui::Id::unique("search")
+}
+
+/// Where the keys move the selection to in a list, None if they don't
+fn move_by(at: Option<usize>, len: usize, by: isize, home: bool, end: bool) -> Option<usize> {
+    match at {
+        _ if home => Some(0),
+        _ if end => Some(len - 1),
+        _ if by == 0 => None,
+        // nothing selected, or a game the filter hides
+        None => Some(0),
+        Some(at) => Some(at.saturating_add_signed(by).min(len - 1)),
+    }
+}
 
 fn primary(text: &str) -> egui::Button<'_> {
     egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(Color32::from_rgb(0x12, 0x6f, 0x92))
@@ -1154,4 +1210,17 @@ fn library_cache() -> PathBuf {
 
 fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn moves_the_selection() {
+        let go = |at, by| move_by(at, 10, by, false, false);
+        assert_eq!((go(Some(3), 1), go(Some(3), -8), go(Some(3), 20)), (Some(4), Some(0), Some(9)));
+        assert_eq!((go(None, 1), go(None, -1), go(None, 0), go(Some(3), 0)), (Some(0), Some(0), None, None));
+        assert_eq!((move_by(Some(3), 10, 0, true, false), move_by(None, 10, 0, false, true)), (Some(0), Some(9)));
+    }
 }
