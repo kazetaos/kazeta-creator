@@ -5106,6 +5106,57 @@
        destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
        content: "[app::dlcs]\nunlock_all=0\n"
 
+ - name: "Rocketbirds: Hardboiled Chicken"
+   id: rocketbirds
+   xxh3sum: d60942a694d65e56
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: ./rocketbirds.bin.x86
+   env:
+     LD_LIBRARY_PATH: lib
+     SDL_GAMECONTROLLERCONFIG: '030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux'
+   runtime: none
+   steam_app_id: 215510
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib/libsteam_api_original.so | sort -u > lib/steam_interfaces.txt
+     rm lib/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/215510/b8d5c14cdc345df47d672f55f1a0dad77ccb05c6.ico"
+       xxh3sum: 82b314115ce77573
+       include: 9
+       destination: org.kazeta.icon.png
+     - uri: "steam://rocketbirds_hardboiled"
+       exclude:
+         - lib/libSDL2-2.0.so.0
+         - lib/libsteam_api.so
+         - installscript.vdf
+         - lib/steamclient.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+       destination: lib/
+     - uri: "steam://rocketbirds_hardboiled"
+       include: lib/libsteam_api.so
+       destination: lib/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: lib/
+     - type: inline
+       destination: lib/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib/steam_settings/DLC.txt
+       content: ""
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+       destination: lib/
+
  - name: "ROCKETSROCKETSROCKETS"
    id: rocketsrocketsrockets
    xxh3sum: f1fcf889b3696c90
