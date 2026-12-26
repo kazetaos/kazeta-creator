@@ -5276,6 +5276,42 @@
          - steam-runtime/lib/x86_64-linux-gnu/libcrypt.so.1*
        destination: lib64/
 
+ - name: "Toki Tori"
+   id: toki-tori
+   xxh3sum: 413b4bfeca2c5637
+   provider: steam
+   platform: linux
+   exec: ./TokiTori.bin.x86_64
+   runtime: none
+   steam_app_id: 38700
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib64/libsteam_api_original.so | sort -u > lib64/steam_interfaces.txt
+     rm lib64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/38700/bc4523259e6a84872bd8f82eb93b4201e32e1e81.ico"
+       xxh3sum: 60eba8f12ec09bc2
+       include: 8
+       destination: org.kazeta.icon.png
+     - uri: "steam://Toki Tori"
+       exclude:
+         - lib64/libsteam_api.so
+         - lib
+         - TokiTori.bin.x86
+     - uri: "steam://Toki Tori"
+       include: lib64/libsteam_api.so
+       destination: lib64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Toki Tori 2+"
    id: toki-tori-2
    xxh3sum: d3620ab107d1200a
