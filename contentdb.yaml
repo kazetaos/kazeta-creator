@@ -2725,6 +2725,27 @@
          - data/noarch/game/lib
          - 'data/noarch/game/uninstall*'
 
+ - name: "Figment"
+   id: figment
+   xxh3sum: cdd36ce4f8788f5d
+   provider: steam
+   platform: linux
+   exec: ./Figment.x86_64
+   runtime: none
+   steam_app_id: 493540
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/493540/8d4770539e676f4a1e67d6411f1cbad0ff37db2c.ico"
+       xxh3sum: 1e494c24f0f65061
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Figment"
+       exclude:
+         - Figment.x86
+         - Figment_Data/MonoBleedingEdge/x86
+         - Figment_Data/Plugins/x86
+         - Figment_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Firewatch"
    id: firewatch
    xxh3sum: 1f26e7fda695fb3b
