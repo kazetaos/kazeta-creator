@@ -4937,6 +4937,45 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
        destination: amd64/
 
+ - name: "Super Time Force Ultra"
+   id: super-time-force-ultra
+   xxh3sum: 68365b9f30434a1e
+   provider: steam
+   platform: linux
+   exec: ./STFU.bin.x86_64
+   env:
+     LD_LIBRARY_PATH: lib64
+   runtime: none
+   steam_app_id: 250700
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib64/libsteam_api_original.so | sort -u > lib64/steam_interfaces.txt
+     rm lib64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/250700/788799e9d579f5cfd829a88ed8b66bbf066631f3.ico"
+       xxh3sum: 37d568e551935560
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://SuperTimeForceUltra"
+       exclude:
+         - lib64/libsteam_api.so
+         - lib
+         - STFU.bin.x86
+         - README.linux
+     - uri: "steam://SuperTimeForceUltra"
+       include: lib64/libsteam_api.so
+       destination: lib64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Timberman"
    id: timberman
    xxh3sum: 4cac3097a48bec7b
