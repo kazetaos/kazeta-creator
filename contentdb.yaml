@@ -1208,6 +1208,21 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "Bunny Hill"
+   id: bunny-hill
+   xxh3sum: 89fce5a928a9a724
+   provider: steam
+   platform: linux
+   exec: ./BunnyHill.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1424350/d3f04574325f711adced6b653f0e74a688aac990.ico"
+       xxh3sum: 06f62e550ee2a3d1
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Bunny Hill"
+
  - name: "Bzzzt"
    id: bzzzt
    xxh3sum: cccc6d3202756891
