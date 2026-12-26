@@ -755,6 +755,45 @@
          - __redist
          - tmp
 
+ - name: "BioShock Remastered"
+   id: bioshock-remastered
+   xxh3sum: 372341daeed15e07
+   provider: gog
+   platform: windows
+   path: Build/Final
+   exec: bioshock.bat
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/409710/9fa04bbec761dd9c475a8dc7716025d782d6c291.ico"
+       xxh3sum: adaeb6ee64e27af2
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_bioshock_remastered_1.0.122872_(25715)-1.bin"
+       xxh3sum: d36303d56c312516
+       process: false
+     - uri: "file://setup_bioshock_remastered_1.0.122872_(25715)-2.bin"
+       xxh3sum: 22f5a28c7eb7c8c2
+       process: false
+     - uri: "file://setup_bioshock_remastered_1.0.122872_(25715)-3.bin"
+       xxh3sum: cccfde008174113f
+       process: false
+     - uri: "file://setup_bioshock_remastered_1.0.122872_(25715)-4.bin"
+       xxh3sum: a82c361b05a73313
+       process: false
+     - uri: "file://setup_bioshock_remastered_1.0.122872_(25715).exe"
+       xxh3sum: 91fd568e5bc00b31
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - __redist
+         - __support
+         - tmp
+     - type: inline # Running.ini stays behind when the game is closed with the power button; the next
+       # start would then ask to reset the options, in a dialog that needs a mouse
+       destination: Build/Final/bioshock.bat
+       content: "@echo off\r\ndel /q \"%APPDATA%\\BioshockHD\\Bioshock\\Running.ini\" 2>nul\r\nBioshockHD.exe\r\n"
+
  - name: "Birdsketball"
    id: birdsketball
    xxh3sum: 93864432a2706cce
