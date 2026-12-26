@@ -3784,6 +3784,35 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
        destination: lib/
 
+ - name: "Meltdown"
+   id: meltdown
+   xxh3sum: 1aecf523e674312e
+   provider: steam
+   platform: linux
+   exec: ./Meltdown.x86
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     Meltdown_Data/Mono/x86/libmono.so:
+       - 0x10c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/268220/51e1d6a7ab21088bb490334f2f032e694eb5453f.ico"
+       xxh3sum: 5cfd37140f3a2977
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Meltdown"
+       exclude:
+         - Meltdown_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Merchant of the Skies"
    id: merchant-of-the-skies
    xxh3sum: 7cfe55cc93b220b2
