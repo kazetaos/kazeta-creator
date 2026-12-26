@@ -5659,6 +5659,34 @@
          - skyrogue_Data/Plugins/x86
          - skyrogue_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Slay the Spire"
+   id: slay-the-spire
+   xxh3sum: 26a6ae38ffe0448f
+   provider: steam
+   platform: windows
+   exec: 'jre/bin/javaw.exe -jar desktop-1.0.jar'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/646570/825fd1d1d886ee62f7265d5a88c63b82423623a7.ico"
+       xxh3sum: c8bc39d81d25a6e6
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://SlayTheSpire"
+       exclude:
+         - _CommonRedist
+         - mod-uploader.jar
+         - mts-launcher.jar
+         - README.md
+         - SlayTheSpire.exe
+         - SlayTheSpireTroubleshoot.bat
+     - type: inline # the first save slot has a name already: the game asks for one, which needs a keyboard
+       destination: preferences/STSSaveSlots
+       content: |
+         {
+           "DEFAULT_SLOT": "0",
+           "PROFILE_NAME": "Player"
+         }
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
