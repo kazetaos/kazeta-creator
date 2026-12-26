@@ -2982,6 +2982,53 @@
          - fw_Data/Plugins/x86_64/ScreenSelector.so
          - lib
 
+ - name: "Foul Play"
+   id: foul-play
+   xxh3sum: f109a0094277d8ed
+   provider: steam
+   platform: linux
+   exec: ./foul_play
+   env:
+     LD_LIBRARY_PATH: 'lib:.'
+   runtime: none
+   steam_app_id: 244810
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' libsteam_api_original.so | sort -u > steam_interfaces.txt
+     rm libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/244810/d06b8c1a418c3348f3b3ac704f8bc6d505d65ad6.ico"
+       xxh3sum: f884ee91f94506ba
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "steam://Foul Play"
+       exclude:
+         - libsteam_api.so
+         - 'Bonus Soundtrack'
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL-1.2.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL-1.2.so.1.2.76*
+         - steam-runtime/usr/lib/i386-linux-gnu/libSDL2-2.0.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libogg.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbis.so.0*
+         - steam-runtime/usr/lib/i386-linux-gnu/libvorbisfile.so.3*
+       destination: lib/
+     - uri: "steam://Foul Play"
+       include: libsteam_api.so
+       destination: libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: ./
+     - type: inline
+       destination: steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: steam_settings/DLC.txt
+       content: ""
+
  - name: "FRAMED Collection"
    id: framed-collection
    xxh3sum: f48da22251ffc7f8
