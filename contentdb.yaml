@@ -4523,6 +4523,55 @@
        destination: bin/steam_settings/DLC.txt
        content: ""
 
+ - name: "Shelter 2"
+   id: shelter-2
+   xxh3sum: 64e3758f31c39b87
+   provider: steam
+   platform: linux
+   exec: ./Shelter2.x86
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   steam_app_id: 275100
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     Shelter2_Data/Mono/x86/libmono.so:
+       - 0xec 07 06
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Shelter2_Data/Plugins/x86/libsteam_api_original.so | sort -u > Shelter2_Data/Plugins/x86/steam_interfaces.txt
+     rm Shelter2_Data/Plugins/x86/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/275100/9001133b0b9a79412a1dec8fae85f5fe3ca45986.ico"
+       xxh3sum: a33721568f386062
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "steam://Shelter2"
+       exclude:
+         - Shelter2_Data/Plugins/x86/libsteam_api.so
+         - Shelter2_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrandr.so.2*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+     - uri: "steam://Shelter2"
+       include: Shelter2_Data/Plugins/x86/libsteam_api.so
+       destination: Shelter2_Data/Plugins/x86/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86/libsteam_api.so
+       destination: Shelter2_Data/Plugins/x86/
+     - type: inline
+       destination: Shelter2_Data/Plugins/x86/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Shelter2_Data/Plugins/x86/steam_settings/DLC.txt
+       content: ""
+
  - name: "Shogun Showdown"
    id: shogun-showdown
    xxh3sum: cc5313186930d203
