@@ -4103,6 +4103,28 @@
        exclude:
          - Owlboy.debug
 
+ - name: "Oxenfree"
+   id: oxenfree
+   xxh3sum: 044d84b2dd0ef8a6
+   provider: itch
+   platform: linux
+   exec: ./Oxenfree.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/388880/b52d971e1b0b59187febd9350d5a1e0ad3ce35a0.ico"
+       xxh3sum: 8a4872bfcc77c27c
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://oxenfree-release-linux.zip"
+       xxh3sum: b935547dbfa4a0d7
+       include: Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/*
+       exclude:
+         - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree.x86
+         - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree_Data/Mono/x86
+         - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree_Data/Plugins/x86
+         - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "The Pedestrian"
    id: the-pedestrian
    xxh3sum: 620f8fdc28a2bd00
