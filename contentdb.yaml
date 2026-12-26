@@ -3784,6 +3784,33 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
        destination: lib/
 
+ - name: "Merchant of the Skies"
+   id: merchant-of-the-skies
+   xxh3sum: 7cfe55cc93b220b2
+   provider: steam
+   platform: linux
+   exec: ./Merchant.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "Merchant_Data/sharedassets0.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x4a5b7c 0b000000 10000000
+       - 0x4a5bdc 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x4a5c24 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1040070/2936ca56d10fe345f3bcf81a3d45c26555202ce9.ico"
+       xxh3sum: fe3baf535fbf1932
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Merchant of the Skies"
+       exclude:
+         - FishingGarden_Data
+         - FishingGarden.x86_64
+         - LinuxPlayer_s.debug
+         - UnityPlayer_s.debug
+
  - name: "Momodora: Reverie Under the Moonlight"
    id: momodora-reverie-under-the-moonlight
    xxh3sum: 4e5fb8248fbeacbf
