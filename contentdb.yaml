@@ -331,6 +331,25 @@
        destination: org.kazeta.icon.png
      - uri: "steam://Animal Well"
 
+ - name: "Anodyne"
+   id: anodyne
+   xxh3sum: 0263ff23effddf2c
+   provider: steam
+   platform: linux
+   exec: ./AnodyneSharp
+   path: Remake
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/234900/100bd5f8ad5b8c6230f510d4529c6b6f6dd7ebc0.ico"
+       xxh3sum: 529d2e13a7073605
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Anodyne"
+       exclude:
+         - README.txt
+         - Remake/libaarch64
+         - Remake/AnodyneSharp.bin.aarch64
+
  - name: "Apotheon"
    id: apotheon
    xxh3sum: 51e404e62c114b0a
