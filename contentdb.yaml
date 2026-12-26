@@ -4976,6 +4976,54 @@
        destination: lib64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Teslagrad"
+   id: teslagrad
+   xxh3sum: 3c4bfcaf5da750c7
+   provider: steam
+   platform: linux
+   exec: ./Teslagrad
+   env:
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   steam_app_id: 249590
+   timestamp: 315532800
+   patches:
+     Teslagrad_Data/resources.assets:
+       # its list of known controllers goes by name: rename the Linux Xbox 360 pad's entry (two strings) to
+       # Kazeta's controller, which has the same layout; unknown ones get no button for half of the actions
+       - 0x3032fdc 170000004d6963726f736f667420582d426f78203336302070616400170000004d6963726f736f667420582d426f78203336302070616400 0b00000058626f782053657269657300240000004d6963726f736f66742058626f782053657269657320537c5820436f6e74726f6c6c6572
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Teslagrad_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Teslagrad_Data/Plugins/x86_64/steam_interfaces.txt
+     rm Teslagrad_Data/Plugins/x86_64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/249590/aee5a69b51c815dc8ea1647561b0d87f6566eb14.ico"
+       xxh3sum: bf9c01aead711d1c
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://Teslagrad"
+       exclude:
+         - Teslagrad_Data/Plugins/x86_64/libsteam_api.so
+         - Teslagrad_Data/Plugins/x86_64/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+       destination: lib/
+     - uri: "steam://Teslagrad"
+       include: Teslagrad_Data/Plugins/x86_64/libsteam_api.so
+       destination: Teslagrad_Data/Plugins/x86_64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: Teslagrad_Data/Plugins/x86_64/
+     - type: inline
+       destination: Teslagrad_Data/Plugins/x86_64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: Teslagrad_Data/Plugins/x86_64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Timberman"
    id: timberman
    xxh3sum: 4cac3097a48bec7b
