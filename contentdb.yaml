@@ -4149,6 +4149,26 @@
          - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree_Data/Plugins/x86
          - Oxenfree_2.7.1_Linux-Uni-NoSteam_20190208_008/Oxenfree_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Papo & Yo"
+   id: papo-and-yo
+   xxh3sum: 5b86f60db20d35ee
+   provider: steam
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: cd Binaries/Linux && SDL_GAMECONTROLLERCONFIG='030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux' ./PYGame-Linux
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/227080/6aa38dbb2028ae4ee96d70671de1a038391b4bbb.ico"
+       xxh3sum: 8a5a5d6caddcd47b
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://PapoYo"
+       exclude:
+         - about.html
+         - 'PapoYoIcon.*'
+         - README.linux
+         - UpdateLog.txt
+
  - name: "The Pedestrian"
    id: the-pedestrian
    xxh3sum: 620f8fdc28a2bd00
