@@ -1,4 +1,4 @@
-//! The list of games: the stores' libraries (from `store-download list --json`) and the recipes, with
+//! The list of games: the stores' libraries and the recipes, with
 //! a game owned in several stores, or with several recipes, shown once.
 
 use std::collections::{BTreeMap, HashMap};
@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::recipes::Recipe;
 
-/// Stores store-download can sign in to: (name, title)
+/// Stores that can be signed in to: (name, title)
 pub const STORES: [(&str, &str); 5] =
     [("steam", "Steam"), ("gog", "GOG"), ("epic", "Epic"), ("amazon", "Amazon"), ("itch", "itch.io")];
 
@@ -21,7 +21,7 @@ pub fn store_title(name: &str) -> &str {
     }
 }
 
-/// Whether store-download can list and download from the store
+/// Whether games can be listed and downloaded from the store
 pub fn has_library(name: &str) -> bool {
     STORES.iter().any(|s| s.0 == name)
 }
@@ -80,13 +80,13 @@ pub struct Game {
 
 impl Game {
     /// Whether the store's copy this recipe is made from is in the library. The library's own
-    /// matching to recipes is used (store-download's), as it's what the download will go by
+    /// matching to recipes is used as it's what the download will go by
     pub fn owns(&self, recipe: &Recipe) -> bool {
         self.owned.iter().any(|o| o.store == recipe.provider && o.game.recipes.contains(&recipe.id))
     }
 }
 
-/// A title without case, punctuation or a leading "The", as store-download compares them. Letters of
+/// A title without case, punctuation or a leading "The", to compare them. Letters of
 /// other scripts are kept, so those titles don't all look the same
 pub fn norm(title: &str) -> String {
     let lower = title.to_lowercase();
@@ -194,7 +194,7 @@ mod tests {
     fn recipe(name: &str, id: &str, provider: &str) -> Recipe {
         Recipe {
             name: name.into(), id: id.into(), hash: None, provider: provider.into(), platform: "linux".into(),
-            runtime: None, steam_app_id: None, is_runtime: provider.is_empty(), extends: None, sources: vec![],
+            runtime: None, steam_app_id: None, is_runtime: provider.is_empty(), extends: None, needs_runtime: false, sources: vec![],
         }
     }
 

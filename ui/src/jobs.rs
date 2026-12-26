@@ -1,17 +1,18 @@
 //! Downloads, cart builds and writes to drives, done one after the other in the order they were
 //! asked for.
 
-use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, LazyLock, Mutex, MutexGuard, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
 
 use crate::builds;
-use crate::catalog::{STORES, has_library, store_title};
+use crate::catalog::{has_library, store_title};
 use crate::command::{Task, lock};
 use crate::media::{self, Drive};
+use crate::places::Places;
 use crate::recipes::{Recipe, SourceDirs, base_game};
+use crate::store::Stores;
 
 pub enum Action {
     /// Get a recipe's files from its store
@@ -53,17 +54,18 @@ impl Job {
         matches!(&self.action, Action::Download(r) | Action::Make(r) if r.full_id() == recipe.full_id())
     }
 
+    /// Whether the job uses this cart, so it can't be deleted meanwhile
+    pub fn uses(&self, cart: &str, recipes: &[Recipe]) -> bool {
+        match &self.action {
+            Action::Copy { cart: c, .. } | Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
+            Action::Make(r) => base_game(r, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
+            Action::Download(_) => false,
+        }
+    }
+
     pub fn progress(&self) -> Option<f32> {
         lock(&self.task.progress).or_else(|| lock(&self.task.term).progress())
     }
-}
-
-/// A store's tool runs once at a time: signing in, listing and downloading use the same files
-pub fn store_lock(store: &str) -> MutexGuard<'static, ()> {
-    static LOCKS: LazyLock<HashMap<&str, Mutex<()>>> =
-        LazyLock::new(|| STORES.iter().map(|s| (s.0, Mutex::new(()))).collect());
-    static OTHER: Mutex<()> = Mutex::new(());
-    lock(LOCKS.get(store).unwrap_or(&OTHER))
 }
 
 pub struct Queue {
@@ -73,11 +75,10 @@ pub struct Queue {
 }
 
 struct Context {
-    creator: PathBuf,
-    /// Where unverified carts are recorded
-    builds: PathBuf,
+    places: Places,
     recipes: Arc<Vec<Recipe>>,
     dirs: SourceDirs,
+    stores: Stores,
 }
 
 /// A cart or runtime that was made
@@ -89,9 +90,9 @@ struct Made {
 
 impl Queue {
     /// `changed` is called when a job starts or ends
-    pub fn new(creator: PathBuf, builds: PathBuf, recipes: Arc<Vec<Recipe>>, dirs: SourceDirs, changed: impl Fn() + Send + 'static) -> Queue {
+    pub fn new(places: Places, recipes: Arc<Vec<Recipe>>, dirs: SourceDirs, stores: Stores, changed: impl Fn() + Send + 'static) -> Queue {
         let (tx, rx) = mpsc::channel::<Arc<Job>>();
-        let ctx = Context { creator, builds, recipes, dirs };
+        let ctx = Context { places, recipes, dirs, stores };
         thread::spawn(move || {
             for job in rx {
                 if !job.task.is_cancelled() {
@@ -137,8 +138,7 @@ impl Context {
             }
             Action::Make(recipe) => {
                 if let Some(base) = base_game(recipe, &self.recipes) {
-                    let cart = base.output_name().map(|n| self.creator.join(n));
-                    if !cart.is_some_and(|c| c.is_file()) {
+                    if self.places.made(base).is_none() {
                         task.say(&format!("{} is DLC: making {} first", recipe.name, base.name));
                         if let Some(doubt) = self.make(task, base)?.doubt {
                             return Err(format!("{} has to be verified before its DLC can be made: {doubt}", base.name));
@@ -184,8 +184,7 @@ impl Context {
         if !has_library(&recipe.provider) {
             return Err(format!("Get these from {} yourself: {}", store_title(&recipe.provider), list(&missing)));
         }
-        let _store = store_lock(&recipe.provider);
-        task.run(&self.creator, "store-download", &[&recipe.full_id()])?;
+        self.stores.download(recipe, &self.dirs, task)?;
         let missing = self.dirs.missing(recipe);
         if missing.is_empty() { Ok(()) } else { Err(format!("Still missing: {}", list(&missing))) }
     }
@@ -194,7 +193,7 @@ impl Context {
         self.download(task, recipe)?;
         // what kazeta-creator leaves behind when it fails can be as large as the game
         let leftovers: Vec<PathBuf> = ["", "_download", "_staging", "_tmp", ".kzp"].iter()
-            .map(|s| self.creator.join(format!("{}{}", recipe.id, s)))
+            .map(|s| self.places.creator.join(format!("{}{}", recipe.id, s)))
             .filter(|p| !p.exists()).collect();
         let result = self.build(task, recipe);
         if !matches!(&result, Ok(Made { doubt: None, .. })) && recipe.extends.is_none() {
@@ -209,7 +208,16 @@ impl Context {
         // the messages about an earlier cart of the same job (a DLC's base game) don't count
         let ok = |task: &Task| lock(&task.term).lines().iter().filter(|l| l.starts_with("OK: xxh3sum matches")).count();
         let before = ok(task);
-        task.run(&self.creator, "kazeta-creator", &[&recipe.full_id()])?;
+        let mut lent = Vec::new();
+        if let Some((cart, name)) = base_game(recipe, &self.recipes).and_then(|b| Some((self.places.made(b)?, b.output_name()?))) {
+            lent.push(self.places.lend(&cart, &name)?);
+        }
+        if let Some(name) = recipe.runtime.as_ref().filter(|_| recipe.needs_runtime) {
+            let file = self.places.runtime(name).ok_or_else(|| format!("Making this cart needs the {name} runtime in {}", self.places.runtimes.display()))?;
+            lent.push(self.places.lend(&file, &format!("{name}.kzr"))?);
+        }
+        task.run(&self.places.creator, "kazeta-creator", &[&recipe.full_id()])?;
+        drop(lent);
         let verified = ok(task) > before;
         // kazeta-creator also ends normally when the hash differs. Its last message then has the actual one
         let hash = if verified { recipe.hash.clone() } else {
@@ -219,11 +227,17 @@ impl Context {
         };
         let hash = hash.filter(|h| h.len() >= 5 && h.is_ascii()).ok_or("kazeta-creator didn't say what it made, see the log")?;
         let name = if recipe.is_runtime { format!("{}.kzr", recipe.id) } else { format!("{}_{}.kzp", recipe.id, &hash[..5]) };
-        let file = self.creator.join(name);
+        let mut file = self.places.creator.join(name);
         if !file.is_file() {
             return Err(format!("{} wasn't made, see the log", file.display()));
         }
-        if let Err(e) = builds::record(&self.builds, recipe, &file, (!verified).then_some(&*hash)) {
+        if !recipe.is_runtime {
+            match self.places.keep(&file) {
+                Ok(kept) => file = kept,
+                Err(e) => task.say(&format!("{e}. It stays in {}", self.places.creator.display())),
+            }
+        }
+        if let Err(e) = builds::record(&self.places.builds, recipe, &file, (!verified).then_some(&*hash)) {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));
         }
         let doubt = (!verified).then(|| match recipe.hash {
@@ -292,20 +306,25 @@ mod tests {
         }
     }
 
-    /// A creator directory with stand-ins for the scripts
-    fn creator(name: &str, creator_script: &str, download: &str) -> PathBuf {
+    /// A creator directory with a stand-in for kazeta-creator, and the files of some recipes
+    fn creator(name: &str, script: &str, files: &[&str]) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-{name}", std::process::id()));
         fs::create_dir_all(dir.join("files")).unwrap();
-        fs::write(dir.join("kazeta-creator"), creator_script).unwrap();
-        fs::write(dir.join("store-download"), download).unwrap();
+        fs::write(dir.join("kazeta-creator"), script).unwrap();
+        files.iter().for_each(|f| fs::write(dir.join("files").join(f), "").unwrap());
         dir
+    }
+
+    fn places(dir: &Path) -> Places {
+        Places { creator: dir.into(), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("builds.json") }
     }
 
     fn run(dir: &Path, yaml: &str, make: usize) -> State {
         let recipes = Arc::new(crate::recipes::parse(yaml).unwrap());
         let files = dir.join("files");
         let dirs = SourceDirs { files: files.clone(), steam: files.clone(), heroic: files };
-        let mut q = Queue::new(dir.to_path_buf(), dir.join("builds.json"), recipes.clone(), dirs, || {});
+        let stores = Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") };
+        let mut q = Queue::new(places(dir), recipes.clone(), dirs, stores, || {});
         q.add("x".into(), Action::Make(recipes[make].clone()));
         wait_until_idle(&q, Duration::from_secs(20));
         let state = lock(&q.jobs[0].state).clone();
@@ -327,9 +346,11 @@ print('OK: xxh3sum matches: x')
 
     #[test]
     fn makes_the_base_game_first() {
-        let dir = creator("base", GOOD, "open('files/g.zip', 'w')");
+        let dir = creator("base", GOOD, &["g.zip"]);
         assert!(matches!(run(&dir, DB, 1), State::Done(m) if m.ends_with("more_ccccc.kzp")));
-        assert!(dir.join("game_aaaaa.kzp").is_file());
+        // both are kept in the content directory, and the base game was only lent to kazeta-creator
+        assert_eq!(fs::read_dir(dir.join("content")).unwrap().count(), 2);
+        assert!(fs::symlink_metadata(dir.join("game_aaaaa.kzp")).is_err() && !dir.join("more_ccccc.kzp").exists());
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -337,12 +358,12 @@ print('OK: xxh3sum matches: x')
     fn a_different_hash_is_not_verified() {
         let bad = "import os, sys\nid = sys.argv[1].split(':')[0]\nos.mkdir(id + '_staging')\n\
             print('ERROR: xxh3sum mismatch: x.kzp\\nExpect: aaaaabbbbb\\nActual: fffff00000000000')\nopen(id + '_fffff.kzp','w')";
-        let dir = creator("hash", bad, "open('files/g.zip', 'w')");
+        let dir = creator("hash", bad, &["g.zip"]);
         fs::create_dir(dir.join("game_tmp")).unwrap(); // not this build's
         assert!(matches!(run(&dir, DB, 0), State::Unverified(m) if m.contains("differs")));
         assert!(!dir.join("game_staging").exists() && dir.join("game_tmp").exists());
         let recipes = crate::recipes::parse(DB).unwrap();
-        let found = builds::Builds::load(&dir.join("builds.json")).unverified(&dir, &recipes);
+        let found = builds::Builds::load(&dir.join("builds.json")).unverified(&[&dir.join("content"), &dir], &recipes);
         assert_eq!(found[0].as_ref().unwrap().hash.as_deref(), Some("fffff00000000000"));
         // DLC needs the tested cart of its base game
         assert!(matches!(run(&dir, DB, 1), State::Failed(m) if m.contains("Game has to be verified")));
@@ -350,9 +371,22 @@ print('OK: xxh3sum matches: x')
     }
 
     #[test]
+    fn lends_the_runtime_for_winetricks() {
+        let made = "assert open('windows.kzr').read() == 'rt'\nprint('OK: xxh3sum matches')\nopen('t_aaaaa.kzp','w')";
+        let dir = creator("tricks", made, &[]);
+        let db = "- {name: T, id: t, provider: gog, platform: windows, xxh3sum: aaaaabbbbb, runtime: windows, tricks: x}";
+        assert!(matches!(run(&dir, db, 0), State::Failed(m) if m.contains("needs the windows runtime")));
+        fs::create_dir(dir.join("runtimes")).unwrap();
+        fs::write(dir.join("runtimes/windows-3.0.kzr"), "rt").unwrap();
+        assert!(matches!(run(&dir, db, 0), State::Done(_)));
+        assert!(fs::symlink_metadata(dir.join("windows.kzr")).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn a_recipe_without_a_hash_is_not_verified() {
         let made = "print('WARNING: recipe has no xxh3sum; build not verified: 1234500000000000')\nopen('new_12345.kzp','w')";
-        let dir = creator("nohash", made, "");
+        let dir = creator("nohash", made, &[]);
         let db = "- {name: New, id: new, provider: gog, platform: linux}";
         assert!(matches!(run(&dir, db, 0), State::Unverified(m) if m.contains("no hash")));
         fs::remove_dir_all(dir).unwrap();
@@ -360,8 +394,8 @@ print('OK: xxh3sum matches: x')
 
     #[test]
     fn reports_missing_files() {
-        let dir = creator("missing", GOOD, "print('ERROR: gog doesn\\'t offer g.zip'); raise SystemExit(1)");
-        assert!(matches!(run(&dir, DB, 0), State::Failed(m) if m == "gog doesn't offer g.zip"));
+        let dir = creator("missing", GOOD, &[]);
+        assert!(matches!(run(&dir, DB, 0), State::Failed(m) if m == "Not signed in to GOG"));
         assert!(matches!(run(&dir, DB, 2), State::Failed(m) if m.contains("from Humble yourself") && m.contains("o.zip")));
         fs::remove_dir_all(dir).unwrap();
     }

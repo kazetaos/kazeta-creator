@@ -1,11 +1,11 @@
-//! Runs kazeta-creator's scripts. Those the user follows run on a pseudo-terminal (also available on
+//! Runs kazeta-creator and the stores' tools. Those the user follows run on a pseudo-terminal (also available on
 //! Windows), so they show their progress and can ask for passwords and codes like in a terminal.
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -18,7 +18,7 @@ pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-const PYTHON: &str = if cfg!(windows) { "python" } else { "python3" };
+pub const PYTHON: &str = if cfg!(windows) { "python" } else { "python3" };
 
 /// kazeta-creator's directory, with contentdb.yaml: $KAZETA_CREATOR_DIR, or the closest one at or
 /// above the current directory or this program
@@ -31,21 +31,25 @@ pub fn find_creator_dir() -> Option<PathBuf> {
     starts.iter().flatten().flat_map(|p| p.ancestors()).find(|d| is_creator(d)).map(Path::to_path_buf)
 }
 
-/// Runs a script and returns what it prints, for JSON output
-pub fn output(creator: &Path, script: &str, args: &[&str]) -> Result<String, String> {
-    let mut cmd = Command::new(PYTHON);
-    cmd.arg(creator.join(script)).args(args).current_dir(creator).stdin(Stdio::null());
+/// Runs a program without a terminal. Returns whether it succeeded, its output and its messages
+pub fn run_quietly(mut cmd: Command) -> Result<(bool, String, String), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
-    let out = cmd.output().map_err(|e| format!("can't run {PYTHON}: {e}"))?;
-    if !out.status.success() {
-        let err = String::from_utf8_lossy(&out.stderr);
-        return Err(err.lines().rfind(|l| !l.trim().is_empty()).unwrap_or("the command failed").to_string());
+    let out = cmd.stdin(Stdio::null()).output()
+        .map_err(|e| format!("can't run {}: {e}", cmd.get_program().to_string_lossy()))?;
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    Ok((out.status.success(), text(&out.stdout), text(&out.stderr)))
+}
+
+/// Runs a program and returns what it prints, or the last of its messages if it fails
+pub fn output(cmd: Command) -> Result<String, String> {
+    match run_quietly(cmd)? {
+        (true, out, _) => Ok(out),
+        (false, _, err) => Err(err.lines().rfind(|l| !l.trim().is_empty()).unwrap_or("the command failed").to_string()),
     }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 /// A running task, shared between its thread and the UI
@@ -55,6 +59,8 @@ pub struct Task {
     /// 0 to 1, for tasks that aren't commands
     pub progress: Mutex<Option<f32>>,
     input: Mutex<Option<Box<dyn Write + Send>>>,
+    /// What the UI itself is asking for, and where the answer goes
+    asking: Mutex<Option<(String, mpsc::Sender<String>)>>,
     cancelled: AtomicBool,
 }
 
@@ -73,10 +79,32 @@ impl Task {
 
     /// What the command is asking for, if it's waiting for an answer
     pub fn prompt(&self) -> Option<String> {
+        if let Some((question, _)) = &*lock(&self.asking) {
+            return Some(question.clone());
+        }
         lock(&self.input).is_some().then(|| lock(&self.term).prompt()).flatten()
     }
 
+    /// Asks the user a question of the UI's own, and waits for the answer
+    pub fn ask(&self, question: &str) -> Result<String, String> {
+        let (tx, rx) = mpsc::channel();
+        *lock(&self.asking) = Some((question.into(), tx));
+        loop {
+            if self.is_cancelled() {
+                *lock(&self.asking) = None;
+                return Err("Cancelled".into());
+            }
+            if let Ok(answer) = rx.recv_timeout(Duration::from_millis(50)) {
+                return Ok(answer.trim().to_string());
+            }
+        }
+    }
+
     pub fn answer(&self, text: &str) {
+        if let Some((_, answer)) = lock(&self.asking).take() {
+            let _ = answer.send(text.into());
+            return;
+        }
         if let Some(input) = lock(&self.input).as_mut() {
             // Enter is a carriage return on a terminal
             let _ = input.write_all(format!("{text}\r").as_bytes()).and_then(|_| input.flush());
@@ -89,12 +117,13 @@ impl Task {
         cmd.arg(creator.join(script));
         cmd.args(args);
         cmd.cwd(creator);
-        cmd.env("TERM", "dumb");
-        cmd.env("PYTHONUNBUFFERED", "1");
         self.run_command(cmd)
     }
 
-    fn run_command(self: &Arc<Self>, cmd: CommandBuilder) -> Result<(), String> {
+    /// Runs a command on a terminal until it ends
+    pub fn run_command(self: &Arc<Self>, mut cmd: CommandBuilder) -> Result<(), String> {
+        cmd.env("TERM", "dumb");
+        cmd.env("PYTHONUNBUFFERED", "1");
         if self.is_cancelled() {
             return Err("Cancelled".into());
         }
@@ -201,6 +230,21 @@ mod tests {
         asker.join().unwrap();
         let lines = lock(&task.term).lines();
         assert_eq!(lines, ["password:", "got 6"]);
+        assert_eq!(task.prompt(), None);
+    }
+
+    #[test]
+    fn asks() {
+        let task = Arc::new(Task::default());
+        let t = task.clone();
+        let asker = thread::spawn(move || (t.ask("Key:"), t.ask("More:")));
+        for answer in ["Key:", "More:"] {
+            while task.prompt().as_deref() != Some(answer) {
+                thread::sleep(Duration::from_millis(5));
+            }
+            if answer == "Key:" { task.answer(" abc ") } else { task.cancel() }
+        }
+        assert_eq!(asker.join().unwrap(), (Ok("abc".into()), Err("Cancelled".into())));
         assert_eq!(task.prompt(), None);
     }
 

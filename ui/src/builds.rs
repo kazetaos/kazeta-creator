@@ -67,13 +67,13 @@ impl Builds {
     }
 
     /// The newest unverified file of each recipe, in the recipes' order
-    pub fn unverified(&self, creator: &Path, recipes: &[Recipe]) -> Vec<Option<Unverified>> {
+    pub fn unverified(&self, dirs: &[&Path], recipes: &[Recipe]) -> Vec<Option<Unverified>> {
         let mut by_id: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
         for (i, r) in recipes.iter().enumerate() {
             by_id.entry(&r.id).or_default().push(i);
         }
         let mut found: Vec<Option<(u64, Unverified)>> = vec![None; recipes.len()];
-        for path in fs::read_dir(creator).into_iter().flatten().flatten().map(|e| e.path()) {
+        for path in dirs.iter().flat_map(fs::read_dir).flatten().flatten().map(|e| e.path()) {
             let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
             let id = name.strip_suffix(".kzr")
                 .or_else(|| name.strip_suffix(".kzp").and_then(|s| s.rsplit_once('_')).filter(|(_, h)| is_hash_start(h)).map(|(id, _)| id));
@@ -119,7 +119,7 @@ mod tests {
             fs::write(dir.join(f), "x").unwrap();
         }
         let files = || -> Vec<Option<(String, String)>> {
-            Builds::load(&store).unverified(&dir, &recipes).into_iter()
+            Builds::load(&store).unverified(&[&dir], &recipes).into_iter()
                 .map(|u| u.map(|u| (u.file.file_name().unwrap().to_str().unwrap().to_string(), u.hash_text()))).collect()
         };
         let some = |f: &str, h: &str| Some((f.to_string(), h.to_string()));

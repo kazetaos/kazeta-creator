@@ -31,6 +31,7 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
+ - delete carts it made
  - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
 
 Install [Rust](https://rustup.rs), then run it from this directory:
@@ -39,7 +40,9 @@ Install [Rust](https://rustup.rs), then run it from this directory:
 cargo run --release --manifest-path ui/Cargo.toml
 ```
 
-It runs `kazeta-creator` and `store-download`, so it needs the same programs. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
+Carts are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `~/.local/share/kazeta/runtimes`. Carts and runtimes in this directory are found as well.
+
+It runs `kazeta-creator`, so it needs the same programs. Epic and Amazon games are downloaded with the tools that come with [Heroic](https://heroicgameslauncher.com) (or `legendary` and `nile`), Steam games with Valve's `steamcmd`, which is downloaded when needed. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
 
 
 ## Usage

@@ -8,7 +8,9 @@ mod command;
 mod icons;
 mod jobs;
 mod media;
+mod places;
 mod recipes;
+mod store;
 mod term;
 
 use eframe::egui;

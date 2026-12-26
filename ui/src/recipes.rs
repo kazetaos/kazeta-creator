@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::store::incomplete;
+
 pub const ICON: &str = "org.kazeta.icon.png";
 
 /// Strings are read as written in the file: a hash made only of digits stays the same text
@@ -21,6 +23,7 @@ struct RawRecipe {
     kind: Option<String>,
     base: Option<String>,
     extends: Option<String>,
+    tricks: Option<String>,
     #[serde(default)]
     sources: Vec<Source>,
 }
@@ -28,6 +31,7 @@ struct RawRecipe {
 #[derive(Deserialize, Clone, Debug)]
 pub struct Source {
     pub uri: Option<String>,
+    pub xxh3sum: Option<String>,
     pub destination: Option<String>,
 }
 
@@ -43,11 +47,13 @@ pub struct Recipe {
     pub steam_app_id: Option<String>,
     pub is_runtime: bool,
     pub extends: Option<String>,
+    /// Whether making the cart runs winetricks, which needs the runtime
+    pub needs_runtime: bool,
     pub sources: Vec<Source>,
 }
 
 impl Recipe {
-    /// The id as kazeta-creator and store-download take it, unambiguous between stores and platforms
+    /// The id as kazeta-creator takes it, unambiguous between stores and platforms
     pub fn full_id(&self) -> String {
         if self.is_runtime { self.id.clone() } else { format!("{}:{}:{}", self.id, self.provider, self.platform) }
     }
@@ -103,6 +109,7 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
         steam_app_id: r.steam_app_id.clone().or_else(|| b.and_then(|b| b.steam_app_id.clone())),
         is_runtime,
         extends: r.extends.clone().or_else(|| b.and_then(|b| b.extends.clone())),
+        needs_runtime: r.tricks.is_some() || b.is_some_and(|b| b.needs_runtime),
         sources,
     }
 }
@@ -145,23 +152,39 @@ impl SourceDirs {
     /// The recipe's local files and game directories that aren't there
     pub fn missing(&self, recipe: &Recipe) -> Vec<PathBuf> {
         let mut out = Vec::new();
-        for uri in recipe.sources.iter().filter_map(|s| s.uri.as_deref()) {
-            let Some((scheme, path)) = uri.split_once("://") else { continue };
-            let dir = match scheme {
-                "file" => &self.files,
-                "steam" => &self.steam,
-                "epic" | "amazon" => &self.heroic,
-                _ => continue, // downloaded by kazeta-creator itself, or already in the cart
-            };
-            let name = path.trim_end_matches('/').rsplit('/').next().unwrap_or(path);
-            let path = dir.join(name);
-            // (store-download marks a game directory it hasn't finished installing)
-            let complete = path.exists() && !dir.join(format!("{name}.incomplete")).exists();
-            if !complete && !out.contains(&path) {
+        for path in recipe.sources.iter().filter_map(|s| self.path(s)) {
+            if (!path.exists() || incomplete(&path).exists()) && !out.contains(&path) {
                 out.push(path);
             }
         }
         out
+    }
+
+    /// The local file or game directory of a source, None for those kazeta-creator downloads itself or
+    /// that are already in the cart
+    fn path(&self, source: &Source) -> Option<PathBuf> {
+        let (scheme, path) = source.uri.as_deref()?.split_once("://")?;
+        let dir = match scheme {
+            "file" => &self.files,
+            "steam" => &self.steam,
+            "epic" | "amazon" => &self.heroic,
+            _ => return None,
+        };
+        Some(dir.join(path.trim_end_matches('/').rsplit('/').next().unwrap_or(path)))
+    }
+
+    fn file_source<'a>(&self, recipe: &'a Recipe, path: &Path) -> Option<&'a Source> {
+        recipe.sources.iter().find(|s| s.uri.as_deref().is_some_and(|u| u.starts_with("file://")) && self.path(s).as_deref() == Some(path))
+    }
+
+    /// Whether a path is of a file the recipe needs, rather than of a game's directory
+    pub fn is_file_source(&self, recipe: &Recipe, path: &Path) -> bool {
+        self.file_source(recipe, path).is_some()
+    }
+
+    /// The hash a recipe gives for one of its files
+    pub fn hash_of<'a>(&self, recipe: &'a Recipe, name: &str) -> Option<&'a str> {
+        self.file_source(recipe, &self.files.join(name))?.xxh3sum.as_deref()
     }
 }
 

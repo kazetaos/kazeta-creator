@@ -8,15 +8,16 @@ use std::thread;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{self, Align, Align2, Color32, FontId, Layout, RichText, Sense, Vec2, vec2};
-use serde::Deserialize;
 
 use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
-use crate::command::{Task, lock, output};
+use crate::command::{PYTHON, Task, lock};
 use crate::icons::Icons;
-use crate::jobs::{Action, Job, Queue, State, store_lock};
+use crate::jobs::{Action, Job, Queue, State};
 use crate::media::{self, Drive, Volume, size_text};
+use crate::places::{Places, kazeta_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
+use crate::store::{Status, Stores};
 
 const ACCENT: Color32 = Color32::from_rgb(0x21, 0xcb, 0xf3);
 const GOOD: Color32 = Color32::from_rgb(0x6f, 0xd6, 0x8b);
@@ -69,14 +70,7 @@ struct Local {
     missing: Vec<PathBuf>,
 }
 
-#[derive(Deserialize, Default, Clone)]
-struct Status {
-    signed_in: bool,
-    error: Option<String>,
-}
-
 enum Message {
-    Status(Result<HashMap<String, Status>, String>),
     Library(String, Library),
     Drives(Result<Vec<Drive>, String>),
     JobChanged,
@@ -107,14 +101,25 @@ struct WriteTo {
     confirmed: bool,
 }
 
+/// A cart to delete, asked about first
+struct Delete {
+    title: String,
+    name: String,
+    /// The same cart can be in both places carts are looked for
+    files: Vec<PathBuf>,
+    error: Option<String>,
+}
+
 enum Dialog {
     Stores(Option<Login>),
     Write(WriteTo),
+    Delete(Delete),
     Quit,
 }
 
 pub struct App {
-    creator: PathBuf,
+    places: Places,
+    stores: Stores,
     recipes: Arc<Vec<Recipe>>,
     dirs: SourceDirs,
     local: Vec<Local>,
@@ -125,7 +130,6 @@ pub struct App {
     filter: Filter,
     selected: Option<String>,
     status: HashMap<String, Status>,
-    status_error: Option<String>,
     refreshing: HashSet<String>,
     missing_tools: Vec<&'static str>,
     queue: Queue,
@@ -144,9 +148,12 @@ impl App {
     pub fn new(ctx: &egui::Context, creator: PathBuf) -> Result<App, String> {
         let recipes = Arc::new(recipes::load(&creator)?);
         let dirs = SourceDirs::load(&creator);
+        let kazeta = kazeta_dir();
+        let places = Places { content: kazeta.join("content"), runtimes: kazeta.join("runtimes"), builds: cache_dir().join("ui-builds.json"), creator };
+        let stores = Stores { config: config_dir(), cache: cache_dir(), steamcmd: places.creator.join("steamcmd") };
         let (tx, rx) = mpsc::channel();
         let (job_tx, job_ctx) = (tx.clone(), ctx.clone());
-        let queue = Queue::new(creator.clone(), builds_file(), recipes.clone(), dirs.clone(), move || {
+        let queue = Queue::new(places.clone(), recipes.clone(), dirs.clone(), stores.clone(), move || {
             let _ = job_tx.send(Message::JobChanged);
             job_ctx.request_repaint();
         });
@@ -161,7 +168,6 @@ impl App {
             filter: Filter { show: Show::All, owned_only: false, store: String::new(), search: String::new() },
             selected: None,
             status: HashMap::new(),
-            status_error: None,
             refreshing: HashSet::new(),
             missing_tools: missing_tools(),
             queue,
@@ -170,7 +176,7 @@ impl App {
             dialog: None,
             icons: Icons::new(ctx, cache_dir().join("icons")),
             logo: ctx.load_texture("logo", logo, egui::TextureOptions::LINEAR),
-            creator, recipes, dirs, tx, rx,
+            places, stores, recipes, dirs, tx, rx,
             was_focused: true,
             quitting: false,
         };
@@ -191,23 +197,21 @@ impl App {
         });
     }
 
-    fn check_status(&self, ctx: &egui::Context) {
-        let creator = self.creator.clone();
-        self.background(ctx, move || Message::Status(output(&creator, "store-download", &["status"])
-            .and_then(|s| serde_json::from_str(&s).map_err(|e| e.to_string()))));
+    fn check_status(&mut self, ctx: &egui::Context) {
+        self.status = self.stores.status();
+        self.refresh_all(ctx, LIBRARY_AGE);
     }
 
     fn refresh(&mut self, ctx: &egui::Context, store: &str) {
         if !self.refreshing.insert(store.to_string()) {
             return;
         }
-        let (creator, store) = (self.creator.clone(), store.to_string());
+        let (stores, recipes, store) = (self.stores.clone(), self.recipes.clone(), store.to_string());
         self.background(ctx, move || {
-            let _store = store_lock(&store);
-            let library = output(&creator, "store-download", &["list", "--json", &store])
-                .and_then(|s| serde_json::from_str::<Libraries>(&s).map_err(|e| e.to_string()))
-                .and_then(|mut l| l.remove(&store).ok_or_else(|| "no answer".to_string()))
-                .unwrap_or_else(|e| Library { error: Some(e), ..Default::default() });
+            let library = match stores.library(&store, &recipes) {
+                Ok(games) => Library { games, ..Default::default() },
+                Err(e) => Library { error: Some(e), ..Default::default() },
+            };
             Message::Library(store, library)
         });
     }
@@ -225,15 +229,9 @@ impl App {
         }
     }
 
-    fn receive(&mut self, ctx: &egui::Context) {
+    fn receive(&mut self) {
         while let Ok(message) = self.rx.try_recv() {
             match message {
-                Message::Status(Ok(status)) => {
-                    self.status = status;
-                    self.status_error = None;
-                    self.refresh_all(ctx, LIBRARY_AGE);
-                }
-                Message::Status(Err(e)) => self.status_error = Some(e),
                 Message::Library(store, mut library) => {
                     self.refreshing.remove(&store);
                     if library.error.is_some() {
@@ -264,10 +262,10 @@ impl App {
     }
 
     fn check_files(&mut self) {
-        let unverified = Builds::load(&builds_file()).unverified(&self.creator, &self.recipes);
+        let unverified = Builds::load(&self.places.builds).unverified(&[&self.places.content, &self.places.creator], &self.recipes);
         let time = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
         self.local = self.recipes.iter().zip(unverified).map(|(r, unverified)| {
-            let cart = r.output_name().map(|n| self.creator.join(n)).filter(|p| p.is_file())
+            let cart = self.places.made(r)
                 // (a runtime's file has the same name either way)
                 .filter(|p| unverified.as_ref().is_none_or(|u| u.file != *p));
             let unverified = unverified.filter(|u| cart.as_ref().is_none_or(|c| time(c) < time(&u.file)));
@@ -301,7 +299,7 @@ impl App {
                 changed = true;
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let error = self.status_error.is_some() || self.libraries.values().any(|l| l.error.is_some());
+                let error = self.libraries.values().any(|l| l.error.is_some());
                 let text = if error { RichText::new("⚠ Stores").color(WARN) } else { RichText::new("Stores") };
                 if ui.button(text).on_hover_text("Sign in to stores and see the state of your libraries").clicked() {
                     self.dialog = Some(Dialog::Stores(None));
@@ -471,7 +469,7 @@ impl App {
             let obtainable = has_library(&recipe.provider);
             if let Some(cart) = &local.cart {
                 let size = fs::metadata(cart).map(|m| size_text(m.len())).unwrap_or_default();
-                ui.colored_label(GOOD, format!("✔ {} made ({size})", if recipe.is_runtime { "Runtime" } else { "Cart" }))
+                ui.colored_label(GOOD, format!("✔ {} ({size})", if recipe.is_runtime { "Runtime available" } else { "Cart made" }))
                     .on_hover_text(cart.display().to_string());
             }
             if let Some(u) = &local.unverified {
@@ -527,6 +525,13 @@ impl App {
                         self.dialog = Some(Dialog::Write(WriteTo {
                             recipe: index, cart: cart.clone(), unverified: unverified.cloned(), drives: None, asked: None, waiting: false, whole_drive: false,
                             drive: None, volume: None, with_runtime: true, eject: true, confirmed: false,
+                        }));
+                    }
+                    let delete = if unverified.is_some() && local.cart.is_some() { "Delete the unverified one…" } else { "Delete…" };
+                    if ui.button(delete).clicked() {
+                        let name = file_name(cart);
+                        self.dialog = Some(Dialog::Delete(Delete {
+                            title: describe(recipe), files: self.places.carts(&name), name, error: None,
                         }));
                     }
                 }
@@ -606,7 +611,7 @@ impl App {
                     }
                     State::Done(m) => { ui.add(egui::Label::new(RichText::new(m).weak()).truncate()); }
                     State::Unverified(m) => { ui.add(egui::Label::new(RichText::new(m).color(WARN)).truncate()).on_hover_text(m); }
-                    State::Failed(m) => { let m = for_ui(m); ui.add(egui::Label::new(RichText::new(&m).color(BAD)).truncate()).on_hover_text(&m); }
+                    State::Failed(m) => { ui.add(egui::Label::new(RichText::new(m).color(BAD)).truncate()).on_hover_text(m); }
                 });
             });
         });
@@ -622,13 +627,14 @@ impl App {
 
     fn dialogs(&mut self, ctx: &egui::Context) {
         let Some(mut dialog) = self.dialog.take() else { return };
-        let width = if matches!(dialog, Dialog::Quit) { 380.0 } else { 560.0 };
+        let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_)) { 440.0 } else { 560.0 };
         let frame = egui::Frame::window(&ctx.global_style()).inner_margin(20.0);
         let modal = egui::Modal::new(egui::Id::unique("dialog")).frame(frame).show(ctx, |ui| {
             ui.set_width(width);
             match &mut dialog {
                 Dialog::Stores(login) => self.stores(ui, login),
                 Dialog::Write(w) => self.write_to(ui, w),
+                Dialog::Delete(d) => self.delete(ui, d),
                 Dialog::Quit => self.quit(ui),
             }
         });
@@ -647,9 +653,6 @@ impl App {
     /// Returns whether to close the dialog, as the other dialogs do
     fn stores(&mut self, ui: &mut egui::Ui, login: &mut Option<Login>) -> bool {
         ui.heading("Stores");
-        if let Some(e) = &self.status_error {
-            ui.colored_label(BAD, format!("Can't use the stores: {e}"));
-        }
         let mut start = None;
         egui::Grid::new("stores").num_columns(3).spacing([16.0, 10.0]).show(ui, |ui| {
             for (store, title) in STORES {
@@ -667,7 +670,7 @@ impl App {
                             "Listing games…"
                         });
                     } else if let Some(e) = library.and_then(|l| l.error.as_ref()).filter(|_| status.signed_in) {
-                        ui.add(egui::Label::new(RichText::new(for_ui(e)).color(WARN)).wrap());
+                        ui.add(egui::Label::new(RichText::new(e).color(WARN)).wrap());
                     } else if status.signed_in {
                         ui.colored_label(GOOD, format!("Signed in, {} games", library.map_or(0, |l| l.games.len())));
                     } else {
@@ -701,15 +704,10 @@ impl App {
     fn start_login(&self, ctx: &egui::Context, login: &mut Login) {
         let task = Arc::new(Task::default());
         login.task = Some(task.clone());
-        let (creator, store, user) = (self.creator.clone(), login.store, login.user.trim().to_string());
+        let (stores, store, user) = (self.stores.clone(), login.store, login.user.trim().to_string());
         let (result, ctx) = (login.result.clone(), ctx.clone());
         thread::spawn(move || {
-            let _store = store_lock(store);
-            let mut args = vec!["login", store];
-            if store == "steam" {
-                args.push(&user);
-            }
-            let r = task.run(&creator, "store-download", &args);
+            let r = stores.login(store, &user, &task, &|url| ctx.open_url(egui::OpenUrl::new_tab(url)));
             *lock(&result) = Some(r);
             ctx.request_repaint();
         });
@@ -855,7 +853,7 @@ impl App {
         let mut problem = None;
         let mut runtime = None;
         if let Some(name) = &recipe.runtime {
-            runtime = self.runtime_file(name);
+            runtime = self.places.runtime(name);
             let on_drive = chosen.and_then(|c| c.1).and_then(|v| v.mount.as_deref())
                 .map(|m| ["kazeta/content", "kazeta/runtimes", ""].iter().map(|d| media::runtimes_in(&m.join(d), name)).find(|r| !r.is_empty()));
             if w.whole_drive {
@@ -908,7 +906,7 @@ impl App {
         let mut close = false;
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
             let button = if w.whole_drive {
-                egui::Button::new(RichText::new("Erase and flash").color(Color32::WHITE)).fill(Color32::from_rgb(0xa8, 0x2c, 0x34))
+                danger("Erase and flash")
             } else {
                 primary("Copy")
             };
@@ -932,16 +930,31 @@ impl App {
         close
     }
 
-    /// The newest file of a runtime, among those made here and those Kazeta has on this computer
-    fn runtime_file(&self, name: &str) -> Option<PathBuf> {
-        let mut dirs = vec![self.creator.clone()];
-        if cfg!(target_os = "linux") {
-            dirs.push(std::env::home_dir()?.join(".local/share/kazeta/runtimes"));
+    fn delete(&mut self, ui: &mut egui::Ui, d: &mut Delete) -> bool {
+        ui.heading(format!("Delete the cart of {}?", d.title));
+        for file in &d.files {
+            let size = fs::metadata(file).map(|m| size_text(m.len())).unwrap_or_default();
+            ui.add(egui::Label::new(format!("{} ({size})", file.display())).wrap());
         }
-        // (the same order as within a directory: by version)
-        let mut found: Vec<PathBuf> = dirs.iter().flat_map(|d| media::runtimes_in(d, name)).collect();
-        found.sort_by_key(|p| media::version(p));
-        found.pop()
+        ui.label("Its space is freed right away. The game's files, saves and copies on other drives stay.");
+        let in_use = self.queue.jobs.iter().any(|j| j.is_active() && j.uses(&d.name, &self.recipes));
+        if in_use {
+            ui.colored_label(WARN, "A task is using this cart.");
+        }
+        if let Some(e) = &d.error {
+            ui.colored_label(BAD, e);
+        }
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            let mut close = false;
+            if ui.add_enabled(!in_use, danger("Delete")).clicked() {
+                d.error = d.files.iter().filter(|f| f.exists())
+                    .find_map(|f| fs::remove_file(f).err().map(|e| format!("{}: {e}", f.display())));
+                self.check_files();
+                self.update_shown();
+                close = d.error.is_none();
+            }
+            close | ui.button("Cancel").clicked()
+        }).inner
     }
 
     fn quit(&mut self, ui: &mut egui::Ui) -> bool {
@@ -967,7 +980,7 @@ impl App {
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        self.receive(&ctx);
+        self.receive();
         self.icons.update(&ctx);
         // files may have been added or removed meanwhile
         let focused = ctx.input(|i| i.focused);
@@ -1007,6 +1020,10 @@ fn primary(text: &str) -> egui::Button<'_> {
     egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(Color32::from_rgb(0x12, 0x6f, 0x92))
 }
 
+fn danger(text: &str) -> egui::Button<'_> {
+    egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(Color32::from_rgb(0xa8, 0x2c, 0x34))
+}
+
 fn file_name(path: &Path) -> String {
     path.file_name().unwrap_or_default().to_string_lossy().into_owned()
 }
@@ -1016,14 +1033,6 @@ fn describe(recipe: &Recipe) -> String {
         return recipe.name.clone();
     }
     format!("{} ({}, {})", recipe.name, store_title(&recipe.provider), platform_title(&recipe.platform))
-}
-
-/// store-download's messages without the command to run, as signing in is done here
-fn for_ui(error: &str) -> String {
-    match error.split_once(", run ./store-download login") {
-        Some((what, _)) => format!("{what}: sign in under Stores"),
-        None => error.to_string(),
-    }
 }
 
 /// An answer to a command's question, hidden when it asks for a password
@@ -1076,7 +1085,7 @@ fn row_status(game: &Game, recipes: &[Recipe], local: &[Local], jobs: &[Arc<Job>
     if any(&|r| jobs.iter().any(|j| j.is_active() && j.is_for(&recipes[r]))) {
         ("In progress", ACCENT)
     } else if any(&|r| local[r].cart.is_some()) {
-        (if game.is_runtime { "✔ Made" } else { "✔ Cart made" }, GOOD)
+        (if game.is_runtime { "✔ Available" } else { "✔ Cart made" }, GOOD)
     } else if any(&|r| local[r].unverified.is_some()) {
         (if game.is_runtime { "⚠ Made, not verified" } else { "⚠ Cart made, not verified" }, WARN)
     } else if game.is_runtime {
@@ -1124,12 +1133,13 @@ fn store_page(recipe: &Recipe) -> Option<String> {
 fn missing_tools() -> Vec<&'static str> {
     let path = std::env::var_os("PATH").unwrap_or_default();
     let dirs: Vec<PathBuf> = std::env::split_paths(&path).collect();
-    ["mkfs.erofs", "xxh3sum", "curl", "unzip", "tar", "7z", "innoextract", "cabextract", "magick"].into_iter()
+    ["mkfs.erofs", "xxh3sum", "curl", "unzip", "tar", "7z", "innoextract", "cabextract", "magick", PYTHON].into_iter()
         .filter(|t| !dirs.iter().any(|d| d.join(format!("{t}{}", std::env::consts::EXE_SUFFIX)).is_file())).collect()
 }
 
-fn builds_file() -> PathBuf {
-    cache_dir().join("ui-builds.json")
+fn config_dir() -> PathBuf {
+    let home = std::env::home_dir().unwrap_or_default();
+    std::env::var_os("APPDATA").filter(|_| cfg!(windows)).map_or(home.join(".config"), PathBuf::from).join("kazeta-creator")
 }
 
 fn cache_dir() -> PathBuf {
