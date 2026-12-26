@@ -5142,6 +5142,31 @@
        destination: Teslagrad_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "They Bleed Pixels"
+   id: they-bleed-pixels
+   xxh3sum: ce785ba024c0a2f4
+   provider: itch
+   platform: linux
+   # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+   exec: ./TheyBleedPixels
+   env:
+     LD_LIBRARY_PATH: lib64
+     SDL_GAMECONTROLLERCONFIG: '030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux'
+   runtime: none
+   post: mkdir -p .config .local/share # the game makes its own directories there, but not these, and crashes without them
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     lib64/libfmod.so.10:
+       - 0x15c 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/211260/4e77c5613ca576c35908e0847462744c20e1d6bb.ico"
+       xxh3sum: 798388d1e807ecb4
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://they-bleed-pixels-linux.zip"
+       xxh3sum: aaba5c35628f9b8b
+       exclude:
+         - Linux.README
+
  - name: "Timberman"
    id: timberman
    xxh3sum: 4cac3097a48bec7b
