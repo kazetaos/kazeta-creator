@@ -5553,6 +5553,36 @@
        destination: lib64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Syder Arcade"
+   id: syder-arcade
+   xxh3sum: dfd97f8bba4005c6
+   provider: steam
+   platform: linux
+   exec: ./SyderArcade.x86
+   env:
+     LC_ALL: C
+     LD_LIBRARY_PATH: lib
+   runtime: none
+   timestamp: 315532800
+   patches: # no executable stack: glibc refuses to load a library that asks for one
+     SyderArcade_Data/Mono/x86/libmono.so:
+       - 0xec 07 06
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/252310/5a22d7d0760180b7875f3923102f4fbed8957477.ico"
+       xxh3sum: 9fc2db45da0a8921
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://SyderArcade"
+       exclude:
+         - SyderArcade_Data/Plugins/x86/ScreenSelector.so
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/i386-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXcursor.so.1*
+         - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
+       destination: lib/
+
  - name: "Teslagrad"
    id: teslagrad
    xxh3sum: 3c4bfcaf5da750c7
