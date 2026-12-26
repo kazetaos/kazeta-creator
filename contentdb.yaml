@@ -3262,6 +3262,33 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
        destination: Binaries/linux-amd64/
 
+ - name: "Golf With Your Friends"
+   id: golf-with-your-friends
+   provider: gog
+   platform: windows
+   xxh3sum: aaf1cdf19f12c99f
+   exec: '"Golf With Your Friends.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/431240/ddb9ee8cf316e018b3bb4d816e094128556d1f0b.ico"
+       xxh3sum: ca9871590d287307
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_golf_with_your_friends_21.999952-production.1_dlcfix_(64bit)_(85595)-1.bin"
+       xxh3sum: ce1a9f4260a92e0f
+       process: false
+     - uri: "file://setup_golf_with_your_friends_21.999952-production.1_dlcfix_(64bit)_(85595)-2.bin"
+       xxh3sum: fcdb18cfc1a76126
+       process: false
+     - uri: "file://setup_golf_with_your_friends_21.999952-production.1_dlcfix_(64bit)_(85595).exe"
+       xxh3sum: f0e82456bd49ae16
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+
  - name: "Graveyard Keeper"
    id: graveyard-keeper
    xxh3sum: 9a7ddb131ecd0933
