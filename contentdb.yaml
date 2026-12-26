@@ -4613,6 +4613,34 @@
        destination: Sky Force Anniversary_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Sky Rogue"
+   id: sky-rogue
+   xxh3sum: ee87f395c2d3a157
+   provider: itch
+   platform: linux
+   exec: ./skyrogue.x86_64
+   runtime: none
+   timestamp: 315532800
+   patches:
+     "skyrogue_Data/sharedassets0.assets":
+       # Rewired (the input library) doesn't know InputPlumber's Xbox Series pad: make the Linux criteria of its
+       # Xbox One map accept it, by button count (11 -> 16), evdev name and product id (see Just Shapes & Beats)
+       - 0x3a49f64 0b000000 10000000
+       - 0x3a49fc4 4d6963726f736f667420582d426f78204f6e652053207061642e2a 4d6963726f736f66742058626f782053657269657320532e582e2a
+       - 0x3a4a00c 4445454630343545 3042313230343545
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/381020/3473dc95bd3a378cc01c1fefc0a85e2fe1937ba2.ico"
+       xxh3sum: 9f657e8296d9ed01
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://sky-rogue-linux.zip"
+       xxh3sum: 97c5f639d9c85551
+       exclude:
+         - skyrogue.x86
+         - skyrogue_Data/Mono/x86
+         - skyrogue_Data/Plugins/x86
+         - skyrogue_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
