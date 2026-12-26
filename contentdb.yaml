@@ -3723,6 +3723,26 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
        destination: libs/
 
+ - name: "JumpJet Rex"
+   id: jumpjet-rex
+   xxh3sum: 997820b9ebbc3d50
+   provider: steam
+   platform: linux
+   exec: ./JumpJetRex.x86_64
+   runtime: none
+   timestamp: 315532800
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/329460/169d6569b2441331c4e372564851d10b6121e2af.ico"
+       xxh3sum: 7b90e311ef8da25a
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "steam://JumpJetRex"
+       exclude:
+         - JumpJetRex.x86
+         - JumpJetRex_Data/Mono/x86
+         - JumpJetRex_Data/Plugins/x86
+         - JumpJetRex_Data/Plugins/x86_64/ScreenSelector.so
+
  - name: "Keep Talking and Nobody Explodes"
    id: keep-talking-and-nobody-explodes
    xxh3sum: 8e03217e2d7c5465
