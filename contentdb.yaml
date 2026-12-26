@@ -3811,6 +3811,41 @@
        destination: LLBlaze_Data/Plugins/x86_64/steam_settings/DLC.txt
        content: ""
 
+ - name: "Little Racers STREET"
+   id: little-racers-street
+   xxh3sum: 8fa7921c7f0c8c47
+   provider: steam
+   platform: linux
+   exec: ./LittleRacersStreet
+   runtime: none
+   steam_app_id: 262690
+   post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
+     grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' lib64/libsteam_api_original.so | sort -u > lib64/steam_interfaces.txt
+     rm lib64/libsteam_api_original.so
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/262690/9dbdf919433d8b78ce6091bc12fc50eba4f2c63a.ico"
+       xxh3sum: 22e8caa2285a40b7
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "steam://Little Racers STREET"
+       exclude:
+         - lib64/libsteam_api.so
+         - steam_api.dll
+     - uri: "steam://Little Racers STREET"
+       include: lib64/libsteam_api.so
+       destination: lib64/libsteam_api_original.so
+     - uri: "https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/4247811310/artifacts/download"
+       xxh3sum: 51df1917330ed5a7
+       type: zip
+       include: linux/x86_64/libsteam_api.so
+       destination: lib64/
+     - type: inline
+       destination: lib64/steam_settings/force_account_name.txt
+       content: Player
+     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
+       destination: lib64/steam_settings/DLC.txt
+       content: ""
+
  - name: "Long Live The Queen"
    id: long-live-the-queen
    xxh3sum: bc3c8876167f59c7
