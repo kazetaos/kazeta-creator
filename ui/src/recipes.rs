@@ -197,14 +197,18 @@ impl Recipe {
         self.hash.as_ref().and_then(|h| h.get(..5)).map(|h| format!("{}_{}.kzp", self.id, h))
     }
 
-    /// The image the cart's icon is made from, when it is one that can be downloaded
-    pub fn icon_url(&self) -> Option<&str> {
+    /// The image the cart's icon is made from, when it is one that can be downloaded. An image in a
+    /// zip file is given as `<url>#<path in the zip>`
+    pub fn icon_url(&self) -> Option<String> {
         self.sources.iter()
             .filter(|s| s.destination.as_deref() == Some(ICON))
-            .filter_map(|s| s.uri.as_deref())
-            .find(|uri| {
+            .find_map(|s| {
+                let uri = s.uri.as_deref().filter(|u| u.starts_with("https://"))?;
                 let path = uri.split('?').next().unwrap_or(uri).to_lowercase();
-                uri.starts_with("https://") && [".ico", ".png", ".jpg", ".webp"].iter().any(|e| path.ends_with(e))
+                if path.ends_with(".zip") {
+                    return Some(format!("{uri}#{}", s.include.as_ref()?.first()?));
+                }
+                [".ico", ".png", ".jpg", ".webp"].iter().any(|e| path.ends_with(e)).then(|| uri.to_string())
             })
     }
 }
@@ -409,7 +413,9 @@ mod tests {
         assert_eq!(db[0].hash.as_deref(), Some("5e12345678901234"));
         assert_eq!(db[0].output_name().as_deref(), Some("140_5e123.kzp"));
         assert_eq!(db[0].runtime, None);
-        assert_eq!(db[0].icon_url(), Some("https://example.com/a.ico"));
+        assert_eq!(db[0].icon_url().as_deref(), Some("https://example.com/a.ico"));
+        let zipped = parse(&DB.replace("/a.ico", "/a.zip").replace("include: 1", "include: b/32.png")).unwrap();
+        assert_eq!(zipped[0].icon_url().as_deref(), Some("https://example.com/a.zip#b/32.png"));
         assert_eq!(db[0].steam_app_id.as_deref(), Some("242820"));
         assert_eq!(base_game(&db[1], &db).unwrap().id, "140");
         assert!(db[3].is_runtime && db[3].sources.len() == 1);

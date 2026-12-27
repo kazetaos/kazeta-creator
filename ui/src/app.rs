@@ -518,7 +518,7 @@ impl App {
         let game = &self.games[index];
         let selected = self.selected.as_ref() == Some(&game.key);
         let status = row_status(game, &self.recipes, &self.local, &self.on_media, &self.queue.jobs);
-        if draw_row(ui, selected, &game.title, icon_url(game, &self.recipes), &subtitle(game, &self.recipes), status, &mut self.icons).clicked() {
+        if draw_row(ui, selected, &game.title, icon_url(game, &self.recipes).as_deref(), &subtitle(game, &self.recipes), status, &mut self.icons).clicked() {
             self.selected = Some(game.key.clone());
         }
     }
@@ -557,7 +557,7 @@ impl App {
                         below += &format!("  ·  {}", medium_text(medium));
                     }
                     let icon = self.recipes.iter().filter(|r| entry.is_of(r)).find_map(Recipe::icon_url);
-                    let row = draw_row(ui, selected, &entry.name, icon, &below, cart_status(entry, &self.recipes), &mut self.icons);
+                    let row = draw_row(ui, selected, &entry.name, icon.as_deref(), &below, cart_status(entry, &self.recipes), &mut self.icons);
                     if row.clicked() {
                         clicked = Some((uuid.clone(), path.clone()));
                     }
@@ -614,7 +614,7 @@ impl App {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
-                paint_icon(ui.painter(), rect, &game.title, icon_url(&game, &self.recipes), &mut self.icons);
+                paint_icon(ui.painter(), rect, &game.title, icon_url(&game, &self.recipes).as_deref(), &mut self.icons);
                 ui.add(egui::Label::new(RichText::new(&game.title).size(21.0).strong()).wrap());
             });
             ui.add_space(4.0);
@@ -646,7 +646,7 @@ impl App {
                 let recipe = self.recipes.iter().find(|r| entry.is_of(r));
                 ui.horizontal(|ui| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
-                    paint_icon(ui.painter(), rect, &entry.name, recipe.and_then(Recipe::icon_url), &mut self.icons);
+                    paint_icon(ui.painter(), rect, &entry.name, recipe.and_then(Recipe::icon_url).as_deref(), &mut self.icons);
                     ui.add(egui::Label::new(RichText::new(&entry.name).size(21.0).strong()).wrap());
                 });
                 ui.add_space(4.0);
@@ -1410,7 +1410,7 @@ fn answer_field(ui: &mut egui::Ui, text: &mut String, prompt: &str, task: &Task)
     }
 }
 
-fn icon_url<'a>(game: &Game, recipes: &'a [Recipe]) -> Option<&'a str> {
+fn icon_url(game: &Game, recipes: &[Recipe]) -> Option<String> {
     game.recipes.iter().find_map(|r| recipes[*r].icon_url())
 }
 
