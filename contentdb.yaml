@@ -6066,7 +6066,7 @@
 
  - name: "Sundered: Eldritch Edition"
    id: sundered-eldritch-edition
-   xxh3sum: 82b055909594422d
+   xxh3sum: 6dafd40bda2c7133
    provider: steam
    platform: linux
    exec: ./Sundered.x86_64
@@ -6107,9 +6107,6 @@
      - type: inline
        destination: Sundered_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Sundered_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Super Bit Blaster XL"
    id: super-bit-blaster-xl
