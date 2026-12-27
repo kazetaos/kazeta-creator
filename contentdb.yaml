@@ -6298,7 +6298,7 @@
 
  - name: "Terminator 2D: NO FATE"
    id: terminator-2d-no-fate
-   xxh3sum: f47167df64181ddc
+   xxh3sum: 70fc0710119be8fc
    provider: steam
    platform: linux
    exec: '"./Terminator 2D NO FATE"'
@@ -6319,9 +6319,6 @@
      - type: inline
        destination: Terminator 2D NO FATE_Data/Plugins/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: Terminator 2D NO FATE_Data/Plugins/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Teslagrad"
    id: teslagrad
