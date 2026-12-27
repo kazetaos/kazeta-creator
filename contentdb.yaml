@@ -2668,7 +2668,7 @@
 
  - name: "Disgaea 2 PC"
    id: disgaea-2-pc
-   xxh3sum: 283dd07c40e9e500
+   xxh3sum: e452efd61413a4f3
    provider: steam
    platform: linux
    exec: ./Disgaea2SteamOS
@@ -2704,9 +2704,6 @@
      - type: inline
        destination: lib/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib/steam_settings/DLC.txt
-       content: ""
 
  - name: "Disjunction"
    id: disjunction
