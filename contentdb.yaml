@@ -13606,7 +13606,7 @@
 
  - name: "Wizard of Legend"
    id: wizard-of-legend
-   xxh3sum: 8fa8aff044f69beb
+   xxh3sum: 9a6a1d88fa479331
    provider: steam
    platform: linux
    exec: ./WizardOfLegend.x86_64
@@ -13639,9 +13639,6 @@
      - type: inline
        destination: WizardOfLegend_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: WizardOfLegend_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Wolfenstein 3D"
    id: wolfenstein-3d
