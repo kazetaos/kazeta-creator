@@ -7537,7 +7537,7 @@
 
  - name: "Frog Detective 2: The Case of the Invisible Wizard"
    id: frog-detective-2
-   xxh3sum: 1f0f67f3f6e82672
+   xxh3sum: 6595f9edc6eb6a57
    provider: steam
    platform: windows
    exec: Frog_Detective_2.exe
@@ -7560,9 +7560,6 @@
      - type: inline
        destination: Frog_Detective_2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Frog_Detective_2_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "FTL: Faster Than Light"
    id: ftl
