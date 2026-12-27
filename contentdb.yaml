@@ -10202,7 +10202,7 @@
    steam_app_id: 620
    provider: steam
    platform: linux
-   xxh3sum: 0fe0aed31cee79f5
+   xxh3sum: a0724d7fde05f490
    exec: LD_LIBRARY_PATH=lib ./portal2.sh -game portal2
    runtime: none
    gamescope: --force-grab-cursor
