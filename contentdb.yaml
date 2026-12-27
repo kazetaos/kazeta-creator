@@ -58,7 +58,7 @@
 
  - name: "140"
    id: "140"
-   xxh3sum: 80c14ec56a4892ee
+   xxh3sum: ff780532eda984c1
    provider: steam
    platform: linux
    # Unity 5 shows a black picture when the game sets the full screen resolution it already has
@@ -92,9 +92,6 @@
      - type: inline
        destination: 140Linux_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: 140Linux_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "9 Years of Shadows"
    id: 9-years-of-shadows
