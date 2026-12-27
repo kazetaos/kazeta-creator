@@ -7516,7 +7516,7 @@
 
  - name: "Frog Detective 1: The Haunted Island"
    id: frog-detective-1
-   xxh3sum: 6b9f808b4a2d9353
+   xxh3sum: d4f483d60edaf7e9
    provider: steam
    platform: windows
    exec: The_Haunted_Island.exe
@@ -7540,11 +7540,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: The_Haunted_Island_Data/Plugins/x86_64/steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "Frog Detective 2: The Case of the Invisible Wizard"
    id: frog-detective-2
