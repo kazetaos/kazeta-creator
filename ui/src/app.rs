@@ -9,6 +9,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{self, Align, Align2, Color32, FontId, Layout, RichText, Sense, Vec2, vec2};
 
+use crate::build::tools;
 use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
 use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
@@ -227,7 +228,7 @@ impl App {
             page: 1,
             status: HashMap::new(),
             refreshing: HashSet::new(),
-            missing_tools: missing_tools(),
+            missing_tools: tools::missing(),
             kazeta: false,
             queue,
             open_log: None,
@@ -1631,14 +1632,6 @@ fn store_page(recipe: &Recipe) -> Option<String> {
         "humble" => format!("https://www.humblebundle.com/store/search?search={query}"),
         _ => return None,
     })
-}
-
-/// The programs making carts takes that aren't installed (winetricks is only for a few recipes)
-fn missing_tools() -> Vec<&'static str> {
-    let path = std::env::var_os("PATH").unwrap_or_default();
-    let dirs: Vec<PathBuf> = std::env::split_paths(&path).collect();
-    ["mkfs.erofs", "curl", "unzip", "tar", "7z", "innoextract", "cabextract", "magick"].into_iter()
-        .filter(|t| !dirs.iter().any(|d| d.join(format!("{t}{}", std::env::consts::EXE_SUFFIX)).is_file())).collect()
 }
 
 fn library_cache() -> PathBuf {

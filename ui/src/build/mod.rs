@@ -13,6 +13,7 @@ mod hfs;
 mod msi;
 pub mod root;
 pub mod system;
+pub mod tools;
 
 use std::ffi::OsString;
 use std::fs::{self, File};
@@ -246,6 +247,8 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
         None => None,
     };
 
+    tools::check(recipe)?;
+
     let base_cart = base.as_ref().and_then(|b| b.2.as_ref());
     let work = Work::new(id, base_cart.is_some());
     work.prepare(id)?;
@@ -378,17 +381,7 @@ fn add_source(recipe: &Recipe, source: &Source, dirs: &SourceDirs, work: &Work, 
     let staging = &work.staging;
     let shown = path.to_string_lossy();
     let ends = |e: &str| shown.ends_with(e);
-    let kind = match source.kind.as_deref() {
-        Some(kind) => kind,
-        None if ends(".tar") || shown.contains(".tar.") => "tar",
-        None if ends(".zip") || ends(".sh") || ends("-bin") => "zip",
-        None if ends(".7z") => "7z",
-        None if ends(".msi") => "msi",
-        None if ends(".exe") => "inno",
-        None if ends(".ico") => "icon",
-        None if path.is_dir() => "dir",
-        None => "plain",
-    };
+    let kind = tools::kind(source, &shown, path.is_dir());
     // the unpackers' statuses are ignored: some end with a warning for files that are fine (unzip with
     // the script in front of GOG's archives). What's missing shows in the cart's hash
     match kind {
