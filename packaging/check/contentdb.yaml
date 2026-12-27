@@ -1,0 +1,30 @@
+# Not a game: check.sh makes this to compare what the bundled tools write with what carts were recorded with.
+# The hash is from a build with Fedora 44's own tools. Only change it when all recipes' hashes change.
+ - name: "Check"
+   id: check
+   provider: github
+   platform: linux
+   xxh3sum: ec5f5882ad7f07a3
+   exec: ./Celeste64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/593280/43f94561d5ddbb26a3c62b480df7db121861a96a.ico"
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1154810/da7b3da3acee8243f3f3d36b3f6b155db7a3a30e.ico"
+       include: 1
+       destination: icon1.png
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2419090/7b553f836f24b5b8a78f58f97a72b2cc07fb090e.ico"
+       include: 0
+       destination: icon2.png
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2279330/01f17007f0dd8baa6dd8b13d8ed9c5b60a9c9f08.ico"
+       include: 1
+       destination: icon3.png
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/620/25a5a16b2423bf7487ac5340b5b0948cef48c5f8.ico"
+       include: 1
+       destination: icon4.png
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/470470/4a69a6e087414b89dbfa9c5d7d9647ab13b2ab62.ico"
+       include: 1
+       destination: icon5.png
+     - uri: "https://github.com/EXOK/Celeste64/releases/download/v1.1.1/Celeste64-v1.1.1-Linux-x64.zip"
+       xxh3sum: aabafab1f5ba8e69

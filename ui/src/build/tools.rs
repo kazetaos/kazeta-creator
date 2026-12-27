@@ -69,6 +69,9 @@ fn needed(recipe: &Recipe) -> Vec<&'static str> {
 }
 
 fn is_installed(program: &str) -> bool {
+    if program == "pkexec" && crate::host::in_flatpak() {
+        return true; // the system's, which tells itself if it's missing
+    }
     std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
         .any(|d| d.join(format!("{program}{}", std::env::consts::EXE_SUFFIX)).is_file())
 }

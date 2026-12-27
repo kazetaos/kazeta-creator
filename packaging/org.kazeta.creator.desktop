@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kazeta Creator
+Comment=Make Kazeta carts from your games
+Exec=kazeta-creator
+Icon=org.kazeta.creator
+Categories=Game;Utility;
+Terminal=false
+StartupWMClass=org.kazeta.creator

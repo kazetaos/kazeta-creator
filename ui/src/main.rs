@@ -8,6 +8,7 @@ mod catalog;
 mod cli;
 mod collection;
 mod command;
+mod host;
 mod icons;
 mod jobs;
 mod media;
@@ -23,6 +24,7 @@ use eframe::egui;
 fn main() -> eframe::Result {
     #[cfg(windows)]
     attach_console();
+    host::use_packaged_tools();
     let args: Vec<String> = std::env::args_os().skip(1).map(|a| a.to_string_lossy().into_owned()).collect();
     if !args.is_empty() {
         std::process::exit(cli::run(&args));

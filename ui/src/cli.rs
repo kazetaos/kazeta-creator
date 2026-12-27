@@ -11,6 +11,7 @@ use crate::build::{self, system};
 use crate::catalog::{STORES, has_library, norm, store_title};
 use crate::collection::{Collection, FLASHED, Outcome, Standing, date};
 use crate::command::{Task, find_creator_dir};
+use crate::host::VERSION;
 use crate::jobs::{Action, BUILD, Context, State, builder};
 use crate::places::{Places, config_dir, data_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
@@ -61,7 +62,7 @@ pub fn run(args: &[String]) -> i32 {
             Ok(true)
         }
         "-V" | "--version" => {
-            println!("kazeta-creator {}", env!("CARGO_PKG_VERSION"));
+            println!("kazeta-creator {VERSION}");
             Ok(true)
         }
         "make" => make(rest),

@@ -9,6 +9,7 @@ use std::thread;
 use std::time::Duration;
 
 use crate::command::{Task, lock};
+use crate::host::{self, in_flatpak};
 use crate::jobs::State;
 use crate::media::runtimes_in;
 use crate::places::Places;
@@ -20,6 +21,9 @@ pub const CAN_PLAY: bool = cfg!(target_os = "linux");
 const KAZETA: &str = "kazeta";
 
 pub fn is_installed() -> bool {
+    if in_flatpak() {
+        return host::command("which").arg(KAZETA).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+    }
     std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(|d| d.join(KAZETA).is_file())
 }
 
@@ -60,7 +64,7 @@ pub fn play(task: &Task, cart: &Path, recipe: &Recipe, recipes: &[Recipe], place
     if is_running() {
         return Err("Kazeta is already running".into());
     }
-    let mut command = Command::new(KAZETA);
+    let mut command = host::command(KAZETA);
     command.args(&carts);
     let code = run(task, command, &places.builds.with_file_name("play.log"))?;
     let lines = lock(&task.term).lines();
@@ -135,6 +139,9 @@ fn game_log(recipe: &Recipe, recipes: &[Recipe], places: &Places) -> Option<Path
 fn is_running() -> bool {
     use std::os::unix::fs::MetadataExt;
     let user = unsafe { libc::getuid() };
+    if in_flatpak() {
+        return host::command("pgrep").args(["-x", "-U", &user.to_string(), KAZETA]).stdout(Stdio::null()).status().is_ok_and(|s| s.success());
+    }
     fs::read_dir("/proc").into_iter().flatten().flatten()
         .filter(|e| e.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()))
         .filter(|e| e.metadata().is_ok_and(|m| m.uid() == user))

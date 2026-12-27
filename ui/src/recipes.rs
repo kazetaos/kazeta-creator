@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
+use crate::host::packaged_recipes;
 use crate::store::incomplete;
 
 pub const ICON: &str = "org.kazeta.icon.png";
@@ -236,7 +237,11 @@ impl Recipe {
 }
 
 pub fn load(creator: &Path) -> Result<Vec<Recipe>, String> {
-    let path = creator.join("contentdb.yaml");
+    let mut path = creator.join("contentdb.yaml");
+    // a package's builds are made in a directory without recipes; ones put there replace the package's
+    if let Some(packaged) = packaged_recipes().filter(|_| !path.is_file()) {
+        path = packaged.join("contentdb.yaml");
+    }
     let text = fs::read_to_string(&path).map_err(|e| format!("{}: {}", path.display(), e))?;
     parse(&text).map_err(|e| format!("{}: {}", path.display(), e))
 }

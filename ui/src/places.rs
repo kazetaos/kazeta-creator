@@ -5,11 +5,13 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::host::in_flatpak;
 use crate::media;
 use crate::recipes::Recipe;
 
 #[derive(Clone, Debug)]
 pub struct Places {
+    /// Where carts are made: the copy of the repository, or for a package its own data directory
     pub creator: PathBuf,
     /// Where carts are kept: ~/.local/share/kazeta/content
     pub content: PathBuf,
@@ -25,7 +27,7 @@ pub struct Places {
 
 fn user_data_dir() -> PathBuf {
     let home = std::env::home_dir().unwrap_or_default();
-    let data = if cfg!(windows) { std::env::var_os("LOCALAPPDATA") } else { std::env::var_os("XDG_DATA_HOME") };
+    let data = if cfg!(windows) { std::env::var_os("LOCALAPPDATA") } else { std::env::var_os(if in_flatpak() { "HOST_XDG_DATA_HOME" } else { "XDG_DATA_HOME" }) };
     data.map(PathBuf::from).filter(|d| d.is_absolute()).unwrap_or_else(|| home.join(".local/share"))
 }
 

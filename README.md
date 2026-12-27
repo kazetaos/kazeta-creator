@@ -10,28 +10,35 @@ The generated carts are checked against a known good hash, so everyone can play 
 
 NOTE: The self-contained `.kzp` cart format is not supported in the current stable Kazeta release. You must upgrade to the in-development 2026.0 release.
 
-## Requirements
+## Installation
 
- - A Linux OS to run Kazeta Creator on
- - An installation of Kazeta (dev build) to run the resulting carts
- - [Rust](https://rustup.rs), to build Kazeta Creator
- - These command line tools, which may need to be installed:
-   - mkfs.erofs
-   - curl
-   - tar
-   - unzip
-   - 7z
-   - innoextract
-   - cabextract
-   - magick (ImageMagick)
-   - Python 3.x (for a few recipes)
+Download the AppImage from the [releases](https://github.com/kazetaos/kazeta-creator/releases), make it executable and run it. It has everything that's needed to make carts, on any 64-bit x86 Linux distribution from about 2022 on (glibc 2.34). Its recipes are those of its release.
 
-Epic and Amazon games are downloaded with the tools that come with [Heroic](https://heroicgameslauncher.com) (or `legendary` and `nile`), Steam games with Valve's `steamcmd`, which is downloaded when needed. Drives are found and written through UDisks2, which most desktop Linux distributions have; flashing asks for your password.
+These parts of the system are only needed for some things:
+ - 32-bit glibc (`glibc.i686`, `lib32-glibc`, `libc6-i386`), to download Steam games with Valve's `steamcmd`
+ - `python3`, for Epic games and a few recipes
+ - UDisks2, to write to SD cards and other drives; flashing asks for your password
+ - polkit (`pkexec`), to make DLC carts
+ - an installation of Kazeta (dev build), to play carts on this computer
+
+`steamcmd`, `legendary` (Epic) and `nile` (Amazon) are downloaded when they're first needed. If [Heroic](https://heroicgameslauncher.com) is installed, its copies and sign-ins are used.
+
+In the rest of this document, replace `./kazeta-creator` with the AppImage. It keeps its working files in `~/.local/share/kazeta-creator/work`.
+
+
+### Running from the repository
+This gets you the latest recipes, and is the way to work on them. It needs [Rust](https://rustup.rs) 1.95 or later with a C compiler, and these programs: `mkfs.erofs` (erofs-utils), `magick` (ImageMagick 7), `7z`, `innoextract`, `cabextract`, `unzip`, `tar`, `gzip`, `bzip2`, `xz`, `zstd` and `python3`. If one that a recipe needs is missing, making its cart stops right away and tells which.
+
+The AppImage can also be used instead: started in a copy of the repository, or with `KAZETA_CREATOR_DIR` set to one, it takes the recipes from there.
+
+
+### Building the AppImage and Flatpak
+`packaging/build.sh <version>` makes the AppImage in `ui/target/packaging`; it needs podman or docker. `packaging/flatpak.sh <version>` then makes a Flatpak from the same files. Pushing a tag like `v1.2.3` makes GitHub build the AppImage and add it to the release of that name.
 
 
 ## Usage
 
-Run `./kazeta-creator` from this directory. It builds the program first when needed, then opens the window. With it you can:
+Run the AppImage, or `./kazeta-creator` from this directory, which builds the program first when needed. It opens the window. With it you can:
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified

@@ -12,6 +12,8 @@ use std::time::{Duration, Instant};
 use portable_pty::{CommandBuilder, PtySize, native_pty_system};
 
 use crate::build::system::interrupted;
+use crate::host::packaged_recipes;
+use crate::places::data_dir;
 use crate::term::Term;
 
 /// Another thread's panic doesn't make the data unusable here
@@ -20,14 +22,21 @@ pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// kazeta-creator's directory, with contentdb.yaml: $KAZETA_CREATOR_DIR, or the closest one at or
-/// above the current directory or this program
+/// above the current directory or this program. An AppImage or Flatpak has its own recipes, and makes
+/// carts in a directory of its own
 pub fn find_creator_dir() -> Option<PathBuf> {
     let is_creator = |d: &Path| d.join("contentdb.yaml").is_file();
     if let Some(dir) = std::env::var_os("KAZETA_CREATOR_DIR") {
         return std::path::absolute(dir).ok().filter(|d| is_creator(d));
     }
-    let starts = [std::env::current_dir().ok(), std::env::current_exe().ok()];
-    starts.iter().flatten().flat_map(|p| p.ancestors()).find(|d| is_creator(d)).map(Path::to_path_buf)
+    let program = std::env::current_exe().ok().filter(|_| packaged_recipes().is_none());
+    let starts = [std::env::current_dir().ok(), program];
+    starts.iter().flatten().flat_map(|p| p.ancestors()).find(|d| is_creator(d)).map(Path::to_path_buf).or_else(|| {
+        packaged_recipes()?;
+        let work = data_dir().join("work");
+        std::fs::create_dir_all(&work).ok()?;
+        Some(work)
+    })
 }
 
 /// Runs a program without a terminal. Returns whether it succeeded, its output and its messages

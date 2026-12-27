@@ -76,9 +76,9 @@ impl Root {
 
 impl Helper {
     fn start(id: &str) -> Result<Helper, String> {
-        let program = std::env::current_exe().map_err(|e| e.to_string())?;
+        let program = crate::host::own_command()?;
         let dir = std::env::current_dir().map_err(|e| e.to_string())?;
-        let mut child = Command::new("pkexec").arg(program).arg(ROOT).arg(dir).arg(id)
+        let mut child = crate::host::command("pkexec").arg(program).arg(ROOT).arg(dir).arg(id)
             .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().map_err(|e| format!("can't run pkexec: {e}"))?;
         let input = child.stdin.take();
         let output = BufReader::new(child.stdout.take().ok_or("pkexec has no output")?);
