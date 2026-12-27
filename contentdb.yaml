@@ -9796,7 +9796,7 @@
 
  - name: "Neon Abyss"
    id: neon-abyss
-   xxh3sum: 1c87de4a146788d4
+   xxh3sum: 4b97f1d59f3f9b90
    provider: steam
    platform: windows
    exec: NeonAbyss.exe
@@ -9817,9 +9817,6 @@
      - type: inline
        destination: NeonAbyss_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: NeonAbyss_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "NEOVERSE"
    id: neoverse
