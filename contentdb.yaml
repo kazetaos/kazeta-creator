@@ -3192,7 +3192,7 @@
 
  - name: "Fury Unleashed"
    id: fury-unleashed
-   xxh3sum: 7aa719654df79217
+   xxh3sum: ba49b71486470919
    provider: steam
    platform: linux
    exec: ./FuryUnleashed.x86_64
@@ -3231,9 +3231,6 @@
      - type: inline
        destination: FuryUnleashed_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: FuryUnleashed_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Gateways"
    id: gateways
