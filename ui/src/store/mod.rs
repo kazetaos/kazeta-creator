@@ -261,6 +261,13 @@ fn get_json(url: &str, auth: Option<&str>) -> Result<Value, WebError> {
     serde_json::from_str(&text).map_err(|e| bad(&e))
 }
 
+/// A small file's text. `timeout` is for all of it
+pub fn get_text(url: &str, timeout: Duration) -> Result<String, String> {
+    let fail = |e: ureq::Error| format!("{url}: {e}");
+    let mut response = agent().get(url).config().timeout_global(Some(timeout)).http_status_as_error(true).build().call().map_err(fail)?;
+    response.body_mut().with_config().limit(64 << 20).read_to_string().map_err(fail)
+}
+
 /// Downloads a file, which gets its name once complete and checked
 fn fetch(url: &str, file: &Path, hash: Option<&str>, task: &Task) -> Result<(), String> {
     let mut part = OsString::from(file);
@@ -521,7 +528,7 @@ fn unique<T: Clone + Eq + std::hash::Hash>(items: impl IntoIterator<Item = T>) -
 }
 
 #[cfg(test)]
-mod tests {
+pub mod tests {
     use super::*;
 
     #[test]
@@ -540,7 +547,7 @@ mod tests {
     }
 
     /// A web server for one answer
-    fn serve(answer: &'static str) -> String {
+    pub fn serve(answer: &'static str) -> String {
         let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let url = format!("http://{}/file", server.local_addr().unwrap());
         thread::spawn(move || {

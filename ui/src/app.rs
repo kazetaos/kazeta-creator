@@ -63,6 +63,52 @@ impl eframe::App for Broken {
     }
 }
 
+/// Gets the latest recipes, then shows the app
+pub enum Start {
+    Updating(PathBuf, mpsc::Receiver<Result<(), String>>),
+    Done(Box<dyn eframe::App>),
+}
+
+impl Start {
+    pub fn new(ctx: &egui::Context, creator: PathBuf) -> Start {
+        let (tx, rx) = mpsc::channel();
+        let (dir, ctx) = (creator.clone(), ctx.clone());
+        thread::spawn(move || {
+            let _ = tx.send(recipes::update(&dir));
+            ctx.request_repaint();
+        });
+        Start::Updating(creator, rx)
+    }
+}
+
+impl eframe::App for Start {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
+        if let Start::Updating(creator, rx) = self {
+            let updated = match rx.try_recv() {
+                Ok(updated) => updated,
+                Err(mpsc::TryRecvError::Disconnected) => Err("Couldn't get the latest recipes".into()),
+                Err(mpsc::TryRecvError::Empty) => {
+                    egui::CentralPanel::default().show(ui, |ui| {
+                        ui.add_space(40.0);
+                        ui.vertical_centered(|ui| {
+                            ui.spinner();
+                            ui.label("Getting the latest recipes");
+                        });
+                    });
+                    return;
+                }
+            };
+            *self = Start::Done(match App::new(ui.ctx(), creator.clone(), updated.err()) {
+                Ok(app) => Box::new(app),
+                Err(e) => Box::new(Broken(e)),
+            });
+        }
+        if let Start::Done(app) = self {
+            app.ui(ui, frame);
+        }
+    }
+}
+
 /// What a recipe has on this computer
 #[derive(Default, Clone)]
 struct Local {
@@ -180,6 +226,8 @@ pub struct App {
     status: HashMap<String, Status>,
     refreshing: HashSet<String>,
     missing_tools: Vec<&'static str>,
+    /// Why the recipes may not be the latest
+    old_recipes: Option<String>,
     /// Whether Kazeta is installed, to play carts with
     kazeta: bool,
     queue: Queue,
@@ -197,7 +245,7 @@ pub struct App {
 }
 
 impl App {
-    pub fn new(ctx: &egui::Context, creator: PathBuf) -> Result<App, String> {
+    fn new(ctx: &egui::Context, creator: PathBuf, old_recipes: Option<String>) -> Result<App, String> {
         let recipes = Arc::new(recipes::load(&creator)?);
         let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
         let places = Places::new(creator);
@@ -231,6 +279,7 @@ impl App {
             status: HashMap::new(),
             refreshing: HashSet::new(),
             missing_tools: tools::missing(),
+            old_recipes,
             kazeta: false,
             queue,
             open_log: None,
@@ -449,6 +498,9 @@ impl App {
                 ui.weak(match count { 1 => "1 game".into(), n => format!("{n} games") });
             });
         });
+        if let Some(why) = &self.old_recipes {
+            ui.colored_label(WARN, format!("⚠ {why}"));
+        }
         if !self.missing_tools.is_empty() {
             ui.colored_label(WARN, format!("⚠ Some carts need programs that aren't installed: {}", self.missing_tools.join(", ")));
         }

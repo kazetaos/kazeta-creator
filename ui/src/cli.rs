@@ -121,6 +121,14 @@ fn creator_dir() -> Result<PathBuf, String> {
     find_creator_dir().ok_or_else(|| NOT_FOUND.into())
 }
 
+/// (the builder this starts loads the same ones, without looking for newer ones)
+fn latest_recipes(creator: &Path) -> Result<Vec<Recipe>, String> {
+    if let Err(e) = recipes::update(creator) {
+        eprintln!("WARNING: {e}");
+    }
+    recipes::load(creator)
+}
+
 /// The recipe an id stands for, `id[:store[:platform]]`. `any`: which of several to choose if it's only one
 fn find<'a>(id: &str, recipes: &'a [Recipe], prefer: impl Fn(&Recipe) -> bool) -> Result<&'a Recipe, String> {
     let parts: Vec<&str> = id.split(':').collect();
@@ -146,7 +154,7 @@ fn personal_dlc<'a>(game: &Recipe, recipes: &'a [Recipe]) -> Result<&'a Recipe, 
 fn context(output: Option<PathBuf>, legacy: bool) -> Result<Context, String> {
     let creator = creator_dir()?;
     Ok(Context {
-        recipes: Arc::new(recipes::load(&creator)?),
+        recipes: Arc::new(latest_recipes(&creator)?),
         dirs: SourceDirs::load(&config_dir(), &data_dir())?,
         stores: Stores::new(),
         places: Places { output, ..Places::new(creator) },
@@ -238,7 +246,7 @@ fn end_with_the_pipe() {
 
 fn list_recipes(args: &[String]) -> Result<bool, String> {
     parse(args, &[], &[])?;
-    let recipes = recipes::load(&creator_dir()?)?;
+    let recipes = latest_recipes(&creator_dir()?)?;
     end_with_the_pipe();
     for r in recipes {
         println!("{} | {}", r.name, r.full_id());
@@ -254,7 +262,7 @@ fn library(args: &[String]) -> Result<bool, String> {
         return Err(unknown_store(name));
     }
     let creator = creator_dir()?;
-    let (recipes, stores) = (recipes::load(&creator)?, Stores::new());
+    let (recipes, stores) = (latest_recipes(&creator)?, Stores::new());
     end_with_the_pipe();
     let mut ok = true;
     let mut all = serde_json::Map::new();
@@ -298,7 +306,7 @@ fn library(args: &[String]) -> Result<bool, String> {
 fn media(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &["--json"], &[])?;
     let creator = creator_dir()?;
-    let recipes = recipes::load(&creator)?;
+    let recipes = latest_recipes(&creator)?;
     let collection = Collection::load(&Places::new(creator).collection)?;
     end_with_the_pipe();
     if !args.flags.is_empty() {

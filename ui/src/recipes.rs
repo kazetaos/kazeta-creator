@@ -4,11 +4,13 @@ use std::fmt;
 use std::fs;
 use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 use serde::Deserialize;
 use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
-use crate::host::packaged_recipes;
+use crate::host::{VERSION, packaged_recipes};
+use crate::places::cache_dir;
 use crate::store::incomplete;
 
 pub const ICON: &str = "org.kazeta.icon.png";
@@ -236,14 +238,54 @@ impl Recipe {
     }
 }
 
-pub fn load(creator: &Path) -> Result<Vec<Recipe>, String> {
-    let mut path = creator.join("contentdb.yaml");
-    // a package's builds are made in a directory without recipes; ones put there replace the package's
-    if let Some(packaged) = packaged_recipes().filter(|_| !path.is_file()) {
-        path = packaged.join("contentdb.yaml");
+/// The latest recipes
+const URL: &str = "https://raw.githubusercontent.com/kazetaos/kazeta-creator/main/contentdb.yaml";
+
+/// The package's recipes, if that's what is used: not in a copy of the repository, or with a file in the
+/// directory where a package's carts are made
+fn packaged(creator: &Path) -> Option<PathBuf> {
+    packaged_recipes().filter(|_| !creator.join("contentdb.yaml").is_file()).map(|d| d.join("contentdb.yaml"))
+}
+
+/// The recipes a package downloaded. Each version has its own, so a new one doesn't start with older
+/// recipes than it comes with
+fn downloaded() -> PathBuf {
+    cache_dir().join("recipes").join(format!("{VERSION}.yaml"))
+}
+
+/// Gets the latest recipes from GitHub, for a package. A copy of the repository keeps its own. Without
+/// them, the ones from before are used
+pub fn update(creator: &Path) -> Result<(), String> {
+    if packaged(creator).is_none() {
+        return Ok(());
     }
-    let text = fs::read_to_string(&path).map_err(|e| format!("{}: {}", path.display(), e))?;
-    parse(&text).map_err(|e| format!("{}: {}", path.display(), e))
+    update_from(URL, &downloaded()).map_err(|e| format!("Couldn't get the latest recipes, using those from before: {e}"))
+}
+
+fn update_from(url: &str, file: &Path) -> Result<(), String> {
+    let text = crate::store::get_text(url, Duration::from_secs(10))?;
+    // a file this version can't read doesn't replace one it can
+    if parse(&text).map_err(|e| format!("they may need a newer Kazeta Creator ({e})"))?.is_empty() {
+        return Err("there are none".into());
+    }
+    let dir = file.parent().unwrap_or(Path::new("."));
+    let part = file.with_extension(format!("part{}", std::process::id()));
+    let result = fs::create_dir_all(dir).and_then(|_| fs::write(&part, text)).and_then(|_| fs::rename(&part, file));
+    if result.is_err() {
+        let _ = fs::remove_file(&part);
+    }
+    result.map_err(|e| format!("{}: {e}", file.display()))
+}
+
+pub fn load(creator: &Path) -> Result<Vec<Recipe>, String> {
+    let read = |path: &Path| {
+        let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path.display(), e))?;
+        parse(&text).map_err(|e| format!("{}: {}", path.display(), e))
+    };
+    match packaged(creator) {
+        Some(packaged) => read(&downloaded()).or_else(|_| read(&packaged)),
+        None => read(&creator.join("contentdb.yaml")),
+    }
 }
 
 pub fn parse(text: &str) -> Result<Vec<Recipe>, String> {
@@ -433,6 +475,23 @@ fn is_complete(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn updates_only_to_readable_recipes() {
+        use crate::store::tests::serve;
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-update", std::process::id()));
+        let file = dir.join("1.yaml");
+        update_from(&serve("HTTP/1.1 200 OK\r\nContent-Length: 19\r\nConnection: close\r\n\r\n- {name: A, id: a}\n"), &file).unwrap();
+        for bad in ["HTTP/1.1 200 OK\r\nContent-Length: 12\r\nConnection: close\r\n\r\n<html></html",
+                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]",
+                    "HTTP/1.1 200 OK\r\nContent-Length: 99\r\nConnection: close\r\n\r\n- {name: A, id: a}\n",
+                    "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"] {
+            assert!(update_from(&serve(bad), &file).is_err(), "{bad}");
+        }
+        assert_eq!(fs::read_to_string(&file).unwrap(), "- {name: A, id: a}\n");
+        assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     const DB: &str = r#"
  - name: "140"

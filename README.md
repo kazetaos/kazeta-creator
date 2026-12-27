@@ -12,7 +12,7 @@ NOTE: The self-contained `.kzp` cart format is not supported in the current stab
 
 ## Installation
 
-Download the AppImage from the [releases](https://github.com/kazetaos/kazeta-creator/releases), make it executable and run it. It has everything that's needed to make carts, on any 64-bit x86 Linux distribution from about 2022 on (glibc 2.34). Its recipes are those of its release.
+Download the AppImage from the [releases](https://github.com/kazetaos/kazeta-creator/releases), make it executable and run it. It has everything that's needed to make carts, on any 64-bit x86 Linux distribution from about 2022 on (glibc 2.34). At every start it gets the latest recipes from this repository; without a connection it uses those it got before, or the ones it came with.
 
 These parts of the system are only needed for some things:
  - 32-bit glibc (`glibc.i686`, `lib32-glibc`, `libc6-i386`), to download Steam games with Valve's `steamcmd`

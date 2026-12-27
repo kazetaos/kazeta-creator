@@ -41,9 +41,9 @@ fn main() -> eframe::Result {
     };
     eframe::run_native("Kazeta Creator", options, Box::new(|cc| {
         app::style(&cc.egui_ctx);
-        Ok(match command::find_creator_dir().ok_or_else(|| NOT_FOUND.to_string()).and_then(|dir| app::App::new(&cc.egui_ctx, dir)) {
-            Ok(app) => Box::new(app) as Box<dyn eframe::App>,
-            Err(e) => Box::new(app::Broken(e)),
+        Ok(match command::find_creator_dir() {
+            Some(dir) => Box::new(app::Start::new(&cc.egui_ctx, dir)) as Box<dyn eframe::App>,
+            None => Box::new(app::Broken(NOT_FOUND.into())),
         })
     }))
 }
