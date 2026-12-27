@@ -9938,6 +9938,34 @@
 
  - name: "New Super Lucky's Tale"
    id: new-super-luckys-tale
+   provider: gog
+   platform: windows
+   xxh3sum: 186cfa4d1bd2786b
+   exec: nslt.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1038300/ec600450552dd9ba61dc10dcfc0e6eb8a5738841.ico"
+       xxh3sum: 25ec03b81a0dce8a
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_new_super_luckys_tale_1.1.82_(64bit)_(44807)-1.bin"
+       xxh3sum: 096e2d1ccb22368e
+       process: false
+     - uri: "file://setup_new_super_luckys_tale_1.1.82_(64bit)_(44807)-2.bin"
+       xxh3sum: 220c3e981be3e6ce
+       process: false
+     - uri: "file://setup_new_super_luckys_tale_1.1.82_(64bit)_(44807).exe"
+       xxh3sum: f44db16cb8e3af29
+       exclude:
+         - app
+         - commonappdata
+         - goggame*
+         - __redist
+         - tmp
+         - BuildPlayerPCFinal.buildreport
+
+ - name: "New Super Lucky's Tale"
+   id: new-super-luckys-tale
    provider: steam
    platform: windows
    xxh3sum: 0c3306c5be172892
