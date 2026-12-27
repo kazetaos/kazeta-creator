@@ -4,10 +4,8 @@
 use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, mpsc};
 use std::thread;
-use std::time::Duration;
 
 use portable_pty::CommandBuilder;
 
@@ -86,11 +84,6 @@ impl Job {
         matches!(self.action, Action::Play { .. })
     }
 
-    /// Whether the job can't run while a game does: `tricks` and Windows games both use /tmp/kazeta-dosdevices
-    pub fn excludes_playing(&self, recipes: &[Recipe]) -> bool {
-        matches!(&self.action, Action::Make(r) if r.tricks.is_some() || base_game(r, recipes).is_some_and(|b| b.tricks.is_some()))
-    }
-
     pub fn progress(&self) -> Option<f32> {
         if self.is_play() {
             return None;
@@ -105,8 +98,6 @@ pub struct Queue {
     tx: mpsc::Sender<Arc<Job>>,
     ctx: Arc<Context>,
     changed: Arc<dyn Fn() + Send + Sync>,
-    /// Whether a game is being played
-    playing: Arc<AtomicBool>,
 }
 
 /// What jobs work with
@@ -132,21 +123,14 @@ impl Queue {
     /// `changed` is called when a job starts or ends
     pub fn new(ctx: Context, changed: impl Fn() + Send + Sync + 'static) -> Queue {
         let (tx, rx) = mpsc::channel::<Arc<Job>>();
-        let (ctx, changed, playing) = (Arc::new(ctx), Arc::new(changed), Arc::new(AtomicBool::new(false)));
-        let (c, done, game) = (ctx.clone(), changed.clone(), playing.clone());
+        let (ctx, changed) = (Arc::new(ctx), Arc::new(changed));
+        let (c, done) = (ctx.clone(), changed.clone());
         thread::spawn(move || {
             for job in rx {
-                if game.load(Ordering::Relaxed) && job.excludes_playing(&c.recipes) {
-                    *lock(&job.state) = State::Running;
-                    job.task.say("Waiting for the game being played to end");
-                    while game.load(Ordering::Relaxed) && !job.task.is_cancelled() {
-                        thread::sleep(Duration::from_millis(100));
-                    }
-                }
                 run_job(&c, &job, &*done);
             }
         });
-        Queue { jobs: Vec::new(), next: 0, tx, ctx, changed, playing }
+        Queue { jobs: Vec::new(), next: 0, tx, ctx, changed }
     }
 
     fn job(&mut self, title: String, action: Action) -> Arc<Job> {
@@ -166,13 +150,7 @@ impl Queue {
 
     /// Why no game can be played now
     pub fn cannot_play(&self) -> Option<&'static str> {
-        if self.jobs.iter().any(|j| j.is_active() && j.is_play()) {
-            Some("A game is being played")
-        } else if self.jobs.iter().any(|j| j.is_active() && j.excludes_playing(&self.ctx.recipes)) {
-            Some("A cart is being made that uses Wine in the same place as games: wait for it to finish")
-        } else {
-            None
-        }
+        self.jobs.iter().any(|j| j.is_active() && j.is_play()).then_some("A game is being played")
     }
 
     /// Plays a cart right away, without waiting for the jobs before it
@@ -181,12 +159,8 @@ impl Queue {
             return;
         }
         let job = self.job(title, Action::Play { cart, recipe });
-        let (ctx, changed, playing) = (self.ctx.clone(), self.changed.clone(), self.playing.clone());
-        playing.store(true, Ordering::Relaxed);
-        thread::spawn(move || {
-            run_job(&ctx, &job, &*changed);
-            playing.store(false, Ordering::Relaxed);
-        });
+        let (ctx, changed) = (self.ctx.clone(), self.changed.clone());
+        thread::spawn(move || run_job(&ctx, &job, &*changed));
     }
 
     pub fn is_active(&self) -> bool {

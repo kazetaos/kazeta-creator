@@ -71,16 +71,6 @@ pub fn make_executable(path: &Path) -> io::Result<()> {
     set_mode(path, 0)
 }
 
-pub fn symlink(target: &Path, link: &Path) -> io::Result<()> {
-    #[cfg(unix)]
-    return std::os::unix::fs::symlink(target, link);
-    #[cfg(not(unix))]
-    {
-        let _ = (target, link);
-        Err(io::ErrorKind::Unsupported.into())
-    }
-}
-
 /// Whether something is mounted at a directory
 pub fn is_mount(path: &Path) -> bool {
     #[cfg(unix)]

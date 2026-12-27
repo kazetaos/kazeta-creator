@@ -216,7 +216,6 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
 
     let base = match &recipe.extends {
         Some(_) if recipe.is_runtime => return Err("runtimes can't extend a game".into()),
-        Some(_) if recipe.tricks.is_some() => return Err("tricks: not supported for DLC, which is built without its base game".into()),
         Some(extends) => {
             let base = base_game(recipe, recipes).ok_or_else(|| format!("extends: '{extends}' must match one game, add the provider and/or platform, e.g. game-name:steam:linux"))?;
             let hash = base.hash.as_deref()
@@ -280,10 +279,6 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     }
     for script in &recipe.post {
         run_post(script, &work)?;
-    }
-    if let (Some(tricks), Some(runtime)) = (&recipe.tricks, recipe.runtime.as_deref().filter(|r| r.contains("windows"))) {
-        let file = places.runtime(runtime).ok_or_else(|| format!("making this cart needs the {runtime} runtime in {}", places.runtimes.display()))?;
-        run_tricks(tricks, &work.cart, &file)?;
     }
     if base_cart.is_some() {
         work.finish_layer()?;
@@ -516,66 +511,6 @@ fn run_post(script: &str, work: &Work) -> Result<(), String> {
     let status = run(&mut command)?;
     if !status.success() {
         println!("WARNING: the recipe's script ended with {status}");
-    }
-    Ok(())
-}
-
-/// Applies winetricks verbs to the runtime's prefix below the cart's files, which keep the changes
-fn run_tricks(tricks: &str, cart: &Path, runtime: &Path) -> Result<(), String> {
-    let absolute = |p: &str| std::path::absolute(p).map_err(|e| e.to_string());
-    let (cart, target, mounted) = (std::path::absolute(cart).map_err(|e| e.to_string())?, absolute(".run/target")?, absolute(".run/runtime")?);
-    // mount game data as an overlay on top of the runtime
-    let mount = run(Command::new("pkexec").args(["kazeta-mount", "install"]).arg(cart).arg(absolute(".run/work")?).arg(&target).arg(runtime).arg(&mounted));
-    let result = mount.and_then(|status| {
-        if status.success() { run_winetricks(tricks, &target) } else { Err("mounting the runtime failed".into()) }
-    });
-    let _ = Command::new("pkexec").args(["kazeta-mount", "--unmount"]).arg(target).arg(mounted).status();
-    result
-}
-
-fn run_winetricks(tricks: &str, target: &Path) -> Result<(), String> {
-    // Proton 11 has no separate wine64
-    let bin = target.join(".kazeta/share/proton/files/bin");
-    let wine = Some(bin.join("wine64")).filter(|w| w.exists()).unwrap_or(bin.join("wine"));
-    let prefix = target.join(".kazeta/var/prefix");
-    // windows-2.0's prefix links dosdevices to /tmp/kazeta-dosdevices, which its `run` fills at
-    // each launch; without this, C: would be the drive of the last cart Kazeta ran
-    let dosdevices = Path::new("/tmp/kazeta-dosdevices");
-    if prefix.join("dosdevices").is_symlink() {
-        empty(dosdevices)?;
-        system::symlink(&prefix.join("drive_c"), &dosdevices.join("c:"))
-            .and_then(|_| system::symlink(Path::new("/"), &dosdevices.join("z:"))).map_err(failed(dosdevices))?;
-    }
-    // windows-3.0 links the user's Temp to /tmp/kazeta-temp, which its `run` makes
-    if prefix.join("drive_c/users/steamuser/AppData/Local/Temp").is_symlink() {
-        fs::create_dir_all("/tmp/kazeta-temp").map_err(|e| e.to_string())?;
-    }
-    // runtimes with a layered registry (windows-3.0) merge it at launch: give winetricks the
-    // runtime's and the cart's layers, then keep what it changed as a layer of the cart
-    let regstack = Some(target.join(".kazeta/share/regstack")).filter(|r| r.exists());
-    const HIVES: [&str; 3] = ["system.reg", "user.reg", "userdef.reg"];
-    let dir = |hive: &str| target.join(".kazeta/share/registry").join(format!("{hive}.d"));
-    let layers = |hive: &str| -> Vec<PathBuf> {
-        let mut files: Vec<PathBuf> = fs::read_dir(dir(hive)).into_iter().flatten().flatten().map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|e| e == "reg")).collect();
-        files.sort();
-        files
-    };
-    if let Some(regstack) = &regstack {
-        for hive in HIVES {
-            run_checked(Command::new(regstack).arg("merge").arg(prefix.join(hive)).args(layers(hive)))?;
-        }
-    }
-    let environment = [("WINE", &wine), ("WINEPREFIX", &prefix)];
-    run(Command::new("winetricks").arg("-q").args(tricks.split_whitespace()).envs(environment))?;
-    // wineserver keeps the overlay busy, and writes the registry when it exits
-    run(Command::new(bin.join("wineserver")).arg("-w").envs(environment))?;
-    if let Some(regstack) = &regstack {
-        for hive in HIVES {
-            let changed = prefix.join(hive);
-            run_checked(Command::new(regstack).arg("diff").arg(&changed).arg(dir(hive).join("40-tricks.reg")).args(layers(hive)))?;
-            fs::remove_file(&changed).map_err(failed(&changed))?;
-        }
     }
     Ok(())
 }
