@@ -2940,7 +2940,7 @@
 
  - name: "EDGE"
    id: edge
-   xxh3sum: 168ee54a3185e00f
+   xxh3sum: c981d53b1dc6f4b4
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib64 ./EDGE.bin.x86_64'
@@ -2970,9 +2970,6 @@
      - type: inline
        destination: lib64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Electronic Super Joy"
    id: electronic-super-joy
