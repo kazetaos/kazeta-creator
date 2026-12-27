@@ -9651,7 +9651,7 @@
 
  - name: "Moving Out"
    id: moving-out
-   xxh3sum: d8239f23bae3df8b
+   xxh3sum: bb68b17ce3e749c8
    provider: steam
    platform: windows
    exec: MovingOut.exe
@@ -9676,11 +9676,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: MovingOut_Data/Plugins/steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "Mr. DRILLER DrillLand"
    id: mr-driller-drillland
