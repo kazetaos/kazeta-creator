@@ -33,6 +33,7 @@ struct RawRecipe {
     gamescope_replace: Option<bool>,
     own_saves: Option<bool>,
     steam_dlc: Option<List>,
+    free_dlc: Option<List>,
     timestamp: Option<String>,
     ini: Option<Pairs<Pairs<Pairs<String>>>>,
     patches: Option<Pairs<Vec<String>>>,
@@ -195,6 +196,8 @@ pub struct Recipe {
     /// The Steam app ids of the DLC whose content is in the files: a game's own cart keeps it locked, a
     /// DLC's cart unlocks it. For `personal` DLC, all that can be unlocked
     pub steam_dlc: Vec<String>,
+    /// The Steam app ids of free DLC whose content is in the game's files, unlocked in its own cart
+    pub free_dlc: Vec<String>,
     /// DLC made for each game with DLC to unlock (see `personal_dlc`), not a recipe of contentdb.yaml
     pub personal: bool,
     pub timestamp: Option<String>,
@@ -312,6 +315,7 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
         gamescope_replace: key!(gamescope_replace or default),
         own_saves: key!(own_saves or default),
         steam_dlc: r.steam_dlc.as_ref().map(|l| l.to_vec()).or_else(|| b.map(|b| b.steam_dlc.clone())).unwrap_or_default(),
+        free_dlc: r.free_dlc.as_ref().map(|l| l.to_vec()).or_else(|| b.map(|b| b.free_dlc.clone())).unwrap_or_default(),
         personal: false,
         timestamp: key!(timestamp),
         ini: key!(ini or default),
@@ -589,6 +593,6 @@ mod tests {
         assert!(db.iter().filter(|r| r.extends.is_some()).all(|r| base_game(r, &db).is_some()));
         // there's nothing to unlock without an emulator
         let emulated = |r: &Recipe| !crate::build::emulator::dlc_lists(r).is_empty();
-        assert!(db.iter().filter(|r| !r.steam_dlc.is_empty()).all(|r| emulated(base_game(r, &db).unwrap_or(r))));
+        assert!(db.iter().filter(|r| !r.steam_dlc.is_empty() || !r.free_dlc.is_empty()).all(|r| emulated(base_game(r, &db).unwrap_or(r))));
     }
 }

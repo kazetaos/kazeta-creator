@@ -1,6 +1,6 @@
 //! Which DLC the Steam emulators (Goldberg and its fork, gbe_fork) report as owned. They report all of it
 //! unless a file next to them lists what's owned, and many games come with the content of DLC sold
-//! separately. So carts with an emulator get that file with an empty list, and DLC carts replace it.
+//! separately. So carts with an emulator get that file, with only the free DLC in it, and DLC carts replace it.
 
 use std::path::Path;
 
@@ -42,6 +42,11 @@ impl DlcList {
     }
 }
 
+/// A game's free DLC. The names are only shown by a few games, if at all
+fn free_dlc(game: &Recipe) -> Vec<(String, String)> {
+    game.free_dlc.iter().map(|id| (id.clone(), "DLC".into())).collect()
+}
+
 /// The lists of the emulators a recipe adds
 pub fn dlc_lists(recipe: &Recipe) -> Vec<DlcList> {
     let mut lists = Vec::new();
@@ -62,12 +67,19 @@ pub fn dlc_lists(recipe: &Recipe) -> Vec<DlcList> {
     lists
 }
 
-/// Adds the empty lists the recipe has none of its own for
+/// Adds the lists the recipe has none of its own for, and its free DLC to them
 pub fn lock_dlc(recipe: &Recipe, cart: &Path) -> Result<(), String> {
-    for list in dlc_lists(recipe) {
+    let (lists, free) = (dlc_lists(recipe), free_dlc(recipe));
+    if lists.is_empty() && !free.is_empty() {
+        return Err(format!("free_dlc: {} has no Steam emulator", recipe.id));
+    }
+    for list in lists {
         let path = cart.join(&list.file);
         if !path.exists() {
-            put(&path, list.empty())?;
+            put(&path, &list.with(list.empty(), &free))?;
+        } else if !free.is_empty() {
+            let text = std::fs::read_to_string(&path).map_err(failed(&path))?;
+            put(&path, &list.with(&text, &free))?;
         }
     }
     Ok(())
@@ -84,7 +96,7 @@ pub fn unlock_dlc(base: &Recipe, cart: &Path, dlc: &[(String, String)]) -> Resul
         let path = cart.join(&list.file);
         let text = if path.exists() { std::fs::read_to_string(&path).map_err(failed(&path))? } else {
             let own = base.sources.iter().rev().find(|s| s.destination.as_deref() == Some(&list.file)).and_then(|s| s.content.clone());
-            own.unwrap_or_else(|| list.empty().into())
+            list.with(&own.unwrap_or_else(|| list.empty().into()), &free_dlc(base))
         };
         put(&path, &list.with(&text, dlc))?;
     }
@@ -117,7 +129,11 @@ mod tests {
   sources:
     - {uri: 'https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/1/artifacts/download', destination: lib/libsteam_api.so}
     - {type: inline, destination: lib/steam_settings/DLC.txt, content: '1=Main'}
-- {name: None, id: none, sources: [{uri: 'steam://x'}]}
+- name: Free
+  id: free
+  free_dlc: [7, 8]
+  sources: [{uri: 'https://gitlab.com/Mr_Goldberg/goldberg_emulator/-/jobs/1/artifacts/download', destination: f/}]
+- {name: None, id: none, free_dlc: 7, sources: [{uri: 'steam://x'}]}
 ").unwrap();
         let files: Vec<String> = dlc_lists(&db[0]).into_iter().map(|l| l.file).collect();
         assert_eq!(files, ["a/b/steam_settings/DLC.txt", "steam_settings/configs.app.ini"]);
@@ -135,7 +151,13 @@ mod tests {
         // the game's own list is kept, also when its cart isn't there
         unlock_dlc(&db[1], &dir, &dlc[..1]).unwrap();
         assert_eq!(read("lib/steam_settings/DLC.txt"), "1=Main\n5=Five\n");
-        assert!(unlock_dlc(&db[2], &dir, &dlc).is_err());
+        // free DLC is in the game's own list, and stays in that of its DLC
+        unlock_dlc(&db[2], &dir, &dlc[..1]).unwrap();
+        assert_eq!(read("f/steam_settings/DLC.txt"), "7=DLC\n8=DLC\n5=Five\n");
+        fs::remove_dir_all(dir.join("f")).unwrap();
+        lock_dlc(&db[2], &dir).unwrap();
+        assert_eq!(read("f/steam_settings/DLC.txt"), "7=DLC\n8=DLC\n");
+        assert!(unlock_dlc(&db[3], &dir, &dlc).is_err() && lock_dlc(&db[3], &dir).is_err());
         fs::remove_dir_all(dir).unwrap();
     }
 }
