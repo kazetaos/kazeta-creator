@@ -13500,7 +13500,7 @@
    id: vampire-survivors
    provider: steam
    platform: linux
-   xxh3sum: 91cf93a93c0a5115
+   xxh3sum: 4ffc0fe283723d6d
    exec: ./VampireSurvivors.exe
    runtime: none
    sources:
