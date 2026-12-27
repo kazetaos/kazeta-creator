@@ -5420,7 +5420,7 @@
 
  - name: "Rocketbirds: Hardboiled Chicken"
    id: rocketbirds
-   xxh3sum: d60942a694d65e56
+   xxh3sum: 3f165480015a79da
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -5460,9 +5460,6 @@
      - type: inline
        destination: lib/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib/steam_settings/DLC.txt
-       content: ""
      - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
        xxh3sum: 694855d80edbaf99
        include:
