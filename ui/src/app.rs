@@ -185,6 +185,8 @@ pub struct App {
     queue: Queue,
     open_log: Option<u64>,
     answer: String,
+    /// The job and question a popup asks about, and since when
+    asking: Option<(u64, String, Instant)>,
     dialog: Option<Dialog>,
     icons: Icons,
     logo: egui::TextureHandle,
@@ -233,6 +235,7 @@ impl App {
             queue,
             open_log: None,
             answer: String::new(),
+            asking: None,
             dialog: None,
             icons: Icons::new(ctx, cache_dir().join("icons")),
             logo: ctx.load_texture("logo", logo, egui::TextureOptions::LINEAR),
@@ -462,7 +465,7 @@ impl App {
         let carts: Option<Vec<(String, String)>> = (self.filter.show == Show::OnMedia)
             .then(|| self.shown_media.iter().flat_map(|(u, files)| files.iter().map(move |f| (u.clone(), f.clone()))).collect());
         let len = carts.as_ref().map_or(self.shown.len(), Vec::len);
-        if self.dialog.is_some() || len == 0 || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
+        if self.dialog.is_some() || self.asking.is_some() || len == 0 || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
             return;
         }
         let at = match &carts {
@@ -910,18 +913,62 @@ impl App {
                 });
             });
         });
-        if let (State::Running, Some(prompt)) = (&state, job.task.prompt()) {
-            ui.horizontal(|ui| {
-                ui.colored_label(WARN, &prompt);
-                answer_field(ui, &mut self.answer, &prompt, &job.task);
-            });
+    }
+
+    /// Asks in a popup what a job's command is waiting for
+    fn ask(&mut self, ctx: &egui::Context) {
+        let waiting = self.queue.jobs.iter().filter(|j| *lock(&j.state) == State::Running && !j.is_play() && !j.task.is_cancelled())
+            .find_map(|j| Some((j.clone(), j.task.prompt()?)));
+        let Some((job, prompt)) = waiting else {
+            self.asking = None;
+            self.answer.clear();
+            return;
+        };
+        let since = match &self.asking {
+            Some((id, asked, since)) if *id == job.id && *asked == prompt => *since,
+            _ => {
+                self.asking = Some((job.id, prompt.clone(), Instant::now()));
+                self.answer.clear();
+                return;
+            }
+        };
+        // output that is only passing by can look like a question
+        if since.elapsed() < Duration::from_millis(500) {
+            return;
         }
+        let steam = match &job.action {
+            Action::Make(r) | Action::Download(r) if r.provider == "steam" => steam_question(&prompt, self.stores.steam_user().as_deref()),
+            _ => None,
+        };
+        let frame = egui::Frame::window(&ctx.global_style()).inner_margin(20.0);
+        egui::Modal::new(egui::Id::unique("question")).frame(frame).show(ctx, |ui| {
+            ui.set_width(440.0);
+            if let Some(question) = &steam {
+                ui.heading("Sign in to Steam");
+                ui.label(format!("Steam asks for this to download {}. It goes to steamcmd, Valve's own download program, which \
+                    keeps the sign-in. Kazeta Creator doesn't store your password.", job.title));
+                ui.add_space(8.0);
+                ui.label(RichText::new(question).strong());
+            } else {
+                ui.heading(&job.title);
+                ui.label(&prompt);
+            }
+            ui.horizontal(|ui| {
+                answer_field(ui, &mut self.answer, &prompt, &job.task);
+                if ui.button("Cancel").clicked() {
+                    job.task.cancel();
+                }
+            });
+        });
     }
 
     // ---- dialogs
 
     fn dialogs(&mut self, ctx: &egui::Context) {
-        let Some(mut dialog) = self.dialog.take() else { return };
+        let Some(mut dialog) = self.dialog.take() else {
+            self.ask(ctx);
+            return;
+        };
         let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_)) { 440.0 } else { 560.0 };
         let frame = egui::Frame::window(&ctx.global_style()).inner_margin(20.0);
         let modal = egui::Modal::new(egui::Id::unique("dialog")).frame(frame).show(ctx, |ui| {
@@ -1053,6 +1100,9 @@ impl App {
         match result {
             None => {
                 let prompt = task.prompt();
+                if let Some(question) = prompt.as_deref().filter(|_| login.store == "steam").and_then(|p| steam_question(p, Some(login.user.trim()))) {
+                    ui.label(RichText::new(question).strong());
+                }
                 ui.horizontal(|ui| {
                     answer_field(ui, &mut login.input, prompt.as_deref().unwrap_or_default(), &task);
                     if ui.button("Cancel").clicked() {
@@ -1413,10 +1463,26 @@ fn describe(recipe: &Recipe) -> String {
     format!("{} ({}, {})", recipe.name, store_title(&recipe.provider), platform_title(&recipe.platform))
 }
 
+/// What steamcmd asks for when it signs in, None if it's something else
+fn steam_question(prompt: &str, user: Option<&str>) -> Option<String> {
+    let prompt = prompt.to_lowercase();
+    let account = user.map(|u| format!(" for the account {u}")).unwrap_or_default();
+    if prompt.contains("password") {
+        Some(format!("Steam password{account}:"))
+    } else if ["steam guard", "two-factor", "code"].iter().any(|t| prompt.contains(t)) {
+        Some(format!("Steam Guard code{account}:"))
+    } else {
+        None
+    }
+}
+
 /// An answer to a command's question, hidden when it asks for a password
 fn answer_field(ui: &mut egui::Ui, text: &mut String, prompt: &str, task: &Task) {
     let secret = prompt.to_lowercase().contains("password");
     let field = ui.add(egui::TextEdit::singleline(text).password(secret).desired_width(300.0));
+    if ui.memory(|m| m.focused().is_none()) {
+        field.request_focus();
+    }
     let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     if (ui.add(primary("Send")).clicked() || enter) && !text.trim().is_empty() {
         task.answer(text.trim());
@@ -1645,6 +1711,14 @@ fn now() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn knows_what_steam_asks() {
+        assert_eq!(steam_question("password:", Some("me")).unwrap(), "Steam password for the account me:");
+        assert_eq!(steam_question("Steam Guard code:", None).unwrap(), "Steam Guard code:");
+        assert_eq!(steam_question("Two-factor code:", None).unwrap(), "Steam Guard code:");
+        assert_eq!(steam_question("Checking:", None), None);
+    }
 
     #[test]
     fn moves_the_selection() {

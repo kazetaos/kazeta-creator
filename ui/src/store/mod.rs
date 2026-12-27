@@ -66,6 +66,11 @@ impl Stores {
         Stores { config: config_dir(), cache: cache_dir(), steamcmd: data_dir().join("steamcmd") }
     }
 
+    /// The Steam account that signed in
+    pub fn steam_user(&self) -> Option<String> {
+        fs::read_to_string(steam::user_file(self)).ok().map(|u| u.trim().to_string()).filter(|u| !u.is_empty())
+    }
+
     pub fn status(&self) -> HashMap<String, Status> {
         STORES.iter().map(|(store, _)| {
             let signed_in = match *store {
