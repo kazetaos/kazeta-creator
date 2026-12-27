@@ -3,13 +3,14 @@
 //! give the same files on every machine.
 //!
 //! This runs as a process of its own (`kazeta-creator __build`), started on a terminal by the UI and the
-//! command line alike: its umask and current directory are the build's, sudo asks for a password once,
+//! command line alike: its umask and current directory are the build's, programs can ask for passwords,
 //! and stopping it cleans up.
 
 mod edit;
 mod glob;
 mod hfs;
 mod msi;
+pub mod root;
 pub mod system;
 
 use std::ffi::OsString;
@@ -29,9 +30,6 @@ use system::{is_mount, remove, set_mode};
 /// to a commit so carts stay reproducible
 const BLIZZARD_COMMIT: &str = "1584cd554583469bd7ddcb9184c5782ea94505d3";
 const BLIZZARD_XXH3: &str = "a14cfa14f79f911d";
-
-/// The command that checks a DLC's files as root
-pub const CHECK_LAYER: &str = "__check-layer";
 
 /// What was made
 #[derive(Serialize, Deserialize)]
@@ -63,12 +61,6 @@ fn run_checked(command: &mut Command) -> Result<(), String> {
 /// Runs a program that can't ask anything
 fn run_unattended(command: &mut Command) -> Result<ExitStatus, String> {
     run(command.stdin(Stdio::null()))
-}
-
-fn as_root<const N: usize>(args: [&std::ffi::OsStr; N]) -> Command {
-    let mut command = Command::new("sudo");
-    command.args(args);
-    command
 }
 
 fn failed(path: &Path) -> impl Fn(std::io::Error) -> String {
@@ -132,6 +124,7 @@ struct Work {
     base: PathBuf,
     overlay_work: PathBuf,
     layer: PathBuf,
+    root: root::Root,
 }
 
 impl Work {
@@ -140,15 +133,14 @@ impl Work {
         Work {
             cart: dir(""), download: dir("_download"), staging: dir("_staging"), tmp: dir("_tmp"),
             base: dir("_base"), overlay_work: dir("_work"), layer: if is_dlc { dir("_layer") } else { dir("") },
+            root: root::Root::new(id),
         }
     }
 
     fn unmount(&self) {
-        for dir in [&self.cart, &self.base] {
-            if is_mount(dir) {
-                // (also after an interruption)
-                let _ = as_root(["umount".as_ref(), "-l".as_ref(), dir.as_ref()]).status();
-            }
+        if is_mount(&self.cart) || is_mount(&self.base) {
+            // (also after an interruption)
+            let _ = self.root.detach();
         }
     }
 
@@ -163,7 +155,7 @@ impl Work {
         let layer = PathBuf::from(format!("{id}_layer"));
         let left = [&self.base, &self.overlay_work, &layer];
         if left.iter().any(|d| fs::symlink_metadata(d).is_ok()) {
-            run_checked(as_root(["rm".as_ref(), "-rf".as_ref()]).args(left))?;
+            self.root.remove()?;
         }
         empty(&self.cart)?;
         empty(&self.tmp)
@@ -174,30 +166,18 @@ impl Work {
             fs::create_dir(dir).map_err(failed(dir))?;
         }
         println!("Mounting the base game {} (needs root)", base_cart.display());
-        run_checked(as_root(["mount", "-t", "erofs", "-o", "ro,loop"].map(AsRef::as_ref)).arg(base_cart).arg(&self.base))
-            .map_err(|_| format!("Failed to mount the base game cart {}", base_cart.display()))?;
-        // as Kazeta mounts carts, but without metacopy, which would leave files in the DLC that need
-        // the game's copy, and without redirect_dir, so renaming a game's directory copies it
-        let mut options = OsString::new();
-        for (name, dir) in [("lowerdir=", &self.base), (",upperdir=", &self.layer), (",workdir=", &self.overlay_work)] {
-            options.push(name);
-            options.push(std::path::absolute(dir).map_err(failed(dir))?);
-        }
-        options.push(",xino=off,metacopy=off,redirect_dir=off,index=off");
-        run_checked(as_root(["mount", "-t", "overlay", "overlay", "-o"].map(AsRef::as_ref)).arg(options).arg(&self.cart))
-            .map_err(|_| "Failed to mount the DLC on top of its base game".into())
+        stop_if_interrupted()?;
+        self.root.mount(base_cart)?;
+        stop_if_interrupted()
     }
 
     /// Unmounts the DLC and checks its files. It only adds and changes the game's files (a changed file is
     /// stored whole): it doesn't delete them (whiteouts), and can't replace a directory, as overlayfs
     /// marks the new one opaque with an extended attribute, and carts have none (`-x -1`)
     fn finish_layer(&self) -> Result<(), String> {
-        run_checked(&mut as_root(["umount".as_ref(), self.cart.as_ref()]))
-            .map_err(|_| "Failed to unmount the DLC, is something still using it?")?;
-        run(&mut as_root(["umount".as_ref(), self.base.as_ref()]))?;
-        let program = std::env::current_exe().map_err(|e| e.to_string())?;
-        run_checked(&mut as_root([program.as_ref(), CHECK_LAYER.as_ref(), self.layer.as_ref()]))
-            .map_err(|_| "the DLC deletes or replaces files of its game".into())
+        stop_if_interrupted()?;
+        self.root.unmount()?;
+        self.root.check()
     }
 }
 
@@ -211,10 +191,9 @@ fn empty(dir: &Path) -> Result<(), String> {
     remove(dir).and_then(|_| fs::create_dir(dir)).map_err(failed(dir))
 }
 
-/// `__check-layer`: run as root, as the opaque attribute is a trusted.* one
-pub fn check_layer(layer: &Path) -> Result<(), String> {
-    let found = system::deletions(layer).map_err(failed(layer))?;
-    if found.is_empty() { Ok(()) } else { Err(format!("DLC can't delete or replace the game's files:\n{}", found.join("\n"))) }
+/// Whether an id has only the characters allowed in one, and `extra`
+fn is_safe_id(id: &str, extra: &str) -> bool {
+    !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || extra.contains(c))
 }
 
 /// Makes a recipe's cart or runtime in kazeta-creator's directory. `legacy` makes the image as was done
@@ -226,10 +205,9 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
         return Err("don't run kazeta-creator as root: carts built as root get different file modes and hashes".into());
     }
     let id = &recipe.id;
-    let is_safe = |extra: &str| !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || extra.contains(c));
     // Kazeta names a game's save data directory by its Id, and only accepts these. Runtimes' ids are only
     // their file name (`windows-2.0.kzr`)
-    if !is_safe(if recipe.is_runtime { "._" } else { "" }) {
+    if !is_safe_id(id, if recipe.is_runtime { "._" } else { "" }) {
         return Err(format!("id '{id}' may only have lower case letters, digits and -"));
     }
     system::set_umask();
@@ -306,7 +284,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     make_image(recipe, timestamp, &work, &image, legacy)?;
     if base.is_some() {
         // overlayfs' work directory belongs to root
-        run_checked(as_root(["rm".as_ref(), "-rf".as_ref()]).args([&work.layer, &work.base, &work.overlay_work]))?;
+        work.root.remove()?;
     }
     for dir in [&work.tmp, &work.cart] {
         remove(dir).map_err(failed(dir))?;

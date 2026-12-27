@@ -50,7 +50,10 @@ pub fn run(args: &[String]) -> i32 {
     let (command, rest) = (args[0].as_str(), &args[1..]);
     let result = match command {
         BUILD => build_one(rest),
-        build::CHECK_LAYER => rest.first().ok_or_else(usage).and_then(|d| build::check_layer(Path::new(d))).map(|_| true),
+        build::root::ROOT => match rest {
+            [dir, id] => build::root::serve(Path::new(dir), id).map(|_| true),
+            _ => Err(usage()),
+        },
         "help" | "-h" | "--help" => {
             print!("{HELP}");
             Ok(true)

@@ -73,7 +73,7 @@ heroic_dir: ~/Games/Heroic
 
 
 ### Create a DLC cart
-DLC is made the same way, with `./kazeta-creator make <dlc id>`. It's built on top of its base game's cart, which is made first if it isn't there (this mounts the base game, so it asks for your sudo password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
+DLC is made the same way, with `./kazeta-creator make <dlc id>`. It's built on top of its base game's cart, which is made first if it isn't there (this mounts the base game, so the system asks for your password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
 
 ### Check a cart against its old hash

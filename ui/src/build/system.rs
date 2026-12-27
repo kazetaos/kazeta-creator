@@ -30,6 +30,14 @@ pub fn catch_interrupts() {
 #[cfg(not(unix))]
 pub fn catch_interrupts() {}
 
+/// Keeps Ctrl+C from ending this program and those it starts
+pub fn ignore_interrupts() {
+    #[cfg(unix)]
+    for signal in [libc::SIGINT, libc::SIGTERM, libc::SIGHUP] {
+        unsafe { libc::signal(signal, libc::SIG_IGN) };
+    }
+}
+
 /// Gives created files and directories the same modes on every machine, so carts get the same hash.
 /// Programs started from here inherit it
 pub fn set_umask() {
