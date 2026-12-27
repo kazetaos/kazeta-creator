@@ -28,7 +28,7 @@
 
  - name: "1 Screen Platformer"
    id: 1-screen-platformer
-   xxh3sum: 5b12cdcf1a76378e
+   xxh3sum: 4e1ce23785b8d38c
    provider: steam
    platform: windows
    exec: 1ScreenPlatformer.exe
@@ -55,9 +55,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "140"
    id: "140"
