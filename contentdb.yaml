@@ -7480,7 +7480,7 @@
 
  - name: "Friday the 13th: Killer Puzzle"
    id: friday-the-13th-killer-puzzle
-   xxh3sum: 3c24a5ce38330ee9
+   xxh3sum: 29915e68980b0b52
    provider: steam
    platform: windows
    exec: F13.exe
@@ -7504,9 +7504,6 @@
      - type: inline
        destination: F13_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: F13_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Frog Detective 1: The Haunted Island"
    id: frog-detective-1
