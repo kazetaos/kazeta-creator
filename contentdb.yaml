@@ -11071,7 +11071,7 @@
    id: sonic-generations
    provider: steam
    platform: windows
-   xxh3sum: 9fd88d06e0293231
+   xxh3sum: 73741c1d73434e1d
    exec: SonicGenerations.exe
    runtime: windows
    gamescope: -w 1920 -h 1080 # the resolution in GraphicsConfig.cfg must be one of the screen's modes
