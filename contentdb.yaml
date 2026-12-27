@@ -12108,7 +12108,7 @@
    steam_app_id: 1059990
    provider: steam
    platform: windows
-   xxh3sum: 55a7e4653252af4d
+   xxh3sum: 6e211f48fdd90cb1
    exec: TromboneChamp.exe
    runtime: windows
    sources:
