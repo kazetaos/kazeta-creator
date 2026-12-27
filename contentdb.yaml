@@ -6043,7 +6043,7 @@
 
  - name: "Steredenn"
    id: steredenn
-   xxh3sum: e04d56517632ccd6
+   xxh3sum: d2457a4f2d4281bb
    provider: steam
    platform: linux
    exec: ./Steredenn.x86_64
@@ -6073,9 +6073,6 @@
      - type: inline
        destination: Steredenn_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Steredenn_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Sunblaze"
    id: sunblaze
