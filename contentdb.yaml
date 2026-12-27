@@ -5895,7 +5895,7 @@
 
  - name: "The Stanley Parable"
    id: the-stanley-parable
-   xxh3sum: f896d53eae2f2a1e
+   xxh3sum: b64ae3bcb7de15fb
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib ./stanley -game thestanleyparable'
@@ -5955,9 +5955,6 @@
      - type: inline
        destination: bin/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/steam_settings/DLC.txt
-       content: ""
 
  - name: "SteamWorld Dig"
    id: steamworld-dig
