@@ -10152,7 +10152,7 @@
    steam_app_id: 400
    provider: steam
    platform: linux
-   xxh3sum: 594811ebb50c915d
+   xxh3sum: f3a4c0095470b65e
    exec: LD_LIBRARY_PATH=lib ./hl2.sh -game portal
    runtime: none
    post: | # Portal's depot lacks the soname files that Half-Life 2's has
