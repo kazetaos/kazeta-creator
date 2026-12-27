@@ -328,6 +328,10 @@ impl App {
             let cart = self.places.made(r)
                 // (a runtime's file has the same name either way)
                 .filter(|p| unverified.as_ref().is_none_or(|u| u.file != *p));
+            if r.personal {
+                // there's no hash to verify it with
+                return Local { cart: unverified.map(|u| u.file), unverified: None, missing: Vec::new() };
+            }
             let unverified = unverified.filter(|u| cart.as_ref().is_none_or(|c| time(c) < time(&u.file)));
             Local { cart, unverified, missing: self.dirs.missing(r) }
         }).collect();
@@ -727,6 +731,9 @@ impl App {
             }
             if let Some(base) = recipes::base_game(recipe, &recipes) {
                 ui.label(format!("DLC for {}: put both carts on the same drive", base.name));
+                if recipe.personal {
+                    ui.add(egui::Label::new("Unlocks the DLC you own on Steam that is in the game's own files. Make it again after buying more.").wrap());
+                }
             }
             let obtainable = has_library(&recipe.provider);
             if let Some(cart) = &local.cart {
@@ -742,6 +749,13 @@ impl App {
             }
             if local.cart.is_some() || local.unverified.is_some() {
                 // nothing to say about its files
+            } else if recipe.personal && !self.signed_in(&recipe.provider) {
+                ui.colored_label(WARN, "Sign in to Steam to see which DLC you own");
+                if ui.button("Sign in…").clicked() {
+                    self.dialog = Some(Dialog::Stores(None));
+                }
+            } else if recipe.personal {
+                ui.label("Not made yet");
             } else if local.missing.is_empty() {
                 ui.label(if recipe.is_runtime { "Not made yet" } else { "Game files are ready" });
             } else if obtainable && game.owns(recipe) {

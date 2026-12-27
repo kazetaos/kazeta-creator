@@ -24,6 +24,8 @@ Usage: kazeta-creator [command]
   (none)                        Open the window
   make <id>...                  Make carts, downloading their games' files if needed. `make` can be left out
       -o, --output DIR            Put them in DIR instead of ~/.local/share/kazeta/content
+      --dlc                       Make the cart that unlocks the DLC you own of these games, for DLC that is
+                                  in the game's own files. It goes on the same drive as the game's cart
       --legacy                    Make the image as before carts were reproducible, to check old hashes
   recipes                       List the recipes, with their ids
   download <id>...              Only download the games' files
@@ -134,6 +136,12 @@ fn find<'a>(id: &str, recipes: &'a [Recipe], prefer: impl Fn(&Recipe) -> bool) -
     }
 }
 
+/// The DLC made for a game that unlocks what's owned
+fn personal_dlc<'a>(game: &Recipe, recipes: &'a [Recipe]) -> Result<&'a Recipe, String> {
+    recipes.iter().find(|r| r.personal && r.extends.as_deref() == Some(&game.full_id()))
+        .ok_or_else(|| format!("{} has no DLC to unlock: its recipe has no steam_dlc", game.name))
+}
+
 fn context(output: Option<PathBuf>, legacy: bool) -> Result<Context, String> {
     let creator = creator_dir()?;
     Ok(Context {
@@ -151,12 +159,16 @@ fn absolute(path: Option<&String>) -> Result<Option<PathBuf>, String> {
 }
 
 fn make(args: &[String]) -> Result<bool, String> {
-    let args = parse(args, &["--legacy"], &["-o", "--output"])?;
+    let args = parse(args, &["--legacy", "--dlc"], &["-o", "--output"])?;
+    let has = |f: &str| args.flags.iter().any(|g| g == f);
     if system::is_root() {
         return Err("don't run kazeta-creator as root: carts built as root get different file modes and hashes".into());
     }
-    let ctx = context(absolute(args.values.get("-o").or(args.values.get("--output")))?, !args.flags.is_empty())?;
-    let chosen = args.rest.iter().map(|id| find(id, &ctx.recipes, |_| false)).collect::<Result<Vec<_>, _>>()?;
+    let ctx = context(absolute(args.values.get("-o").or(args.values.get("--output")))?, has("--legacy"))?;
+    let chosen = args.rest.iter().map(|id| {
+        let recipe = find(id, &ctx.recipes, |_| false)?;
+        if has("--dlc") { personal_dlc(recipe, &ctx.recipes) } else { Ok(recipe) }
+    }).collect::<Result<Vec<_>, String>>()?;
     if chosen.is_empty() {
         return Err(usage());
     }
@@ -204,14 +216,15 @@ fn run_all(ctx: &Context, recipes: Vec<&Recipe>, action: fn(Recipe) -> Action, u
 
 /// `__build <id> <file for the outcome>`, run by `Context::build`
 fn build_one(args: &[String]) -> Result<bool, String> {
-    let args = parse(args, &["--legacy"], &["--output"])?;
+    let args = parse(args, &["--legacy"], &["--output", "--owned"])?;
     let [id, outcome] = &args.rest[..] else { return Err(usage()) };
     system::catch_interrupts();
     let creator = std::env::current_dir().map_err(|e| e.to_string())?;
     let recipes = recipes::load(&creator)?;
     let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
     let places = Places { output: absolute(args.values.get("--output"))?, ..Places::new(creator) };
-    let built = build::build(find(id, &recipes, |_| false)?, &recipes, &places, &dirs, !args.flags.is_empty())?;
+    let owned: Vec<(String, String)> = args.values.get("--owned").map_or(Ok(Vec::new()), |o| serde_json::from_str(o)).map_err(|e| e.to_string())?;
+    let built = build::build(find(id, &recipes, |_| false)?, &recipes, &places, &dirs, !args.flags.is_empty(), &owned)?;
     std::fs::write(outcome, serde_json::to_vec(&built).map_err(|e| e.to_string())?).map_err(|e| format!("{outcome}: {e}"))?;
     Ok(true)
 }

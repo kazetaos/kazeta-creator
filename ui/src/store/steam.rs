@@ -130,6 +130,17 @@ impl Steam<'_> {
         }).collect())
     }
 
+    /// Which of these apps the account has a license for, with their names
+    pub fn owned(&mut self, apps: &[String]) -> Result<Vec<(String, String)>, String> {
+        let licenses = self.licenses()?;
+        let owned: Vec<String> = apps.iter().filter(|a| licenses.contains(a)).cloned().collect();
+        self.fill_in(&owned)?;
+        Ok(owned.into_iter().map(|app| {
+            let name = self.info(&app, "name").to_string();
+            (app, if name.is_empty() { "DLC".into() } else { name })
+        }).collect())
+    }
+
     /// The app installed in a directory (its case doesn't matter, like for Steam on Windows)
     fn app_of(&mut self, recipe: &Recipe, dir: &str) -> Result<Option<String>, String> {
         let known = self.apps.keys().filter(|a| self.info(a, "installdir").eq_ignore_ascii_case(dir)).cloned();

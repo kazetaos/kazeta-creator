@@ -28,7 +28,7 @@ pub fn set_ini(path: &Path, settings: &Pairs<Pairs<String>>) -> Result<(), Strin
     fs::write(path, data.ok_or_else(|| format!("ini: {}: a setting has characters that aren't Latin-1", path.display()))?).map_err(fail)
 }
 
-fn set_ini_text(text: &str, settings: &Pairs<Pairs<String>>) -> String {
+pub fn set_ini_text(text: &str, settings: &Pairs<Pairs<String>>) -> String {
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let mut lines: Vec<String> = text.split(newline).map(str::to_string).collect();
     for (section, values) in settings.iter() {

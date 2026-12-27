@@ -7,6 +7,7 @@
 //! and stopping it cleans up.
 
 mod edit;
+pub mod emulator;
 mod glob;
 mod hfs;
 mod msi;
@@ -199,8 +200,8 @@ fn is_safe_id(id: &str, extra: &str) -> bool {
 /// Makes a recipe's cart or runtime in kazeta-creator's directory. `legacy` makes the image as was done
 /// before d300ea5 ("Make cart builds reproducible across machines"): with extended attributes and the
 /// builder's uid and gid. Its hash is then the one recorded before that change, which shows the content
-/// didn't change before the hash is updated
-pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &SourceDirs, legacy: bool) -> Result<Built, String> {
+/// didn't change before the hash is updated. `owned`: the DLC (id, name) that `personal` DLC unlocks
+pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &SourceDirs, legacy: bool, owned: &[(String, String)]) -> Result<Built, String> {
     if system::is_root() {
         return Err("don't run kazeta-creator as root: carts built as root get different file modes and hashes".into());
     }
@@ -220,18 +221,24 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
             let base = base_game(recipe, recipes).ok_or_else(|| format!("extends: '{extends}' must match one game, add the provider and/or platform, e.g. game-name:steam:linux"))?;
             let hash = base.hash.as_deref()
                 .ok_or_else(|| format!("the base game {} has no xxh3sum; confirm its cart works and record its hash first", base.id))?;
-            let cart = places.made(base).ok_or_else(|| format!("base game cart not found: {}; make it first: kazeta-creator make {}",
-                base.output_name().unwrap_or_default(), base.full_id()))?;
-            println!("Checking base game cart {}", cart.display());
-            check_hash(&cart, hash)?;
-            Some((base, hash, cart))
+            if recipe.personal {
+                // only the game's list of DLC changes, which is known without its cart
+                Some((base, hash, None))
+            } else {
+                let cart = places.made(base).ok_or_else(|| format!("base game cart not found: {}; make it first: kazeta-creator make {}",
+                    base.output_name().unwrap_or_default(), base.full_id()))?;
+                println!("Checking base game cart {}", cart.display());
+                check_hash(&cart, hash)?;
+                Some((base, hash, Some(cart)))
+            }
         }
         None => None,
     };
 
-    let work = Work::new(id, base.is_some());
+    let base_cart = base.as_ref().and_then(|b| b.2.as_ref());
+    let work = Work::new(id, base_cart.is_some());
     work.prepare(id)?;
-    if let Some((_, _, cart)) = &base {
+    if let Some(cart) = base_cart {
         work.mount(cart)?;
     }
     let mut env = recipe.env.clone();
@@ -241,6 +248,15 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     }
     for dir in [&work.download, &work.staging] {
         remove(dir).map_err(failed(dir))?;
+    }
+
+    emulator::lock_dlc(recipe, &work.cart)?;
+    if let Some((game, _, _)) = &base {
+        let own: Vec<(String, String)> = recipe.steam_dlc.iter().map(|id| (id.clone(), recipe.name.clone())).collect();
+        let dlc = if recipe.personal { owned } else { &own };
+        if !dlc.is_empty() {
+            emulator::unlock_dlc(game, &work.cart, dlc)?;
+        }
     }
 
     if !recipe.is_runtime {
@@ -269,7 +285,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
         let file = places.runtime(runtime).ok_or_else(|| format!("making this cart needs the {runtime} runtime in {}", places.runtimes.display()))?;
         run_tricks(tricks, &work.cart, &file)?;
     }
-    if base.is_some() {
+    if base_cart.is_some() {
         work.finish_layer()?;
     }
 
@@ -282,7 +298,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     let image = PathBuf::from(format!("{id}.{}", if recipe.is_runtime { "kzr" } else { "kzp" }));
     remove(&image).map_err(failed(&image))?;
     make_image(recipe, timestamp, &work, &image, legacy)?;
-    if base.is_some() {
+    if base_cart.is_some() {
         // overlayfs' work directory belongs to root
         work.root.remove()?;
     }
@@ -295,6 +311,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     match &recipe.hash {
         Some(_) if verified => println!("OK: xxh3sum matches: {hash}"),
         Some(expected) => println!("WARNING: xxh3sum mismatch: {}\nExpect: {expected}\nActual: {hash}", image.display()),
+        None if recipe.personal => println!("Unlocks {}", owned.iter().map(|d| d.1.as_str()).collect::<Vec<_>>().join(", ")),
         None => println!("WARNING: recipe has no xxh3sum; build not verified: {hash}"),
     }
     // carts name their runtime, so runtimes keep their plain name

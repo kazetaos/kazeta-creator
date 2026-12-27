@@ -32,6 +32,7 @@ struct RawRecipe {
     gamescope: Option<String>,
     gamescope_replace: Option<bool>,
     own_saves: Option<bool>,
+    steam_dlc: Option<List>,
     timestamp: Option<String>,
     ini: Option<Pairs<Pairs<Pairs<String>>>>,
     patches: Option<Pairs<Vec<String>>>,
@@ -170,7 +171,7 @@ impl<'de> Deserialize<'de> for List {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct Recipe {
     pub name: String,
     pub id: String,
@@ -191,6 +192,11 @@ pub struct Recipe {
     pub gamescope_replace: bool,
     /// Whether DLC has save data of its own
     pub own_saves: bool,
+    /// The Steam app ids of the DLC whose content is in the files: a game's own cart keeps it locked, a
+    /// DLC's cart unlocks it. For `personal` DLC, all that can be unlocked
+    pub steam_dlc: Vec<String>,
+    /// DLC made for each game with DLC to unlock (see `personal_dlc`), not a recipe of contentdb.yaml
+    pub personal: bool,
     pub timestamp: Option<String>,
     pub ini: Pairs<Pairs<Pairs<String>>>,
     pub patches: Pairs<Vec<String>>,
@@ -237,7 +243,38 @@ pub fn load(creator: &Path) -> Result<Vec<Recipe>, String> {
 
 pub fn parse(text: &str) -> Result<Vec<Recipe>, String> {
     let raw: Vec<RawRecipe> = serde_yaml_ng::from_str(text).map_err(|e| e.to_string())?;
-    Ok(raw.iter().map(|r| with_base(r, &raw, 0)).collect())
+    let mut all: Vec<Recipe> = raw.iter().map(|r| with_base(r, &raw, 0)).collect();
+    let personal: Vec<Recipe> = all.iter().filter_map(|r| personal_dlc(r, &all)).collect();
+    all.extend(personal);
+    Ok(all)
+}
+
+/// The DLC that unlocks what the user owns of a game's DLC. It isn't in the game's own cart, which is the
+/// same for everyone, and differs between users, so it has no hash.
+/// The list of the DLC on top counts, and Kazeta stacks DLC by file name: this one has all of the game's
+/// DLC and a name that comes last
+fn personal_dlc(game: &Recipe, all: &[Recipe]) -> Option<Recipe> {
+    if game.steam_dlc.is_empty() || game.extends.is_some() || game.is_runtime {
+        return None;
+    }
+    let others = all.iter().filter(|r| base_game(r, all).is_some_and(|b| b.full_id() == game.full_id()));
+    let mut steam_dlc = game.steam_dlc.clone();
+    for id in others.flat_map(|r| &r.steam_dlc) {
+        if !steam_dlc.contains(id) {
+            steam_dlc.push(id.clone());
+        }
+    }
+    Some(Recipe {
+        name: format!("{}: My DLC", game.name),
+        id: format!("zz-{}-dlc", game.id),
+        provider: game.provider.clone(),
+        platform: game.platform.clone(),
+        steam_app_id: None,
+        extends: Some(game.full_id()),
+        steam_dlc,
+        personal: true,
+        ..Recipe::default()
+    })
 }
 
 /// Applies `base`: the recipe's own keys replace the base's, its sources
@@ -274,6 +311,8 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
         gamescope: key!(gamescope),
         gamescope_replace: key!(gamescope_replace or default),
         own_saves: key!(own_saves or default),
+        steam_dlc: r.steam_dlc.as_ref().map(|l| l.to_vec()).or_else(|| b.map(|b| b.steam_dlc.clone())).unwrap_or_default(),
+        personal: false,
         timestamp: key!(timestamp),
         ini: key!(ini or default),
         patches: key!(patches or default),
@@ -514,6 +553,21 @@ mod tests {
     }
 
     #[test]
+    fn makes_personal_dlc() {
+        let db = parse("
+- {name: G, id: g, provider: steam, platform: linux, xxh3sum: a, steam_dlc: [11, 12]}
+- {name: G, id: g, provider: steam, platform: windows}
+- {name: More, id: more, extends: 'g:steam:linux', steam_dlc: 13}
+").unwrap();
+        // only for the game that has some, with that of its DLC recipes too
+        assert_eq!(db.len(), 4);
+        let mine = &db[3];
+        assert!(mine.personal && mine.hash.is_none() && mine.sources.is_empty());
+        assert_eq!((mine.full_id().as_str(), mine.name.as_str(), &mine.steam_dlc[..]), ("zz-g-dlc:steam:linux", "G: My DLC", &["11", "12", "13"].map(String::from)[..]));
+        assert_eq!(base_game(mine, &db).unwrap().full_id(), "g:steam:linux");
+    }
+
+    #[test]
     fn reads_the_settings() {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-settings", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -533,5 +587,8 @@ mod tests {
         assert!(db.len() > 500);
         assert!(db.iter().all(|r| r.is_runtime || (!r.provider.is_empty() && !r.platform.is_empty())));
         assert!(db.iter().filter(|r| r.extends.is_some()).all(|r| base_game(r, &db).is_some()));
+        // there's nothing to unlock without an emulator
+        let emulated = |r: &Recipe| !crate::build::emulator::dlc_lists(r).is_empty();
+        assert!(db.iter().filter(|r| !r.steam_dlc.is_empty()).all(|r| emulated(base_game(r, &db).unwrap_or(r))));
     }
 }

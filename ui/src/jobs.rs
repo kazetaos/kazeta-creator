@@ -224,7 +224,7 @@ impl Context {
                 "Files downloaded".into()
             }
             Action::Make(recipe) => {
-                if let Some(base) = base_game(recipe, &self.recipes) {
+                if let Some(base) = base_game(recipe, &self.recipes).filter(|_| !recipe.personal) {
                     if self.places.made(base).is_none() {
                         task.say(&format!("{} is DLC: making {} first", recipe.name, base.name));
                         if let Some(doubt) = self.make(task, base)?.doubt {
@@ -289,12 +289,13 @@ impl Context {
 
     fn make(&self, task: &Arc<Task>, recipe: &Recipe) -> Result<Made, String> {
         self.download(task, recipe)?;
+        let owned = if recipe.personal { self.owned_dlc(task, recipe)? } else { Vec::new() };
         // what the builder leaves behind when it fails can be as large as the game
         let leftovers: Vec<PathBuf> = ["", "_download", "_staging", "_tmp", ".kzp"].iter()
             .map(|s| self.places.creator.join(format!("{}{}", recipe.id, s)))
             .filter(|p| !p.exists()).collect();
-        let result = self.build(task, recipe);
-        if !matches!(&result, Ok(Made { doubt: None, .. })) && recipe.extends.is_none() {
+        let result = self.build(task, recipe, &owned);
+        if !matches!(&result, Ok(Made { doubt: None, .. })) && (recipe.extends.is_none() || recipe.personal) {
             leftovers.iter().filter(|p| !has_mounts(p)).for_each(|p| {
                 let _ = if p.is_dir() { fs::remove_dir_all(p) } else { fs::remove_file(p) };
             });
@@ -302,7 +303,17 @@ impl Context {
         result
     }
 
-    fn build(&self, task: &Arc<Task>, recipe: &Recipe) -> Result<Made, String> {
+    /// The DLC to unlock: what's in the game's files and on the user's Steam account
+    fn owned_dlc(&self, task: &Task, recipe: &Recipe) -> Result<Vec<(String, String)>, String> {
+        task.say("Asking Steam which DLC you own");
+        let owned = self.stores.owned_dlc(&recipe.steam_dlc)?;
+        if owned.is_empty() {
+            return Err("your Steam account has none of the DLC this can unlock".into());
+        }
+        Ok(owned)
+    }
+
+    fn build(&self, task: &Arc<Task>, recipe: &Recipe, owned: &[(String, String)]) -> Result<Made, String> {
         let outcome = self.places.creator.join(format!("{}.built", recipe.id));
         let _ = fs::remove_file(&outcome);
         let mut command = CommandBuilder::from_argv(self.builder.clone());
@@ -312,6 +323,9 @@ impl Context {
         }
         if let Some(dir) = &self.places.output {
             command.args(["--output".as_ref(), dir.as_os_str()]);
+        }
+        if !owned.is_empty() {
+            command.args(["--owned".to_string(), serde_json::to_string(owned).map_err(|e| e.to_string())?]);
         }
         command.cwd(&self.places.creator);
         let result = task.run_command(command);
@@ -328,7 +342,7 @@ impl Context {
         if let Err(e) = builds::record(&self.places.builds, recipe, &file, (!verified).then_some(&*hash)) {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));
         }
-        let doubt = (!verified).then(|| match recipe.hash {
+        let doubt = (!verified && !recipe.personal).then(|| match recipe.hash {
             Some(_) => "its hash differs from the recipe's, the game's files may be another version".into(),
             None => "the recipe has no hash".into(),
         });

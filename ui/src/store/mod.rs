@@ -97,6 +97,12 @@ impl Stores {
         }
     }
 
+    /// Which of this DLC the Steam account owns, with its names
+    pub fn owned_dlc(&self, ids: &[String]) -> Result<Vec<(String, String)>, String> {
+        let _store = store_lock("steam");
+        steam::Steam::new(self)?.owned(ids)
+    }
+
     /// Signs in, asking for what's needed through the task. `answer` is Steam's user name, or what the
     /// other stores' sign-ins end on, if it's known already. `open` opens a page in the browser
     pub fn login(&self, store: &str, answer: &str, task: &Arc<Task>, open: &dyn Fn(&str)) -> Result<(), String> {

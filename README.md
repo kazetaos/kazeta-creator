@@ -75,6 +75,8 @@ heroic_dir: ~/Games/Heroic
 ### Create a DLC cart
 DLC is made the same way, with `./kazeta-creator make <dlc id>`. It's built on top of its base game's cart, which is made first if it isn't there (this mounts the base game, so the system asks for your password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
+Some Steam games already have the content of DLC in their own files. Their carts keep it locked. For recipes that list such DLC (`steam_dlc`), "My DLC" next to the game, or `./kazeta-creator make --dlc <game id>`, makes a small cart that unlocks the DLC your Steam account owns. Make it again after buying more, and replace the old one on the drive.
+
 
 ### Check a cart against its old hash
 Carts are built reproducibly across machines since commit d300ea5, which changed every cart's hash. `./kazeta-creator make --legacy <id>` makes the image the way it was made before (with extended attributes and the builder's owner), so it can be checked against the hash recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the hash of a normal build.
