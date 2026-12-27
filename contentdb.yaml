@@ -8244,7 +8244,7 @@
 
  - name: "Hyphen"
    id: hyphen
-   xxh3sum: 4c5bfb062bdb03e4
+   xxh3sum: 727b66b072ad7eaa
    provider: steam
    platform: windows
    exec: Hyphen.exe
@@ -8268,11 +8268,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "Ikaruga"
    id: ikaruga
