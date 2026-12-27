@@ -8322,7 +8322,7 @@
    steam_app_id: 395620
    provider: steam
    platform: linux
-   xxh3sum: b7599ceeb8a32399
+   xxh3sum: 02d1e78665de9b6b
    exec: ./ID2.x86_64
    runtime: none
    post: |
