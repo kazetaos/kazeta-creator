@@ -503,7 +503,7 @@
    id: baba-is-you
    provider: steam
    platform: linux
-   xxh3sum: 228c7a8f60358500
+   xxh3sum: f4a40920f6261b9a
    exec: ./bin64/Chowdren
    runtime: none
    patches:
@@ -512,6 +512,12 @@
        # still ran, and it locked a mutex the static destructors had freed. After the game's main loop
        # returns, flush stdio and _exit instead (the saves are written by then)
        - 0x21b655 89ef4889de4883c4085b5de90bce0000662e0f1f840000000000 89ef4889dee811ce000089c331ffe8d8bb5e0089dfe861c35e00
+     Assets.dat:
+       # the main menu shows an ad for the board game's Kickstarter in its top right corner (3 animation
+       # frames, images 3190, 3192 and 3193): make each a 1x1 transparent image
+       - 0x376c90 f000a000000000000000000000f62d0000fa0a00001f000100ff 0100010000000000000000000009000000050000004000000000
+       - 0x379cc0 f000a000000000000000000000062e0000280b00001f000100ff 0100010000000000000000000009000000050000004000000000
+       - 0x37cae0 f000a000000000000000000000322e00003a0b00001f000100ff 0100010000000000000000000009000000050000004000000000
    sources:
      - uri: "steam://Baba Is You"
        exclude:
