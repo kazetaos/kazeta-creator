@@ -2387,7 +2387,7 @@
 
  - name: "Dear Esther: Landmark Edition"
    id: dear-esther-landmark-edition
-   xxh3sum: ae2a3d1072709a5b
+   xxh3sum: 0e882eee65d16307
    provider: steam
    platform: windows
    exec: DearEsther.exe
@@ -2410,9 +2410,6 @@
      - type: inline
        destination: DearEsther_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: DearEsther_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Death Road to Canada"
    id: death-road-to-canada
