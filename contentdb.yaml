@@ -3564,7 +3564,7 @@
 
  - name: "Hidden in Plain Sight"
    id: hidden-in-plain-sight
-   xxh3sum: 2b71461086c2c870
+   xxh3sum: fa1b85027ac6e695
    provider: steam
    platform: linux
    exec: ./HiddenInPlainSight
@@ -3587,9 +3587,6 @@
      - type: inline
        destination: lib64/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: lib64/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Hitman GO: Definitive Edition"
    id: hitman-go
