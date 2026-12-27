@@ -57,6 +57,22 @@ pub struct Source {
     pub skip: List,
     pub features: Option<List>,
     pub gac: Option<String>,
+    /// The Steam branch (beta) to install instead of the current version
+    pub branch: Option<String>,
+}
+
+impl Source {
+    /// The name of the file or directory a URI ends with
+    pub fn name(&self) -> Option<&str> {
+        let (_, path) = self.uri.as_deref()?.split_once("://")?;
+        path.trim_end_matches('/').rsplit('/').next()
+    }
+
+    /// The name it's kept under: a Steam branch is apart from the game's other versions
+    pub fn local_name(&self) -> Option<String> {
+        let name = self.name()?;
+        Some(self.branch.as_ref().map_or(name.into(), |b| format!("{name}@{b}")))
+    }
 }
 
 /// A map in the order it's written, without the duplicates
@@ -344,10 +360,10 @@ impl SourceDirs {
     /// elsewhere, else where it's to be put. None for sources that are downloaded while making the cart
     /// or are already in it
     pub fn path(&self, recipe: &Recipe, source: &Source) -> Option<PathBuf> {
-        let (scheme, path) = source.uri.as_deref()?.split_once("://")?;
-        let name = path.trim_end_matches('/').rsplit('/').next().unwrap_or(path);
+        let (scheme, _) = source.uri.as_deref()?.split_once("://")?;
+        let name = source.local_name()?;
         if let Some(dir) = self.installers.as_ref().filter(|_| scheme == "file") {
-            return Some(dir.join(name));
+            return Some(dir.join(&name));
         }
         let (own, elsewhere) = match scheme {
             "file" => (self.games.join(&recipe.provider), &self.files),
@@ -355,7 +371,7 @@ impl SourceDirs {
             "epic" | "amazon" => (self.games.join(scheme).join(&recipe.platform), &self.heroic),
             _ => return None,
         };
-        let (own, elsewhere) = (own.join(name), elsewhere.join(name));
+        let (own, elsewhere) = (own.join(&name), elsewhere.join(&name));
         let downloadable = scheme != "file" || ["gog", "itch"].contains(&recipe.provider.as_str());
         Some(if is_complete(&own) || (downloadable && !is_complete(&elsewhere)) { own } else { elsewhere })
     }
@@ -481,6 +497,19 @@ mod tests {
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
         fs::remove_file(dir.join("games/steam/linux/140.incomplete")).unwrap();
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(own));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn keeps_steam_branches_apart() {
+        let db = parse(&DB.replace("uri: \"steam://140\"", "uri: \"steam://140\"\n       branch: 1.10")).unwrap();
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-branches", std::process::id()));
+        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        // neither the Steam client's copy nor our own of the current version is the branch
+        fs::create_dir_all(dir.join("steam/140")).unwrap();
+        fs::create_dir_all(dir.join("games/steam/linux/140")).unwrap();
+        assert_eq!(dirs.missing(&db[0]), [dir.join("games/steam/linux/140@1.10")]);
+        assert_eq!(db[0].sources[1].name(), Some("140"));
         fs::remove_dir_all(dir).unwrap();
     }
 

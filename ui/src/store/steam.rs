@@ -147,19 +147,27 @@ impl Steam<'_> {
     /// Installs games with their owned DLC, as the Steam client does
     pub fn install(&mut self, wanted: &Wanted, task: &Arc<Task>) -> Result<(), String> {
         for dir in &wanted.dirs {
-            let name = dir.file_name().unwrap_or_default().to_string_lossy();
-            let app = self.app_of(wanted.recipe, &name)?.ok_or_else(|| format!("No Steam app of the account installs in {name}"))?;
+            let local = dir.file_name().unwrap_or_default().to_string_lossy();
+            let source = wanted.recipe.sources.iter().find(|s| s.local_name().as_deref() == Some(&*local));
+            let name = source.and_then(|s| s.name()).unwrap_or(&local);
+            let branch = source.and_then(|s| s.branch.as_deref());
+            let app = self.app_of(wanted.recipe, name)?.ok_or_else(|| format!("No Steam app of the account installs in {name}"))?;
             // under another name until it's complete: a stopped download continues there the next time
             let mut part = OsString::from(dir);
             part.push(".part");
             let part = PathBuf::from(part);
             fs::create_dir_all(dir.parent().unwrap_or(dir)).map_err(|e| format!("{}: {e}", dir.display()))?;
             let (program, home) = steamcmd(self.stores, task)?;
-            task.say(&format!("Installing Steam app {app} in {}", dir.display()));
+            let version = branch.map(|b| format!(" (branch {b})")).unwrap_or_default();
+            task.say(&format!("Installing Steam app {app}{version} in {}", dir.display()));
             let mut cmd = CommandBuilder::new(program);
             cmd.args(["+@sSteamCmdForcePlatformType", &wanted.recipe.platform, "+force_install_dir"]);
             cmd.arg(&part);
-            cmd.args(["+login", &self.user, "+app_update", &app, "validate", "+quit"]);
+            cmd.args(["+login", &self.user, "+app_update", &app]);
+            if let Some(branch) = branch {
+                cmd.args(["-beta", branch]);
+            }
+            cmd.args(["validate", "+quit"]);
             cmd.env("HOME", home);
             let done = format!("Success! App '{app}' fully installed");
             let result = task.run_command(cmd);
