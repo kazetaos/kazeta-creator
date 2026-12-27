@@ -167,6 +167,13 @@ fn message(what: &str, e: io::Error) -> String {
     if e.kind() == io::ErrorKind::Interrupted { "Cancelled".into() } else { format!("{what}: {e}") }
 }
 
+/// Where carts and runtimes are put on a drive: its root, or kazeta/content and kazeta/runtimes if it
+/// has a kazeta/content directory
+pub fn folders(root: &Path) -> (PathBuf, PathBuf) {
+    let content = root.join("kazeta/content");
+    if content.is_dir() { (content, root.join("kazeta/runtimes")) } else { (root.into(), root.into()) }
+}
+
 /// Copies a file into a folder of the drive, checking it. It gets its name once complete, so Kazeta
 /// never sees half a cart
 pub fn copy(file: &Path, dir: &Path, expected: Option<&str>, progress: &mut dyn FnMut(f32) -> bool) -> Result<PathBuf, String> {
@@ -336,6 +343,22 @@ mod tests {
         let out = copy(&path, &to, Some(&hash), &mut |_| true).unwrap();
         assert!(fs::read(out).unwrap() == data);
         assert_eq!(fs::read_dir(&to).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn uses_the_drives_folders() {
+        let dir = Dir::new("folders");
+        let root = &dir.0;
+        assert_eq!(folders(root), (root.clone(), root.clone()));
+        fs::create_dir_all(root.join("kazeta/runtimes")).unwrap();
+        assert_eq!(folders(root), (root.clone(), root.clone()));
+        fs::remove_dir(root.join("kazeta/runtimes")).unwrap();
+        fs::create_dir(root.join("kazeta/content")).unwrap();
+        let (content, runtimes) = folders(root);
+        assert_eq!((&content, &runtimes), (&root.join("kazeta/content"), &root.join("kazeta/runtimes")));
+        // a missing runtimes directory is made when copying
+        let (path, _, hash) = cart(&dir, 5000);
+        assert_eq!(copy(&path, &runtimes, Some(&hash), &mut |_| true).unwrap(), runtimes.join("game_12345.kzp"));
     }
 
     #[test]

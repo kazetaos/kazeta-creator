@@ -347,10 +347,10 @@ impl Context {
         let root = media::mount(volume)?;
         // the volume again, as its free space is only known once mounted
         let free = media::drives()?.iter().flat_map(|d| &d.volumes).find(|v| v.id == volume.id).and_then(|v| v.free);
-        let content = root.join("kazeta/content");
-        let mut files = vec![(cart, content.clone(), hash)];
+        let (content, runtimes) = media::folders(&root);
+        let mut files = vec![(cart, content, hash)];
         if let Some(r) = runtime {
-            files.push((r, root.join("kazeta/runtimes"), None));
+            files.push((r, runtimes, None));
         }
         let size = |p: &Path| fs::metadata(p).map(|m| m.len()).map_err(|e| format!("{}: {}", p.display(), e));
         let mut sizes = Vec::new();
