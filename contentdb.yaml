@@ -6229,7 +6229,7 @@
 
  - name: "Super Time Force Ultra"
    id: super-time-force-ultra
-   xxh3sum: 68365b9f30434a1e
+   xxh3sum: a3e646989fa3da9f
    provider: steam
    platform: linux
    exec: ./STFU.bin.x86_64
@@ -6262,9 +6262,6 @@
      - type: inline
        destination: lib64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Syder Arcade"
    id: syder-arcade
