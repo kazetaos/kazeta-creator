@@ -2310,7 +2310,7 @@
    id: dead-cells
    steam_app_id: 588650
    free_dlc: 1046440 # Rise of the Giant
-   xxh3sum: aa71ed6134311a84
+   xxh3sum: e0ef318ceb8d013d
    provider: steam
    platform: linux
    exec: ./deadcells.sh
