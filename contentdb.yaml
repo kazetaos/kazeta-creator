@@ -11586,7 +11586,7 @@
 
  - name: "Struggling"
    id: struggling
-   xxh3sum: 55ee58542d20d276
+   xxh3sum: 3634361df51dca01
    provider: steam
    platform: windows
    exec: Struggling.exe
