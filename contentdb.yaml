@@ -4688,12 +4688,23 @@
 
  - name: "Neon Drive"
    id: neon-drive
-   xxh3sum: d15eaa1bf35b96a1
+   xxh3sum: 2390fdbed6219e08
    provider: steam
    platform: linux
    exec: '"./Neon Drive.x86_64"'
    runtime: none
    timestamp: 315532800
+   patches: # remove the ads for Neon Hyperdrive
+     Neon Drive_Data/level0:
+       - "0xe40ac 01 00" # level select: no "wishlist now" machine after the last level (showUnderConstruction)
+       - "0xedfd0 00007042 286b6e4e" # don't play its trailer after 60 idle seconds in the menu (trailerDelay)
+     Neon Drive_Data/sharedassets0.assets:
+       - "0xad876e 01 00" # main menu: hide its button
+       - "0xb88a58 8b2f 3e29" # Extras: down goes to Quit instead
+       - "0xba840c 8b2f 6f26" # Quit: up goes to Extras instead
+       - "0xb37008 00004cc2 00004ac2" # Quit: move up into its place
+   post: | # cut off the trailer (329 MB) at the end of the file, after the menu's sounds
+     truncate -s 7198720 "Neon Drive_Data/sharedassets0.resource"
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/433910/991490c6270ce1d089e1246a9c221ede74c754ff.ico"
        xxh3sum: dcb9822d06041029
