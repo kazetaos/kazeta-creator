@@ -4781,7 +4781,7 @@
 
  - name: "Nimble Quest"
    id: nimble-quest
-   xxh3sum: f1185e9b5ef9764a
+   xxh3sum: bba6e76aaeaeb6a7
    provider: steam
    platform: linux
    exec: ./NimbleQuest-Linux.x86
@@ -4824,9 +4824,6 @@
      - type: inline
        destination: NimbleQuest-Linux_Data/Plugins/x86/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: NimbleQuest-Linux_Data/Plugins/x86/steam_settings/DLC.txt
-       content: ""
 
  - name: "Nuclear Throne"
    id: nuclear-throne
