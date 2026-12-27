@@ -6437,7 +6437,7 @@
 
  - name: "Timberman"
    id: timberman
-   xxh3sum: 4cac3097a48bec7b
+   xxh3sum: 0240c334dfd1cc03
    provider: steam
    platform: linux
    exec: ./Timberman.x86_64
@@ -6467,9 +6467,6 @@
      - type: inline
        destination: Timberman_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Timberman_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "To the Moon"
    id: to-the-moon
