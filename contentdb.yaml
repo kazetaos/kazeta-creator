@@ -6499,7 +6499,7 @@
 
  - name: "Toki Tori"
    id: toki-tori
-   xxh3sum: 413b4bfeca2c5637
+   xxh3sum: 5a391c71237101ca
    provider: steam
    platform: linux
    exec: ./TokiTori.bin.x86_64
@@ -6529,9 +6529,6 @@
      - type: inline
        destination: lib64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Toki Tori 2+"
    id: toki-tori-2
