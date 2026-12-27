@@ -3093,7 +3093,7 @@
 
  - name: "Foul Play"
    id: foul-play
-   xxh3sum: f109a0094277d8ed
+   xxh3sum: 45dafa88df789111
    provider: steam
    platform: linux
    exec: ./foul_play
@@ -3134,9 +3134,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "FRAMED Collection"
    id: framed-collection
