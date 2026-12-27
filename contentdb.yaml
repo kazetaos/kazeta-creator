@@ -3569,7 +3569,7 @@
 
  - name: "Hitman GO: Definitive Edition"
    id: hitman-go
-   xxh3sum: 9414367312b6587f
+   xxh3sum: 87e7b10c38805f5c
    provider: steam
    platform: linux
    exec: ./HitmanGo.x86_64
@@ -3599,9 +3599,6 @@
      - type: inline
        destination: HitmanGo_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: HitmanGo_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Hotline Miami"
    id: hotline-miami
