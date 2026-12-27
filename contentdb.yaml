@@ -9620,7 +9620,7 @@
 
  - name: "Monument Valley"
    id: monument-valley
-   xxh3sum: 69110a7d5af6c9a1
+   xxh3sum: d20160080c965490
    provider: steam
    platform: windows
    exec: '"Monument Valley.exe"'
@@ -9644,11 +9644,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: Monument Valley_Data/Plugins/x86_64/steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "Moonscars"
    id: moonscars
