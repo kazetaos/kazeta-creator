@@ -12832,7 +12832,7 @@
 
  - name: "Warplanes: WW1 Sky Aces"
    id: warplanes-ww1-sky-aces
-   xxh3sum: b56ba6f9b653afb0
+   xxh3sum: a70db31366a4bc0d
    provider: steam
    platform: linux
    exec: ./WW1.x86_64
@@ -12864,9 +12864,6 @@
      - type: inline
        destination: WW1_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: WW1_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Wildfire"
    id: wildfire
