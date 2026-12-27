@@ -7579,7 +7579,7 @@
 
  - name: "Going Under"
    id: going-under
-   xxh3sum: 145a8f6254c2c14d
+   xxh3sum: d79f1546da62bb23
    provider: steam
    platform: windows
    exec: '"Going Under.exe"'
