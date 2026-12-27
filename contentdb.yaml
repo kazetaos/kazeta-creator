@@ -1398,7 +1398,7 @@
 
  - name: "Braid, Anniversary Edition"
    id: braid-anniversary-edition
-   xxh3sum: 5d31640098d25641
+   xxh3sum: 9a80af7cea07a9dc
    provider: steam
    platform: windows
    exec: braid64_d3d11_final.exe
