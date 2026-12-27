@@ -1526,7 +1526,7 @@
 
  - name: "Cake Bash"
    id: cake-bash
-   xxh3sum: 87076b8107107566
+   xxh3sum: 5834973a7157b5d3
    provider: steam
    platform: windows
    exec: CakeBash_Win64_Steam.exe
@@ -1549,9 +1549,6 @@
      - type: inline
        destination: CakeBash_Win64_Steam_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: CakeBash_Win64_Steam_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Calico"
    id: calico
