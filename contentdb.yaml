@@ -217,7 +217,7 @@
 
  - name: "AER Memories of Old"
    id: aer-memories-of-old
-   xxh3sum: 5e7ea2efa5845cd1
+   xxh3sum: 42891cb0ee05d05a
    provider: steam
    platform: linux
    # Unity 5 shows a black picture when the game sets the full screen resolution it already has
@@ -252,9 +252,6 @@
      - type: inline
        destination: AER_Data/Plugins/x86/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: AER_Data/Plugins/x86/steam_settings/DLC.txt
-       content: ""
 
  - name: "Alba: A Wildlife Adventure"
    id: alba-a-wildlife-adventure
