@@ -28,7 +28,7 @@
 
  - name: "1 Screen Platformer"
    id: 1-screen-platformer
-   xxh3sum: 4e1ce23785b8d38c
+   xxh3sum: 5b12cdcf1a76378e
    provider: steam
    platform: windows
    exec: 1ScreenPlatformer.exe
@@ -58,7 +58,7 @@
 
  - name: "140"
    id: "140"
-   xxh3sum: ff780532eda984c1
+   xxh3sum: 80c14ec56a4892ee
    provider: steam
    platform: linux
    # Unity 5 shows a black picture when the game sets the full screen resolution it already has
@@ -217,7 +217,7 @@
 
  - name: "AER Memories of Old"
    id: aer-memories-of-old
-   xxh3sum: 42891cb0ee05d05a
+   xxh3sum: 5e7ea2efa5845cd1
    provider: steam
    platform: linux
    # Unity 5 shows a black picture when the game sets the full screen resolution it already has
@@ -522,7 +522,7 @@
 
  - name: "Bad North: Jotunn Edition"
    id: bad-north-jotunn-edition
-   xxh3sum: 2c584ccf05406fcf
+   xxh3sum: b796ef2085aeb38b
    provider: steam
    platform: windows
    exec: BadNorth.exe
@@ -916,7 +916,7 @@
 
  - name: "BLACKHOLE"
    id: blackhole
-   xxh3sum: c6e61b07496f3a65
+   xxh3sum: 98849f3077ed167d
    provider: steam
    platform: linux
    exec: ./BLACKHOLE
@@ -1523,7 +1523,7 @@
 
  - name: "Cake Bash"
    id: cake-bash
-   xxh3sum: 5834973a7157b5d3
+   xxh3sum: 87076b8107107566
    provider: steam
    platform: windows
    exec: CakeBash_Win64_Steam.exe
@@ -1565,7 +1565,7 @@
 
  - name: "Cannon Brawl"
    id: cannon-brawl
-   xxh3sum: 5929fff4bb078fbe
+   xxh3sum: a14aa79e1631845b
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -1600,6 +1600,9 @@
      - type: inline
        destination: lib/steam_settings/force_account_name.txt
        content: Player
+     - type: inline # the full game is a "DLC" of its demo on Steam; other DLC isn't owned (without this file Goldberg unlocks all)
+       destination: lib/steam_settings/DLC.txt
+       content: "324920=Cannon Brawl - Main Game\n"
 
  - name: "Caravan SandWitch"
    id: caravan-sandwitch
@@ -1995,7 +1998,7 @@
 
  - name: "Crawl"
    id: crawl
-   xxh3sum: 2af514bbb3bffbf6
+   xxh3sum: 82ab32bfee4489ed
    provider: steam
    platform: linux
    exec: ./Crawl.x86_64
@@ -2387,7 +2390,7 @@
 
  - name: "Dear Esther: Landmark Edition"
    id: dear-esther-landmark-edition
-   xxh3sum: 0e882eee65d16307
+   xxh3sum: ae2a3d1072709a5b
    provider: steam
    platform: windows
    exec: DearEsther.exe
@@ -2662,7 +2665,7 @@
 
  - name: "Disgaea 2 PC"
    id: disgaea-2-pc
-   xxh3sum: e452efd61413a4f3
+   xxh3sum: 283dd07c40e9e500
    provider: steam
    platform: linux
    exec: ./Disgaea2SteamOS
@@ -2821,7 +2824,7 @@
 
  - name: "Doom & Destiny"
    id: doom-and-destiny
-   xxh3sum: 6d7312ba45d4ff32
+   xxh3sum: 76b3d7fdd1dab69b
    provider: steam
    platform: windows
    exec: DoomAndDestiny.exe
@@ -2907,7 +2910,7 @@
 
  - name: "EDGE"
    id: edge
-   xxh3sum: c981d53b1dc6f4b4
+   xxh3sum: 168ee54a3185e00f
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib64 ./EDGE.bin.x86_64'
@@ -3093,7 +3096,7 @@
 
  - name: "Foul Play"
    id: foul-play
-   xxh3sum: 45dafa88df789111
+   xxh3sum: f109a0094277d8ed
    provider: steam
    platform: linux
    exec: ./foul_play
@@ -3174,7 +3177,7 @@
 
  - name: "Fury Unleashed"
    id: fury-unleashed
-   xxh3sum: ba49b71486470919
+   xxh3sum: 7aa719654df79217
    provider: steam
    platform: linux
    exec: ./FuryUnleashed.x86_64
@@ -3522,7 +3525,7 @@
 
  - name: "Hidden in Plain Sight"
    id: hidden-in-plain-sight
-   xxh3sum: fa1b85027ac6e695
+   xxh3sum: 2b71461086c2c870
    provider: steam
    platform: linux
    exec: ./HiddenInPlainSight
@@ -3548,7 +3551,7 @@
 
  - name: "Hitman GO: Definitive Edition"
    id: hitman-go
-   xxh3sum: 87e7b10c38805f5c
+   xxh3sum: 9414367312b6587f
    provider: steam
    platform: linux
    exec: ./HitmanGo.x86_64
@@ -3612,7 +3615,7 @@
 
  - name: "Hue"
    id: hue
-   xxh3sum: 706ee48d3f479ed0
+   xxh3sum: e6059893449d8e7e
    provider: steam
    platform: linux
    # Unity 5 shows a blank picture when the game sets the full screen resolution it already has
@@ -3741,7 +3744,7 @@
 
  - name: "Insanely Twisted Shadow Planet"
    id: insanely-twisted-shadow-planet
-   xxh3sum: 0162f5aa6f5d723e
+   xxh3sum: c44f98010c4276d3
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -4140,7 +4143,7 @@
 
  - name: "Little Racers STREET"
    id: little-racers-street
-   xxh3sum: ee31b4a2adfa58dd
+   xxh3sum: 8fa7921c7f0c8c47
    provider: steam
    platform: linux
    exec: ./LittleRacersStreet
@@ -4172,7 +4175,7 @@
 
  - name: "Long Live The Queen"
    id: long-live-the-queen
-   xxh3sum: 59280b1694a4c457
+   xxh3sum: bc3c8876167f59c7
    provider: steam
    platform: linux
    exec: ./LongLiveTheQueen.sh
@@ -4571,7 +4574,7 @@
 
  - name: "Moonlighter"
    id: moonlighter
-   xxh3sum: f0d4c1576bd65651
+   xxh3sum: 98caf6f01ea53ce7
    provider: steam
    platform: linux
    exec: ./Moonlighter.x86_64
@@ -4724,7 +4727,7 @@
 
  - name: "Nimble Quest"
    id: nimble-quest
-   xxh3sum: bba6e76aaeaeb6a7
+   xxh3sum: f1185e9b5ef9764a
    provider: steam
    platform: linux
    exec: ./NimbleQuest-Linux.x86
@@ -4884,7 +4887,7 @@
 
  - name: "Organ Trail: Director's Cut"
    id: organ-trail
-   xxh3sum: b3ede915429b7ec4
+   xxh3sum: 6bae7443fee7d433
    provider: steam
    platform: linux
    exec: LD_LIBRARY_PATH=libs ./OrganTrailLinux
@@ -4927,7 +4930,7 @@
 
  - name: "Outland"
    id: outland
-   xxh3sum: 159b466c6f0edf81
+   xxh3sum: 3a6c189ff516e6b6
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib ./Outland.bin.x86'
@@ -5235,7 +5238,7 @@
 
  - name: "Race The Sun"
    id: race-the-sun
-   xxh3sum: b38c6b47d6bf4e89
+   xxh3sum: fd091b5bb7decdcd
    provider: steam
    platform: linux
    exec: ./RaceTheSun.x86_64
@@ -5351,7 +5354,7 @@
 
  - name: "Robot Roller-Derby Disco Dodgeball"
    id: robot-roller-derby-disco-dodgeball
-   xxh3sum: a78cdac6b6c5ef54
+   xxh3sum: 4741edd267864406
    provider: steam
    platform: linux
    exec: './"Disco Dodgeball"'
@@ -5375,7 +5378,7 @@
 
  - name: "Rocketbirds: Hardboiled Chicken"
    id: rocketbirds
-   xxh3sum: 3f165480015a79da
+   xxh3sum: d60942a694d65e56
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -5518,7 +5521,7 @@
 
  - name: "Shank"
    id: shank
-   xxh3sum: 8bf813b3a98878ac
+   xxh3sum: 073774461c5dfd7a
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -5711,7 +5714,7 @@
 
  - name: "Sky Force Anniversary"
    id: sky-force-anniversary
-   xxh3sum: 363faffb76247a05
+   xxh3sum: 12ca1ba08a44ae5d
    provider: steam
    platform: linux
    exec: LD_LIBRARY_PATH=libs ./"Sky Force Anniversary.x86_64"
@@ -5858,7 +5861,7 @@
 
  - name: "SpeedRunners"
    id: speedrunners
-   xxh3sum: 0f891188e4307655
+   xxh3sum: 2d64547a2f996ab7
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib64 ./SpeedRunners.bin.x86_64'
@@ -5889,7 +5892,7 @@
 
  - name: "The Stanley Parable"
    id: the-stanley-parable
-   xxh3sum: b64ae3bcb7de15fb
+   xxh3sum: f896d53eae2f2a1e
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib ./stanley -game thestanleyparable'
@@ -6004,7 +6007,7 @@
 
  - name: "Steredenn"
    id: steredenn
-   xxh3sum: d2457a4f2d4281bb
+   xxh3sum: e04d56517632ccd6
    provider: steam
    platform: linux
    exec: ./Steredenn.x86_64
@@ -6066,7 +6069,7 @@
 
  - name: "Sundered: Eldritch Edition"
    id: sundered-eldritch-edition
-   xxh3sum: 6dafd40bda2c7133
+   xxh3sum: 82b055909594422d
    provider: steam
    platform: linux
    exec: ./Sundered.x86_64
@@ -6125,7 +6128,7 @@
 
  - name: "Super Hexagon"
    id: super-hexagon
-   xxh3sum: 5c5e6ea32eb07356
+   xxh3sum: 54a5c9500651fa3c
    provider: steam
    platform: linux
    exec: ./SuperHexagon
@@ -6175,7 +6178,7 @@
 
  - name: "Super Time Force Ultra"
    id: super-time-force-ultra
-   xxh3sum: a3e646989fa3da9f
+   xxh3sum: 68365b9f30434a1e
    provider: steam
    platform: linux
    exec: ./STFU.bin.x86_64
@@ -6241,7 +6244,7 @@
 
  - name: "Terminator 2D: NO FATE"
    id: terminator-2d-no-fate
-   xxh3sum: 70fc0710119be8fc
+   xxh3sum: f47167df64181ddc
    provider: steam
    platform: linux
    exec: '"./Terminator 2D NO FATE"'
@@ -6265,7 +6268,7 @@
 
  - name: "Teslagrad"
    id: teslagrad
-   xxh3sum: dc22dbb728d6b59d
+   xxh3sum: 3c4bfcaf5da750c7
    provider: steam
    platform: linux
    exec: ./Teslagrad
@@ -6335,7 +6338,7 @@
 
  - name: "Timberman"
    id: timberman
-   xxh3sum: 0240c334dfd1cc03
+   xxh3sum: 4cac3097a48bec7b
    provider: steam
    platform: linux
    exec: ./Timberman.x86_64
@@ -6406,7 +6409,7 @@
 
  - name: "Toki Tori"
    id: toki-tori
-   xxh3sum: 5a391c71237101ca
+   xxh3sum: 413b4bfeca2c5637
    provider: steam
    platform: linux
    exec: ./TokiTori.bin.x86_64
@@ -6439,7 +6442,7 @@
 
  - name: "Toki Tori 2+"
    id: toki-tori-2
-   xxh3sum: 4153f47c554771ca
+   xxh3sum: d3620ab107d1200a
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib64 ./TokiTori2.bin.x86_64'
@@ -6499,7 +6502,7 @@
 
  - name: "TowerFall Ascension"
    id: towerfall-ascension
-   xxh3sum: e1a154f9bc049ed1
+   xxh3sum: 0230fb574109e23d
    provider: steam
    platform: linux
    exec: ./TowerFall.bin.x86_64
@@ -6904,7 +6907,7 @@
 
  - name: "Etherborn"
    id: etherborn
-   xxh3sum: e9b4ee79a17a8ace
+   xxh3sum: 62143022f0a8dfb8
    provider: steam
    platform: windows
    exec: Etherborn/Etherborn.exe
@@ -7402,7 +7405,7 @@
 
  - name: "Friday the 13th: Killer Puzzle"
    id: friday-the-13th-killer-puzzle
-   xxh3sum: 29915e68980b0b52
+   xxh3sum: 3c24a5ce38330ee9
    provider: steam
    platform: windows
    exec: F13.exe
@@ -7429,7 +7432,7 @@
 
  - name: "Frog Detective 1: The Haunted Island"
    id: frog-detective-1
-   xxh3sum: d4f483d60edaf7e9
+   xxh3sum: 6b9f808b4a2d9353
    provider: steam
    platform: windows
    exec: The_Haunted_Island.exe
@@ -7456,7 +7459,7 @@
 
  - name: "Frog Detective 2: The Case of the Invisible Wizard"
    id: frog-detective-2
-   xxh3sum: 6595f9edc6eb6a57
+   xxh3sum: 1f0f67f3f6e82672
    provider: steam
    platform: windows
    exec: Frog_Detective_2.exe
@@ -8193,7 +8196,7 @@
 
  - name: "Hyphen"
    id: hyphen
-   xxh3sum: 727b66b072ad7eaa
+   xxh3sum: 4c5bfb062bdb03e4
    provider: steam
    platform: windows
    exec: Hyphen.exe
@@ -8220,7 +8223,7 @@
 
  - name: "Ikaruga"
    id: ikaruga
-   xxh3sum: fc378b3a5be771be
+   xxh3sum: 7de24c098bed65ea
    provider: steam
    platform: windows
    exec: game.exe
@@ -8465,7 +8468,7 @@
 
  - name: "Katana ZERO"
    id: katana-zero
-   xxh3sum: 96ed003495995226
+   xxh3sum: 735aef9a828c0691
    provider: steam
    platform: windows
    exec: '"Katana ZERO.exe"'
@@ -9117,7 +9120,7 @@
 
  - name: "LUMINES REMASTERED"
    id: lumines-remastered
-   xxh3sum: 20016e4b3401a178
+   xxh3sum: 1ec7791a5212f110
    provider: steam
    platform: windows
    exec: Lumines-remastered.exe
@@ -9528,7 +9531,7 @@
 
  - name: "Monument Valley"
    id: monument-valley
-   xxh3sum: d20160080c965490
+   xxh3sum: 69110a7d5af6c9a1
    provider: steam
    platform: windows
    exec: '"Monument Valley.exe"'
@@ -9606,7 +9609,7 @@
 
  - name: "Moving Out"
    id: moving-out
-   xxh3sum: bb68b17ce3e749c8
+   xxh3sum: d8239f23bae3df8b
    provider: steam
    platform: windows
    exec: MovingOut.exe
@@ -9751,7 +9754,7 @@
 
  - name: "Neon Abyss"
    id: neon-abyss
-   xxh3sum: 4b97f1d59f3f9b90
+   xxh3sum: 1c87de4a146788d4
    provider: steam
    platform: windows
    exec: NeonAbyss.exe
@@ -10185,7 +10188,7 @@
 
  - name: "Placid Plastic Duck Simulator"
    id: placid-plastic-duck-simulator
-   xxh3sum: 8a4b539379d32d07
+   xxh3sum: 0926ca44c1312458
    provider: steam
    platform: windows
    exec: '"Placid Plastic Duck Simulator.exe"'
@@ -12136,7 +12139,7 @@
 
  - name: "Townsmen - A Kingdom Rebuilt"
    id: townsmen-a-kingdom-rebuilt
-   xxh3sum: 99cdaf4187367383
+   xxh3sum: b8cfba3d4ac78b0e
    provider: steam
    platform: windows
    exec: TownsmenRebuilt.exe
@@ -12534,7 +12537,7 @@
 
  - name: "Volgarr the Viking"
    id: volgarr-the-viking
-   xxh3sum: cd16681c725b600a
+   xxh3sum: e83eac14db339c55
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=. ./Volgarr'
@@ -12701,7 +12704,7 @@
 
  - name: "Warplanes: WW1 Sky Aces"
    id: warplanes-ww1-sky-aces
-   xxh3sum: a70db31366a4bc0d
+   xxh3sum: b56ba6f9b653afb0
    provider: steam
    platform: linux
    exec: ./WW1.x86_64
@@ -12736,7 +12739,7 @@
 
  - name: "Wildfire"
    id: wildfire
-   xxh3sum: c87bf95b842a1bf8
+   xxh3sum: 8537649c77a3a69f
    provider: steam
    platform: windows
    exec: wildfire.exe
@@ -13541,7 +13544,7 @@
 
  - name: "Wizard of Legend"
    id: wizard-of-legend
-   xxh3sum: 9a6a1d88fa479331
+   xxh3sum: 8fa8aff044f69beb
    provider: steam
    platform: linux
    exec: ./WizardOfLegend.x86_64
@@ -13903,7 +13906,7 @@
 
  - name: "Ziggurat"
    id: ziggurat
-   xxh3sum: ec2d4e87d927b371
+   xxh3sum: 2b98f9a6f4059302
    provider: steam
    platform: linux
    exec: LD_LIBRARY_PATH=libs:Ziggurat_Data/Plugins/x86_64 ./Ziggurat.x86_64
