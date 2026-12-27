@@ -6580,7 +6580,7 @@
 
  - name: "TowerFall Ascension"
    id: towerfall-ascension
-   xxh3sum: 0230fb574109e23d
+   xxh3sum: e1a154f9bc049ed1
    provider: steam
    platform: linux
    exec: ./TowerFall.bin.x86_64
@@ -6609,9 +6609,6 @@
      - type: inline
        destination: lib64/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: lib64/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Train Valley 2"
    id: train-valley-2
