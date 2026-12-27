@@ -119,22 +119,41 @@ impl Gog {
         let titles: Vec<String> = products.iter().map(|p| norm(text(p, "title"))).collect();
         let mut found = HashMap::new();
         for i in match_titles(&recipe.name, &titles) {
-            let product = self.get(&format!("https://api.gog.com/products/{}?expand=downloads", id_text(&products[i]["id"])))?;
-            let installers = product["downloads"]["installers"].as_array().into_iter().flatten()
-                .filter(|inst| text(inst, "os") == recipe.platform);
-            for file in installers.flat_map(|inst| inst["files"].as_array().into_iter().flatten()) {
-                if task.is_cancelled() {
-                    return Err("Cancelled".into());
-                }
-                let link = text(file, "downlink");
-                found.entry(self.name(link)?).or_insert(link.to_string());
+            let product = self.get(&format!("https://api.gog.com/products/{}?expand=downloads,expanded_dlcs", id_text(&products[i]["id"])))?;
+            self.add_installers(&product, recipe, task, &mut found)?;
+            if names.iter().all(|n| found.contains_key(n)) {
+                break;
             }
-            let _ = write_private(&self.names_file, &serde_json::to_string_pretty(&*self.names.borrow()).unwrap_or_default());
+            // DLC has installers of its own, and isn't among the library's products
+            let dlcs = product["expanded_dlcs"].as_array().map_or(&[][..], Vec::as_slice);
+            if dlcs.is_empty() {
+                continue;
+            }
+            let owned = self.get("https://embed.gog.com/user/data/games")?;
+            let owned: Vec<String> = owned["owned"].as_array().into_iter().flatten().map(id_text).collect();
+            for dlc in dlcs.iter().filter(|d| owned.contains(&id_text(&d["id"]))) {
+                self.add_installers(dlc, recipe, task, &mut found)?;
+            }
             if names.iter().all(|n| found.contains_key(n)) {
                 break;
             }
         }
         Ok(found)
+    }
+
+    /// Adds the installers of a product for the recipe's platform to `found`
+    fn add_installers(&self, product: &Value, recipe: &Recipe, task: &Task, found: &mut HashMap<String, String>) -> Result<(), String> {
+        let installers = product["downloads"]["installers"].as_array().into_iter().flatten()
+            .filter(|inst| text(inst, "os") == recipe.platform);
+        for file in installers.flat_map(|inst| inst["files"].as_array().into_iter().flatten()) {
+            if task.is_cancelled() {
+                return Err("Cancelled".into());
+            }
+            let link = text(file, "downlink");
+            found.entry(self.name(link)?).or_insert(link.to_string());
+        }
+        let _ = write_private(&self.names_file, &serde_json::to_string_pretty(&*self.names.borrow()).unwrap_or_default());
+        Ok(())
     }
 
     fn name(&self, link: &str) -> Result<String, String> {
