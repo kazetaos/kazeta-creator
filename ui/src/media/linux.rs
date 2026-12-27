@@ -141,6 +141,7 @@ fn find_drive(objects: &Objects, path: &str, interfaces: &HashMap<String, Props>
         let mount = mounts.into_iter().next();
         volumes.push(Volume {
             id: p.clone(),
+            uuid: text(b, "IdUUID"),
             label: text(b, "IdLabel"),
             fs: text(b, "IdType"),
             size: number(b, "Size"),

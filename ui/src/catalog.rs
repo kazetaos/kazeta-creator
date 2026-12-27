@@ -150,6 +150,8 @@ pub enum Show {
     All,
     WithRecipe,
     Carts,
+    /// Carts written to drives, which the interface lists by drive instead of by game
+    OnMedia,
     Runtimes,
 }
 
@@ -162,8 +164,8 @@ pub struct Filter {
 }
 
 impl Filter {
-    /// `has_cart`: whether a cart of the game has been made
-    pub fn matches(&self, game: &Game, recipes: &[Recipe], has_cart: impl Fn(&Game) -> bool) -> bool {
+    /// `has_cart`: whether a cart of the recipe has been made
+    pub fn matches(&self, game: &Game, recipes: &[Recipe], has_cart: impl Fn(usize) -> bool) -> bool {
         if game.is_runtime != (self.show == Show::Runtimes) {
             return false;
         }
@@ -172,7 +174,8 @@ impl Filter {
             Show::All => self.store.is_empty() || game.recipes.iter().any(|r| recipe_of_store(&r))
                 || game.owned.iter().any(|o| o.store == self.store),
             Show::WithRecipe => game.recipes.iter().any(|r| recipe_of_store(&r)),
-            Show::Carts => game.recipes.iter().any(|r| recipe_of_store(&r)) && has_cart(game),
+            Show::Carts => game.recipes.iter().any(|r| recipe_of_store(&r) && has_cart(*r)),
+            Show::OnMedia => false,
             Show::Runtimes => true,
         };
         // of the games with recipes, those owned where the recipe takes the game from
@@ -241,7 +244,7 @@ mod tests {
         let (recipes, games) = setup();
         let count = |show, owned_only, store: &str, search: &str| {
             let f = Filter { show, owned_only, store: store.into(), search: search.into() };
-            games.iter().filter(|g| f.matches(g, &recipes, |g| g.title == "Celeste")).count()
+            games.iter().filter(|g| f.matches(g, &recipes, |r| r == 1)).count()
         };
         assert_eq!(count(Show::All, false, "", ""), 7);
         assert_eq!(count(Show::WithRecipe, false, "", ""), 2);

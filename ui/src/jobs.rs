@@ -14,6 +14,7 @@ use portable_pty::CommandBuilder;
 use crate::build::Built;
 use crate::builds;
 use crate::catalog::{has_library, store_title};
+use crate::collection::{Collection, FLASHED, Written, volume_name};
 use crate::command::{Task, lock};
 use crate::media::{self, Drive, Volume};
 use crate::places::Places;
@@ -31,9 +32,9 @@ pub enum Action {
     /// Make a recipe's cart, getting its files first if needed
     Make(Recipe),
     /// Copy a cart to a file system on a drive, with its runtime if given
-    Copy { cart: PathBuf, hash: Option<String>, runtime: Option<PathBuf>, drive: Drive, volume: String, eject: bool },
+    Copy { recipe: Recipe, cart: PathBuf, hash: Option<String>, runtime: Option<PathBuf>, drive: Drive, volume: String, eject: bool },
     /// Write a cart over a whole drive
-    Flash { cart: PathBuf, hash: Option<String>, drive: Drive },
+    Flash { recipe: Recipe, cart: PathBuf, hash: Option<String>, drive: Drive },
     /// Check the carts on a drive's file system, or the cart flashed there
     Verify { drive: Drive, volume: String, eject: bool },
     /// Play a recipe's cart
@@ -238,8 +239,8 @@ impl Context {
                 }
                 format!("Made {}", made.file.display())
             }
-            Action::Copy { cart, hash, runtime, drive, volume, eject } => {
-                self.copy(task, cart, hash.as_deref(), runtime.as_deref(), drive, volume)?;
+            Action::Copy { recipe, cart, hash, runtime, drive, volume, eject } => {
+                self.copy(task, recipe, cart, hash.as_deref(), runtime.as_deref(), drive, volume)?;
                 if *eject {
                     media::eject(drive).map_err(|e| format!("Copied, but the drive isn't safe to remove yet: {e}"))?;
                     format!("Copied to {}, which can be removed", drive.name)
@@ -249,14 +250,23 @@ impl Context {
             }
             Action::Verify { drive, volume, eject } => return self.verify(task, drive, volume, *eject),
             Action::Play { cart, recipe } => return play::play(task, cart, recipe, &self.recipes, &self.places),
-            Action::Flash { cart, hash, drive } => {
+            Action::Flash { recipe, cart, hash, drive } => {
                 task.say(&format!("Writing {} over {} ({})", cart.display(), drive.name, drive.device));
+                // what's on it is gone once writing starts, even if that fails
+                let before: Vec<String> = media::drives()?.into_iter().filter(|d| d.id == drive.id)
+                    .flat_map(|d| d.volumes).map(|v| v.uuid).collect();
                 let device = media::open_for_flash(drive)?;
-                media::flash(cart, device, drive.size, hash.as_deref(), &mut |p| {
+                self.record(task, |c| c.erase(before.iter().map(String::as_str)));
+                let hash = media::flash(cart, device, drive.size, hash.as_deref(), &mut |p| {
                     *lock(&task.progress) = Some(p);
                     !task.is_cancelled()
                 })?;
                 task.say("Written and checked");
+                if let Some(uuid) = fs::File::open(cart).ok().and_then(|mut f| media::image_uuid(&mut f)) {
+                    self.record(task, |c| c.add(&uuid, &drive.name, drive.size, vec![
+                        Written { path: FLASHED.into(), recipe: Some(recipe), name: String::new(), hash, runtime: None },
+                    ]));
+                }
                 format!("Written to {}, which can be removed", drive.name)
             }
         };
@@ -328,21 +338,28 @@ impl Context {
     fn verify(&self, task: &Task, drive: &Drive, volume: &str, eject: bool) -> Result<State, String> {
         let volume = volume_now(drive, volume)?;
         let checker = Checker { task, places: &self.places, recipes: &self.recipes, builds: builds::Builds::load(&self.places.builds) };
+        let mut root = None;
         let results = if volume.is_cart() {
             let mut device = media::open_for_read(drive, &volume)?;
-            checker.flashed(&mut device, volume.size).map(|v| vec![("the flashed cart".to_string(), v)])
+            checker.flashed(&mut device, volume.size).map(|c| vec![c])
         } else {
-            checker.files(&media::mount(&volume)?)
+            checker.files(root.insert(media::mount(&volume)?))
         };
         // a drive that was pulled out reads like a damaged one
         volume_now(drive, &volume.id)?;
+        if let Ok(found) = &results && !volume.uuid.is_empty() {
+            self.record(task, |c| {
+                c.check(&volume.uuid, &volume_name(&volume, &drive.name), if volume.is_cart() { drive.size } else { volume.size }, found,
+                    &self.recipes, &checker.builds, |r| runtime_on(root.as_deref()?, r));
+            });
+        }
         if eject && let Err(e) = media::eject(drive) {
             task.say(&format!("The drive isn't safe to remove yet: {e}"));
         }
         verify::summary(&results?)
     }
 
-    fn copy(&self, task: &Task, cart: &Path, hash: Option<&str>, runtime: Option<&Path>, drive: &Drive, volume: &str) -> Result<(), String> {
+    fn copy(&self, task: &Task, recipe: &Recipe, cart: &Path, hash: Option<&str>, runtime: Option<&Path>, drive: &Drive, volume: &str) -> Result<(), String> {
         let volume = &volume_now(drive, volume)?;
         let root = media::mount(volume)?;
         // the volume again, as its free space is only known once mounted
@@ -366,17 +383,52 @@ impl Context {
             return Err(format!("Not enough space: {} needed, {} free", media::size_text(total), media::size_text(free.unwrap_or(0))));
         }
         let mut before = 0;
+        let mut copied = Vec::new();
         for ((file, dir, hash), size) in files.iter().zip(&sizes) {
             task.say(&format!("Copying {} to {}", file.display(), dir.display()));
-            media::copy(file, dir, *hash, &mut |p| {
+            copied.push(media::copy(file, dir, *hash, &mut |p| {
                 *lock(&task.progress) = Some((before as f32 + p * *size as f32) / total.max(1) as f32);
                 !task.is_cancelled()
-            })?;
+            })?);
             before += size;
         }
         task.say("Copied and checked");
+        if volume.uuid.is_empty() {
+            task.say("This drive has no UUID to know it by, so what's on it isn't recorded");
+            return Ok(());
+        }
+        let written = copied.into_iter().enumerate().map(|(i, (path, hash))| {
+            let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let runtime_id = name.strip_suffix(".kzr").unwrap_or(&name);
+            Written {
+                path: path.strip_prefix(&root).unwrap_or(&path).to_string_lossy().into_owned(),
+                recipe: if i == 0 { Some(recipe) } else { self.recipes.iter().find(|r| r.is_runtime && r.id == runtime_id) },
+                runtime: if i == 0 { runtime_on(&root, recipe) } else { None },
+                name, hash,
+            }
+        }).collect();
+        self.record(task, |c| {
+            c.add(&volume.uuid, &volume_name(volume, &drive.name), volume.size, written);
+            // files may have been deleted from the drive since the last time
+            if let Some(m) = c.media.get_mut(&volume.uuid) {
+                m.files.retain(|path, _| root.join(path).is_file());
+            }
+        });
         Ok(())
     }
+
+    /// Records what a drive holds. The drive is fine if that fails, so it's only said
+    fn record(&self, task: &Task, change: impl FnOnce(&mut Collection)) {
+        if let Err(e) = Collection::update(&self.places.collection, change) {
+            task.say(&format!("Can't record what's on the drive: {e}"));
+        }
+    }
+}
+
+/// The file on a drive that has the runtime a recipe needs
+fn runtime_on(root: &Path, recipe: &Recipe) -> Option<String> {
+    let file = media::runtimes_on(root, recipe.runtime.as_ref()?).pop()?;
+    Some(file.file_name()?.to_string_lossy().into_owned())
 }
 
 /// The volume as it is now, if the drive is still the one that was chosen
@@ -416,7 +468,7 @@ mod tests {
     }
 
     fn places(dir: &Path) -> Places {
-        Places { creator: dir.into(), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("builds.json"), output: None }
+        Places { creator: dir.into(), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("builds.json"), collection: dir.join("media.json"), output: None }
     }
 
     fn run(dir: &Path, yaml: &str, make: usize) -> State {

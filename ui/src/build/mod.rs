@@ -585,7 +585,8 @@ fn run_winetricks(tricks: &str, target: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn image_uuid(id: &str) -> String {
+/// The UUID of the images made for a recipe id
+pub fn image_uuid(id: &str) -> String {
     uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_DNS, format!("org.kazeta.{id}").as_bytes()).to_string()
 }
 

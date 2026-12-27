@@ -20,6 +20,8 @@ pub fn drives() -> Result<Vec<Drive>, String> {
             size: d.total_space(),
             volumes: vec![Volume {
                 id,
+                // TODO: the volume serial number; what's written isn't recorded without one
+                uuid: String::new(),
                 label,
                 fs: d.file_system().to_string_lossy().into_owned(),
                 size: d.total_space(),

@@ -17,6 +17,8 @@ pub struct Places {
     pub runtimes: PathBuf,
     /// Where unverified carts are recorded
     pub builds: PathBuf,
+    /// Where what was written to drives is recorded
+    pub collection: PathBuf,
     /// Where to put what's made instead, if asked for
     pub output: Option<PathBuf>,
 }
@@ -45,7 +47,7 @@ pub fn cache_dir() -> PathBuf {
 impl Places {
     pub fn new(creator: PathBuf) -> Places {
         let kazeta = user_data_dir().join("kazeta");
-        Places { content: kazeta.join("content"), runtimes: kazeta.join("runtimes"), builds: cache_dir().join("ui-builds.json"), output: None, creator }
+        Places { content: kazeta.join("content"), runtimes: kazeta.join("runtimes"), builds: cache_dir().join("ui-builds.json"), collection: data_dir().join("media.json"), output: None, creator }
     }
 
     /// Every copy of a cart, the one to use first
@@ -95,7 +97,7 @@ mod tests {
     #[test]
     fn keeps_carts() {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-places", std::process::id()));
-        let p = Places { creator: dir.join("creator"), content: dir.join("kazeta/content"), runtimes: dir.join("kazeta/runtimes"), builds: dir.join("b"), output: None };
+        let p = Places { creator: dir.join("creator"), content: dir.join("kazeta/content"), runtimes: dir.join("kazeta/runtimes"), builds: dir.join("b"), collection: dir.join("m"), output: None };
         fs::create_dir_all(&p.creator).unwrap();
         fs::create_dir_all(&p.runtimes).unwrap();
         fs::write(p.creator.join("a_12345.kzp"), "cart").unwrap();

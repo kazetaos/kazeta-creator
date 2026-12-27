@@ -11,6 +11,7 @@ use eframe::egui::{self, Align, Align2, Color32, FontId, Layout, RichText, Sense
 
 use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
+use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
 use crate::command::{Task, lock};
 use crate::icons::Icons;
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
@@ -155,6 +156,16 @@ pub struct App {
     recipes: Arc<Vec<Recipe>>,
     dirs: SourceDirs,
     local: Vec<Local>,
+    /// What was written to drives, or why that can't be read
+    collection: Result<Collection, String>,
+    /// Of each recipe, how its carts on drives compare with it: the worst if there are several
+    on_media: Vec<Option<Standing>>,
+    /// The carts to show in the "On media" list, by drive: its UUID and their paths
+    shown_media: Vec<(String, Vec<String>)>,
+    /// The one selected there
+    selected_cart: Option<(String, String)>,
+    /// The UUID of a drive to take off the list, asked about first
+    forget: Option<String>,
     libraries: Libraries,
     games: Vec<Game>,
     /// Indexes of the games the filter lets through
@@ -202,6 +213,11 @@ impl App {
         let libraries = fs::read(library_cache()).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();
         let mut app = App {
             local: Vec::new(),
+            collection: Ok(Collection::default()),
+            on_media: Vec::new(),
+            shown_media: Vec::new(),
+            selected_cart: None,
+            forget: None,
             libraries,
             games: Vec::new(),
             shown: Vec::new(),
@@ -315,6 +331,20 @@ impl App {
             let unverified = unverified.filter(|u| cart.as_ref().is_none_or(|c| time(c) < time(&u.file)));
             Local { cart, unverified, missing: self.dirs.missing(r) }
         }).collect();
+        self.set_collection(Collection::load(&self.places.collection));
+    }
+
+    fn set_collection(&mut self, collection: Result<Collection, String>) {
+        self.collection = collection;
+        self.on_media = self.recipes.iter().map(|r| {
+            self.collection.as_ref().ok()?.of(r).iter().map(|(_, e)| e.standing(&self.recipes)).max()
+        }).collect();
+    }
+
+    fn change_collection(&mut self, change: impl FnOnce(&mut Collection)) {
+        let changed = Collection::update(&self.places.collection, change);
+        self.set_collection(changed);
+        self.update_shown();
     }
 
     fn rebuild(&mut self) {
@@ -323,9 +353,19 @@ impl App {
     }
 
     fn update_shown(&mut self) {
-        let has_cart = |g: &Game| g.recipes.iter().any(|r| self.local[*r].cart.is_some() || self.local[*r].unverified.is_some());
+        let has_cart = |r: usize| self.local[r].cart.is_some() || self.local[r].unverified.is_some();
         self.shown = (0..self.games.len())
             .filter(|g| self.filter.matches(&self.games[*g], &self.recipes, has_cart)).collect();
+        let words: Vec<String> = self.filter.search.split_whitespace().map(catalog::norm).collect();
+        self.shown_media = self.collection.as_ref().map(|c| c.by_medium(|m, e| {
+            let store = &self.filter.store;
+            let text = catalog::norm(&format!("{} {}", e.name, m.name));
+            (store.is_empty() || e.recipe.split(':').nth(1) == Some(store)) && words.iter().all(|w| text.contains(w))
+        })).unwrap_or_default();
+        let shown = |(uuid, path): &(String, String)| self.shown_media.iter().any(|(u, files)| u == uuid && files.contains(path));
+        if self.selected_cart.as_ref().is_some_and(|c| !shown(c)) {
+            self.selected_cart = None;
+        }
     }
 
     // ---- top bar
@@ -367,14 +407,17 @@ impl App {
                 (Show::All, "All games", "Your store libraries and every game with a recipe"),
                 (Show::WithRecipe, "With recipes", "Games Kazeta Creator can make a cart of"),
                 (Show::Carts, "Carts", "Games whose cart has been made"),
+                (Show::OnMedia, "On media", "Games written to an SD card or other drive"),
                 (Show::Runtimes, "Runtimes", "What Windows and console games run on"),
             ] {
                 changed |= ui.selectable_value(&mut self.filter.show, show, label).on_hover_text(hint).changed();
             }
             ui.separator();
             if self.filter.show != Show::Runtimes {
-                changed |= ui.checkbox(&mut self.filter.owned_only, "Only games I own")
-                    .on_hover_text("With recipes: owned in the store the recipe takes the game from").changed();
+                if self.filter.show != Show::OnMedia {
+                    changed |= ui.checkbox(&mut self.filter.owned_only, "Only games I own")
+                        .on_hover_text("With recipes: owned in the store the recipe takes the game from").changed();
+                }
                 let stores: Vec<String> = {
                     let names: HashSet<&str> = self.recipes.iter().filter(|r| !r.is_runtime).map(|r| r.provider.as_str())
                         .chain(STORES.iter().map(|s| s.0)).collect();
@@ -394,7 +437,8 @@ impl App {
                 self.update_shown();
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.weak(match self.shown.len() { 1 => "1 game".into(), n => format!("{n} games") });
+                let count = if self.filter.show == Show::OnMedia { self.shown_media.iter().map(|(_, f)| f.len()).sum() } else { self.shown.len() };
+                ui.weak(match count { 1 => "1 game".into(), n => format!("{n} games") });
             });
         });
         if !self.missing_tools.is_empty() {
@@ -410,25 +454,37 @@ impl App {
         // elsewhere these keys are for the control in focus, or the dialog or menu that's open
         let focus = ctx.memory(|m| m.focused());
         let searching = focus == Some(search_id());
-        if self.dialog.is_some() || self.shown.is_empty() || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
+        let carts: Option<Vec<(String, String)>> = (self.filter.show == Show::OnMedia)
+            .then(|| self.shown_media.iter().flat_map(|(u, files)| files.iter().map(move |f| (u.clone(), f.clone()))).collect());
+        let len = carts.as_ref().map_or(self.shown.len(), Vec::len);
+        if self.dialog.is_some() || len == 0 || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
             return;
         }
-        let at = self.shown.iter().position(|g| Some(&self.games[*g].key) == self.selected.as_ref());
+        let at = match &carts {
+            Some(carts) => carts.iter().position(|c| Some(c) == self.selected_cart.as_ref()),
+            None => self.shown.iter().position(|g| Some(&self.games[*g].key) == self.selected.as_ref()),
+        };
         let to = ctx.input_mut(|i| {
             let mut count = |key| i.count_and_consume_key(egui::Modifiers::NONE, key) as isize;
             let by = count(egui::Key::ArrowDown) - count(egui::Key::ArrowUp)
                 + (count(egui::Key::PageDown) - count(egui::Key::PageUp)) * self.page as isize;
             // (in the search field these move the cursor)
             let (home, end) = if searching { (0, 0) } else { (count(egui::Key::Home), count(egui::Key::End)) };
-            move_by(at, self.shown.len(), by, home > 0, end > 0)
+            move_by(at, len, by, home > 0, end > 0)
         });
         if let Some(to) = to {
-            self.selected = Some(self.games[self.shown[to]].key.clone());
+            match carts {
+                Some(mut carts) => self.selected_cart = Some(carts.swap_remove(to)),
+                None => self.selected = Some(self.games[self.shown[to]].key.clone()),
+            }
             self.reveal = true;
         }
     }
 
     fn list(&mut self, ui: &mut egui::Ui) {
+        if self.filter.show == Show::OnMedia {
+            return self.media_list(ui);
+        }
         if self.shown.is_empty() {
             ui.add_space(60.0);
             ui.vertical_centered(|ui| {
@@ -460,27 +516,77 @@ impl App {
 
     fn row(&mut self, ui: &mut egui::Ui, index: usize) {
         let game = &self.games[index];
-        let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
         let selected = self.selected.as_ref() == Some(&game.key);
-        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, selected, &game.title));
-        if response.clicked() {
+        let status = row_status(game, &self.recipes, &self.local, &self.on_media, &self.queue.jobs);
+        if draw_row(ui, selected, &game.title, icon_url(game, &self.recipes), &subtitle(game, &self.recipes), status, &mut self.icons).clicked() {
             self.selected = Some(game.key.clone());
         }
-        let visuals = ui.visuals();
-        let fill = if selected { visuals.selection.bg_fill } else if response.hovered() { visuals.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
-        let painter = ui.painter_at(rect);
-        painter.rect_filled(rect, 6.0, fill);
+    }
 
-        let icon = egui::Rect::from_min_size(rect.min + vec2(6.0, 6.0), Vec2::splat(ROW - 12.0));
-        paint_icon(&painter, icon, game, &self.recipes, &mut self.icons);
-
-        let (label, color) = row_status(game, &self.recipes, &self.local, &self.queue.jobs);
-        let status = painter.text(rect.right_center() - vec2(12.0, 0.0), Align2::RIGHT_CENTER, label, FontId::proportional(13.0), color);
-        let left = icon.right() + 10.0;
-        let painter = painter.with_clip_rect(egui::Rect::from_min_max(rect.min, egui::pos2(status.left() - 8.0, rect.max.y)));
-        painter.text(egui::pos2(left, rect.top() + 8.0), Align2::LEFT_TOP, &game.title, FontId::proportional(15.0), Color32::from_gray(0xf0));
-        painter.text(egui::pos2(left, rect.bottom() - 7.0), Align2::LEFT_BOTTOM, subtitle(game, &self.recipes),
-            FontId::proportional(12.0), Color32::from_gray(if selected { 0xd0 } else { 0x98 }));
+    /// The carts on drives, with those on the same one together
+    fn media_list(&mut self, ui: &mut egui::Ui) {
+        let collection = match &self.collection {
+            Ok(c) => c,
+            Err(e) => {
+                ui.colored_label(BAD, e);
+                return;
+            }
+        };
+        if self.shown_media.is_empty() {
+            ui.add_space(60.0);
+            ui.vertical_centered(|ui| ui.label(if collection.media.is_empty() {
+                "Carts you write to drives are listed here. Use “Verify media…” to add the drives you already have."
+            } else {
+                "No games match."
+            }));
+            return;
+        }
+        ui.spacing_mut().item_spacing.y = 2.0;
+        self.page = ((ui.available_height() / (ROW + 2.0)) as usize).max(2) - 1;
+        let reveal = std::mem::take(&mut self.reveal);
+        let mut clicked = None;
+        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            for (uuid, files) in &self.shown_media {
+                let Some(medium) = collection.media.get(uuid) else { continue };
+                let several = medium.files.keys().filter(|p| !p.ends_with(".kzr")).count() > 1;
+                let mut rows = |ui: &mut egui::Ui| for path in files {
+                    let Some(entry) = medium.files.get(path) else { continue };
+                    let selected = self.selected_cart.as_ref().is_some_and(|(u, p)| u == uuid && p == path);
+                    let mut below = build_title(entry);
+                    if !several {
+                        below += &format!("  ·  {}", medium_text(medium));
+                    }
+                    let icon = self.recipes.iter().filter(|r| entry.is_of(r)).find_map(Recipe::icon_url);
+                    let row = draw_row(ui, selected, &entry.name, icon, &below, cart_status(entry, &self.recipes), &mut self.icons);
+                    if row.clicked() {
+                        clicked = Some((uuid.clone(), path.clone()));
+                    }
+                    if selected && reveal {
+                        ui.scroll_to_rect_animation(row.rect, None, egui::style::ScrollAnimation::none());
+                    }
+                };
+                if several {
+                    ui.add_space(4.0);
+                    egui::Frame::group(ui.style()).inner_margin(6.0).show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            ui.add_space(6.0);
+                            ui.label(RichText::new(&medium.name).strong());
+                            ui.weak(size_text(medium.size));
+                        });
+                        rows(ui);
+                    });
+                    ui.add_space(4.0);
+                } else {
+                    rows(ui);
+                }
+            }
+        });
+        if clicked.is_some() {
+            // clicking it again goes back to the whole history
+            self.selected_cart = clicked.filter(|c| self.selected_cart.as_ref() != Some(c));
+            self.forget = None;
+        }
     }
 
     /// Why carts can't be played now
@@ -496,6 +602,9 @@ impl App {
     // ---- details
 
     fn details(&mut self, ui: &mut egui::Ui) {
+        if self.filter.show == Show::OnMedia {
+            return self.cart_details(ui);
+        }
         let Some(game) = self.selected.as_ref().and_then(|k| self.games.iter().find(|g| g.key == *k)).cloned() else {
             ui.add_space(80.0);
             ui.vertical_centered(|ui| ui.weak("Select a game to make a cart of it"));
@@ -505,7 +614,7 @@ impl App {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
-                paint_icon(ui.painter(), rect, &game, &self.recipes, &mut self.icons);
+                paint_icon(ui.painter(), rect, &game.title, icon_url(&game, &self.recipes), &mut self.icons);
                 ui.add(egui::Label::new(RichText::new(&game.title).size(21.0).strong()).wrap());
             });
             ui.add_space(4.0);
@@ -521,6 +630,69 @@ impl App {
                 self.recipe(ui, &game, *r);
             }
         });
+    }
+
+    /// The cart selected in the "On media" list, and what was written to drives before
+    fn cart_details(&mut self, ui: &mut egui::Ui) {
+        let Ok(collection) = &self.collection else { return };
+        let mut forget = None;
+        egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            ui.add_space(6.0);
+            let found = self.selected_cart.as_ref().and_then(|(uuid, path)| {
+                let medium = collection.media.get(uuid)?;
+                Some((uuid, medium, path, medium.files.get(path)?))
+            });
+            if let Some((uuid, medium, path, entry)) = found {
+                let recipe = self.recipes.iter().find(|r| entry.is_of(r));
+                ui.horizontal(|ui| {
+                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
+                    paint_icon(ui.painter(), rect, &entry.name, recipe.and_then(Recipe::icon_url), &mut self.icons);
+                    ui.add(egui::Label::new(RichText::new(&entry.name).size(21.0).strong()).wrap());
+                });
+                ui.add_space(4.0);
+                egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    cart_lines(ui, medium, path, entry, &self.recipes);
+                    ui.add_space(4.0);
+                    if self.forget.as_ref() != Some(uuid) {
+                        if ui.button("Remove from list…").on_hover_text("For a drive you no longer have, or that was erased elsewhere").clicked() {
+                            self.forget = Some(uuid.clone());
+                        }
+                        return;
+                    }
+                    let others = medium.files.keys().filter(|p| !p.ends_with(".kzr") && *p != path).count();
+                    ui.label(match others {
+                        0 => "Take this drive off the list? The drive itself isn't changed.".to_string(),
+                        1 => "Take this drive off the list, with the other game on it? The drive itself isn't changed.".to_string(),
+                        n => format!("Take this drive off the list, with the {n} other games on it? The drive itself isn't changed."),
+                    });
+                    ui.horizontal(|ui| {
+                        if ui.add(danger("Remove")).clicked() {
+                            forget = Some(uuid.clone());
+                        }
+                        if ui.button("Cancel").clicked() {
+                            self.forget = None;
+                        }
+                    });
+                });
+                ui.add_space(8.0);
+            }
+            // the selected game's, or everything
+            let history: Vec<_> = collection.history.iter().rev().filter(|e| found.is_none_or(|(_, _, _, entry)| e.is_about(entry))).collect();
+            if !history.is_empty() {
+                egui::CollapsingHeader::new("History").default_open(true).show(ui, |ui| {
+                    for e in history {
+                        let of = if e.recipe.is_empty() { String::new() } else { format!(" ({})", origin(&e.recipe)) };
+                        ui.add(egui::Label::new(format!("{}  {}{of} {}, {}", date(e.time), e.name, e.action, e.medium)).wrap())
+                            .on_hover_text(format!("Hash {}", e.hash));
+                    }
+                });
+            }
+        });
+        if let Some(uuid) = forget {
+            self.forget = None;
+            self.change_collection(|c| { c.media.remove(&uuid); });
+        }
     }
 
     fn owned(&self, ui: &mut egui::Ui, game: &Game) {
@@ -585,6 +757,16 @@ impl App {
                 ui.colored_label(WARN, "Files to get yourself:");
                 for m in &local.missing {
                     ui.add(egui::Label::new(RichText::new(m.display().to_string()).monospace().size(12.0)).wrap());
+                }
+            }
+            if let Ok(collection) = &self.collection {
+                for (medium, entry) in collection.of(recipe) {
+                    let what = if medium.is_flashed() { "Flashed to" } else { "On" };
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(format!("{what} {}{}", medium.name, entry.written.map_or(String::new(), |t| format!(", {}", date(t)))))
+                            .on_hover_text(&entry.hash);
+                        standing(ui, entry, &recipes);
+                    });
                 }
             }
             let can_get = local.missing.is_empty() || obtainable;
@@ -889,7 +1071,7 @@ impl App {
     fn verify(&mut self, ui: &mut egui::Ui, w: &mut Verify) -> bool {
         self.look_for_drives(ui.ctx(), &mut w.drives);
         ui.heading("Verify media");
-        ui.label("Reads every cart and runtime on the drive and checks that it's still what was written. Nothing on the drive is changed.");
+        ui.label("Reads every cart and runtime on the drive and checks that it's still what was written. Nothing on the drive is changed. What it holds is added to “On media”.");
         ui.separator();
         let mut chosen = None;
         for d in w.drives.show(ui) {
@@ -1001,8 +1183,8 @@ impl App {
         if let Some(name) = &recipe.runtime {
             runtime = self.places.runtime(name);
             let on_drive = chosen.and_then(|c| c.1).and_then(|v| v.mount.as_deref())
-                .map(|m| ["kazeta/content", "kazeta/runtimes", ""].iter().map(|d| media::runtimes_in(&m.join(d), name)).find(|r| !r.is_empty()));
-            if let Some(Some(found)) = on_drive {
+                .map(|m| media::runtimes_on(m, name)).filter(|r| !r.is_empty());
+            if let Some(found) = on_drive {
                 // Kazeta doesn't choose between several versions, so never add a second one
                 if found.len() > 1 {
                     ui.colored_label(WARN, format!("The drive has several versions of the {name} runtime. Kazeta only uses it when there's one: remove the older ones."));
@@ -1024,6 +1206,14 @@ impl App {
         }
         if let Some((d, v)) = chosen {
             if w.whole_drive {
+                for m in d.volumes.iter().filter_map(|v| self.collection.as_ref().ok()?.media.get(&v.uuid)) {
+                    ui.colored_label(WARN, if m.is_flashed() {
+                        format!("⚠ This is your {} cart", medium_title(m))
+                    } else {
+                        let carts: Vec<&str> = m.files.iter().filter(|(p, _)| !p.ends_with(".kzr")).map(|(_, e)| e.name.as_str()).collect();
+                        format!("⚠ This drive holds {}", carts.join(", "))
+                    });
+                }
                 if size > d.size {
                     problem = Some(format!("The cart is larger than {}", d.name));
                 } else {
@@ -1060,9 +1250,9 @@ impl App {
                     None => recipe.hash.clone(),
                 }, drive.clone());
                 let (title, action) = match volume {
-                    None => (format!("Flash {} to {}", recipe.name, drive.name), Action::Flash { cart, hash, drive }),
+                    None => (format!("Flash {} to {}", recipe.name, drive.name), Action::Flash { recipe: recipe.clone(), cart, hash, drive }),
                     Some(v) => (format!("Copy {} to {}", recipe.name, if v.label.is_empty() { &drive.name } else { &v.label }), Action::Copy {
-                        cart, hash, runtime: runtime.filter(|_| w.with_runtime), volume: v.id.clone(), eject: w.eject, drive,
+                        recipe: recipe.clone(), cart, hash, runtime: runtime.filter(|_| w.with_runtime), volume: v.id.clone(), eject: w.eject, drive,
                     }),
                 };
                 self.queue.add(title, action);
@@ -1220,17 +1410,42 @@ fn answer_field(ui: &mut egui::Ui, text: &mut String, prompt: &str, task: &Task)
     }
 }
 
-fn paint_icon(painter: &egui::Painter, rect: egui::Rect, game: &Game, recipes: &[Recipe], icons: &mut Icons) {
-    let texture = game.recipes.iter().find_map(|r| recipes[*r].icon_url()).and_then(|url| icons.get(url));
+fn icon_url<'a>(game: &Game, recipes: &'a [Recipe]) -> Option<&'a str> {
+    game.recipes.iter().find_map(|r| recipes[*r].icon_url())
+}
+
+/// A row of a list: icon, title with a line below, and a status at the right
+fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, below: &str, (label, color): (&str, Color32), icons: &mut Icons) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, selected, title));
+    let visuals = ui.visuals();
+    let fill = if selected { visuals.selection.bg_fill } else if response.hovered() { visuals.widgets.hovered.weak_bg_fill } else { Color32::TRANSPARENT };
+    let painter = ui.painter_at(rect);
+    painter.rect_filled(rect, 6.0, fill);
+
+    let place = egui::Rect::from_min_size(rect.min + vec2(6.0, 6.0), Vec2::splat(ROW - 12.0));
+    paint_icon(&painter, place, title, icon, icons);
+
+    let status = painter.text(rect.right_center() - vec2(12.0, 0.0), Align2::RIGHT_CENTER, label, FontId::proportional(13.0), color);
+    let left = place.right() + 10.0;
+    let painter = painter.with_clip_rect(egui::Rect::from_min_max(rect.min, egui::pos2(status.left() - 8.0, rect.max.y)));
+    painter.text(egui::pos2(left, rect.top() + 8.0), Align2::LEFT_TOP, title, FontId::proportional(15.0), Color32::from_gray(0xf0));
+    painter.text(egui::pos2(left, rect.bottom() - 7.0), Align2::LEFT_BOTTOM, below,
+        FontId::proportional(12.0), Color32::from_gray(if selected { 0xd0 } else { 0x98 }));
+    response
+}
+
+fn paint_icon(painter: &egui::Painter, rect: egui::Rect, title: &str, url: Option<&str>, icons: &mut Icons) {
+    let texture = url.and_then(|url| icons.get(url));
     if let Some(texture) = texture {
         let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
         painter.image(texture, rect, uv, Color32::WHITE);
         return;
     }
     // no icon: the first letter, on a color of its own
-    let hue = xxhash_rust::xxh3::xxh3_64(game.norm.as_bytes()) as u8 as f32 / 255.0;
+    let hue = xxhash_rust::xxh3::xxh3_64(catalog::norm(title).as_bytes()) as u8 as f32 / 255.0;
     painter.rect_filled(rect, 6.0, egui::ecolor::Hsva::new(hue, 0.35, 0.3, 1.0));
-    let letter = game.title.chars().find(|c| c.is_alphanumeric()).unwrap_or('?').to_uppercase().to_string();
+    let letter = title.chars().find(|c| c.is_alphanumeric()).unwrap_or('?').to_uppercase().to_string();
     painter.text(rect.center(), Align2::CENTER_CENTER, letter, FontId::proportional(rect.height() * 0.5), Color32::from_gray(0xc8));
 }
 
@@ -1253,10 +1468,12 @@ fn subtitle(game: &Game, recipes: &[Recipe]) -> String {
     parts.join(", ")
 }
 
-fn row_status(game: &Game, recipes: &[Recipe], local: &[Local], jobs: &[Arc<Job>]) -> (&'static str, Color32) {
+fn row_status(game: &Game, recipes: &[Recipe], local: &[Local], on_media: &[Option<Standing>], jobs: &[Arc<Job>]) -> (&'static str, Color32) {
     let any = |f: &dyn Fn(usize) -> bool| game.recipes.iter().any(|r| f(*r));
     if any(&|r| jobs.iter().any(|j| j.is_active() && j.is_for(&recipes[r]))) {
         ("In progress", ACCENT)
+    } else if any(&|r| on_media[r] == Some(Standing::Outdated)) {
+        ("⚠ Outdated on media", WARN)
     } else if any(&|r| local[r].cart.is_some()) {
         (if game.is_runtime { "✔ Available" } else { "✔ Cart made" }, GOOD)
     } else if any(&|r| local[r].unverified.is_some()) {
@@ -1269,6 +1486,106 @@ fn row_status(game: &Game, recipes: &[Recipe], local: &[Local], jobs: &[Arc<Job>
         ("Recipe · owned", ACCENT)
     } else {
         ("Recipe", Color32::from_gray(0xb0))
+    }
+}
+
+/// A flashed card goes by its game's name
+fn medium_title(medium: &Medium) -> String {
+    medium.files.get(FLASHED).map_or(&medium.name, |e| &e.name).clone()
+}
+
+/// Which of its game's builds a cart is
+fn build_title(entry: &Entry) -> String {
+    match entry.recipe.split(':').collect::<Vec<_>>()[..] {
+        [_, store, platform] => format!("{} ({})", store_title(store), platform_title(platform)),
+        _ => "Store not known".into(),
+    }
+}
+
+/// The store and platform in a recipe's full id
+fn origin(recipe: &str) -> String {
+    match recipe.split(':').collect::<Vec<_>>()[..] {
+        [_, store, platform] => format!("{}, {}", store_title(store), platform_title(platform)),
+        _ => recipe.into(),
+    }
+}
+
+/// How a cart on a drive compares with its recipe's
+fn standing(ui: &mut egui::Ui, entry: &Entry, recipes: &[Recipe]) {
+    match entry.standing(recipes) {
+        Standing::Current => ui.colored_label(GOOD, "✔ up to date"),
+        Standing::Unknown => ui.weak("no recipe known"),
+        Standing::Unverified => ui.colored_label(WARN, "not verified").on_hover_text("It isn't the cart the recipe was tested with, or the recipe has no hash"),
+        Standing::Outdated => ui.colored_label(WARN, "⚠ outdated").on_hover_text("The recipe has changed since and makes another cart now"),
+    };
+}
+
+fn cart_status(entry: &Entry, recipes: &[Recipe]) -> (&'static str, Color32) {
+    if is_damaged(entry) {
+        return ("✖ Damaged", BAD);
+    }
+    match entry.standing(recipes) {
+        Standing::Current => ("✔ Up to date", GOOD),
+        Standing::Unknown => ("No recipe known", Color32::from_gray(0xb0)),
+        Standing::Unverified => ("Not verified", WARN),
+        Standing::Outdated => ("⚠ Outdated", WARN),
+    }
+}
+
+fn is_damaged(entry: &Entry) -> bool {
+    entry.checked.as_ref().is_some_and(|c| c.outcome == Outcome::Damaged)
+}
+
+fn medium_text(medium: &Medium) -> String {
+    format!("{} ({}, {})", medium.name, size_text(medium.size), if medium.is_flashed() { "flashed" } else { "copied" })
+}
+
+/// What's known of a cart on a drive
+fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, recipes: &[Recipe]) {
+    ui.horizontal_wrapped(|ui| {
+        ui.label(RichText::new(build_title(entry)).strong().size(15.0));
+        standing(ui, entry, recipes);
+    });
+    let mut line = |name: &str, value: &str| {
+        ui.horizontal_top(|ui| {
+            ui.allocate_ui_with_layout(vec2(64.0, 0.0), Layout::left_to_right(Align::Min), |ui| {
+                ui.set_min_width(64.0);
+                ui.weak(name);
+            });
+            ui.add(egui::Label::new(value).wrap());
+        });
+    };
+    line("Drive", &medium_text(medium));
+    if path != FLASHED {
+        line("File", path);
+    }
+    if let Some(runtime) = &entry.runtime {
+        let on_drive = medium.files.iter().find(|(p, _)| p.rsplit('/').next() == Some(runtime)).map(|(_, e)| e);
+        let state = match on_drive {
+            Some(e) if is_damaged(e) => ", damaged",
+            Some(e) if e.standing(recipes) == Standing::Outdated => ", outdated",
+            _ => "",
+        };
+        line("Runtime", &format!("{runtime}, on the drive{state}"));
+    } else if let Some(name) = recipes.iter().find(|r| entry.is_of(r)).and_then(|r| r.runtime.as_ref()) {
+        line("Runtime", &format!("{name}, needed on the console"));
+    }
+    if let Some(time) = entry.written {
+        line("Written", &date(time));
+    }
+    if let Some(check) = &entry.checked {
+        let outcome = match check.outcome {
+            Outcome::Intact => "no damage found",
+            Outcome::Unknown => "couldn't be verified",
+            Outcome::Damaged => "damaged",
+        };
+        line("Checked", &format!("{}, {outcome}", date(check.time)));
+    }
+    line("Hash", &entry.hash);
+    if entry.standing(recipes) == Standing::Outdated {
+        for r in recipes.iter().filter(|r| entry.is_of(r)) {
+            line("Recipe's", r.hash.as_deref().unwrap_or("none yet"));
+        }
     }
 }
 

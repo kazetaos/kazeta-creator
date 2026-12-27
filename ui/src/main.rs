@@ -6,6 +6,7 @@ mod build;
 mod builds;
 mod catalog;
 mod cli;
+mod collection;
 mod command;
 mod icons;
 mod jobs;

@@ -38,6 +38,7 @@ Run `./kazeta-creator` from this directory. It builds the program first when nee
  - play a cart on this computer, if Kazeta is installed (`Play` in a game's details)
  - delete carts it made
  - copy carts to SD cards and other drives (with the runtime they need; in the top level, or in `kazeta/content` and `kazeta/runtimes` if the drive has a `kazeta/content` directory), or flash a cart over a whole drive (only games that don't need a runtime, and no DLC)
+ - list what was written to which card or drive (`On media`), and which of those carts are outdated. Drives are known by their UUID, and `Verify media…` adds those written before
  - verify the carts on a drive: whether they're still what was written, or damaged
 
 With arguments, it does the same on the command line (`./kazeta-creator --help` lists everything):

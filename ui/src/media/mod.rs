@@ -34,6 +34,8 @@ pub struct Drive {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Volume {
     pub id: String,
+    /// The file system's UUID, or the flashed cart's. Empty if it has none
+    pub uuid: String,
     pub label: String,
     pub fs: String,
     pub size: u64,
@@ -128,20 +130,22 @@ pub fn read_back(file: &mut File, size: u64, progress: Progress) -> io::Result<u
     Ok(hash.digest())
 }
 
-fn check(expected: Option<&str>, written: u64, read: u64) -> Result<(), String> {
+/// Returns the hash of what was written
+fn check(expected: Option<&str>, written: u64, read: u64) -> Result<String, String> {
     if written != read {
         return Err("What the drive holds differs from what was written: the drive may be failing".into());
     }
+    let written = format!("{written:016x}");
     match expected {
-        Some(e) if format!("{written:016x}") != e => Err("The cart file is damaged (its hash changed): make it again".into()),
-        _ => Ok(()),
+        Some(e) if written != e => Err("The cart file is damaged (its hash changed): make it again".into()),
+        _ => Ok(written),
     }
 }
 
 /// Writes the cart over the whole drive, opened by `open_for_flash`, and checks it. `expected` is the
-/// recipe's hash. `progress` gets the fraction done (0 to 1)
+/// recipe's hash. `progress` gets the fraction done (0 to 1). Returns the cart's hash
 pub fn flash(cart: &Path, mut device: File, device_size: u64, expected: Option<&str>,
-             progress: &mut dyn FnMut(f32) -> bool) -> Result<(), String> {
+             progress: &mut dyn FnMut(f32) -> bool) -> Result<String, String> {
     let mut src = File::open(cart).map_err(|e| format!("{}: {}", cart.display(), e))?;
     let size = src.metadata().map_err(|e| e.to_string())?.len();
     if size > device_size {
@@ -175,8 +179,8 @@ pub fn folders(root: &Path) -> (PathBuf, PathBuf) {
 }
 
 /// Copies a file into a folder of the drive, checking it. It gets its name once complete, so Kazeta
-/// never sees half a cart
-pub fn copy(file: &Path, dir: &Path, expected: Option<&str>, progress: &mut dyn FnMut(f32) -> bool) -> Result<PathBuf, String> {
+/// never sees half a cart. Returns its path and hash
+pub fn copy(file: &Path, dir: &Path, expected: Option<&str>, progress: &mut dyn FnMut(f32) -> bool) -> Result<(PathBuf, String), String> {
     let name = file.file_name().ok_or("not a file")?;
     let mut src = File::open(file).map_err(|e| format!("{}: {}", file.display(), e))?;
     let total = src.metadata().map_err(|e| e.to_string())?.len().max(1) as f32;
@@ -192,16 +196,25 @@ pub fn copy(file: &Path, dir: &Path, expected: Option<&str>, progress: &mut dyn 
             .map_err(|e| message("Copying failed", e))?;
         let read = read_back(&mut out, written, &mut |n| progress(0.7 + n as f32 / total * 0.3))
             .map_err(|e| message("Checking failed", e))?;
-        check(expected, hash, read)?;
+        let hash = check(expected, hash, read)?;
         drop(out);
         fs::rename(&part, &dst).map_err(|e| format!("Can't write {}: {}", dst.display(), e))?;
         platform::sync_dir(dir);
-        Ok(dst)
+        Ok((dst, hash))
     })();
     if result.is_err() {
         let _ = fs::remove_file(&part);
     }
     result
+}
+
+/// The UUID of the EROFS image (a cart or runtime) that `file` starts with, None if it isn't one
+pub fn image_uuid(file: &mut File) -> Option<String> {
+    image_size(file).ok()??;
+    let mut uuid = [0; 16];
+    file.seek(SeekFrom::Start(1024 + 48)).ok()?;
+    file.read_exact(&mut uuid).ok()?;
+    Some(uuid::Uuid::from_bytes(uuid).to_string())
 }
 
 /// The size of the EROFS image (a cart or runtime) that `file` starts with, from its superblock. None
@@ -268,6 +281,11 @@ pub fn runtimes_in(dir: &Path, runtime: &str) -> Vec<PathBuf> {
         .collect();
     found.sort_by_key(|p| version(p));
     found
+}
+
+/// The files on a drive that Kazeta can take for `runtime`, from the first place that has any
+pub fn runtimes_on(root: &Path, runtime: &str) -> Vec<PathBuf> {
+    ["kazeta/content", "kazeta/runtimes", ""].iter().map(|d| runtimes_in(&root.join(d), runtime)).find(|r| !r.is_empty()).unwrap_or_default()
 }
 
 /// The numbers in a file name, so 3.10 comes after 3.9
@@ -340,7 +358,8 @@ mod tests {
         assert_eq!(copy(&path, &to, Some(&hash), &mut |_| false).unwrap_err(), "Cancelled");
         assert!(copy(&path, &to, Some("0000000000000000"), &mut |_| true).unwrap_err().contains("damaged"));
         assert_eq!(fs::read_dir(&to).unwrap().count(), 0);
-        let out = copy(&path, &to, Some(&hash), &mut |_| true).unwrap();
+        let (out, copied) = copy(&path, &to, Some(&hash), &mut |_| true).unwrap();
+        assert_eq!(copied, hash);
         assert!(fs::read(out).unwrap() == data);
         assert_eq!(fs::read_dir(&to).unwrap().count(), 1);
     }
@@ -358,7 +377,7 @@ mod tests {
         assert_eq!((&content, &runtimes), (&root.join("kazeta/content"), &root.join("kazeta/runtimes")));
         // a missing runtimes directory is made when copying
         let (path, _, hash) = cart(&dir, 5000);
-        assert_eq!(copy(&path, &runtimes, Some(&hash), &mut |_| true).unwrap(), runtimes.join("game_12345.kzp"));
+        assert_eq!(copy(&path, &runtimes, Some(&hash), &mut |_| true).unwrap().0, runtimes.join("game_12345.kzp"));
     }
 
     #[test]

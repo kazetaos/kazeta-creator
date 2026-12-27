@@ -15,6 +15,22 @@ use crate::recipes::Recipe;
 /// was made before runtimes were reproducible
 const RELEASED: [(&str, &str); 1] = [("windows-3.0", "0019c1c9a7a7cb10")];
 
+pub fn is_released(hash: &str) -> bool {
+    RELEASED.iter().any(|(_, h)| *h == hash)
+}
+
+/// A cart or runtime that was checked
+#[derive(Clone, Debug)]
+pub struct Checked {
+    /// From the drive's root; empty for a flashed cart
+    pub path: String,
+    /// The image's UUID, which is its game's
+    pub uuid: Option<String>,
+    /// Unknown if it can't be read or is incomplete
+    pub hash: Option<String>,
+    pub verdict: Verdict,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Verdict {
     /// Known to be as it was made, with how that's known
@@ -35,7 +51,7 @@ pub struct Checker<'a> {
 impl Checker<'_> {
     /// Checks the carts and runtimes in the file system at `root`. An error means it couldn't be done;
     /// damaged files are in the answer
-    pub fn files(&self, root: &Path) -> Result<Vec<(String, Verdict)>, String> {
+    pub fn files(&self, root: &Path) -> Result<Vec<Checked>, String> {
         let files = media::carts_on(root).map_err(|e| format!("Can't read the drive: {e}"))?;
         if files.is_empty() {
             return Err("There are no carts or runtimes on this drive".into());
@@ -48,46 +64,53 @@ impl Checker<'_> {
             let shown = path.strip_prefix(root).unwrap_or(path).display().to_string();
             self.task.say(&format!("Checking {shown} ({})", size_text(size)));
             let name = path.file_name().unwrap_or_default().to_string_lossy();
-            let verdict = match File::open(path) {
-                Ok(mut file) => self.file(&mut file, &name, size, before, total)?,
-                Err(e) => Verdict::Damaged(format!("can't be read: {e}")),
+            let (uuid, (hash, verdict)) = match File::open(path) {
+                Ok(mut file) => (media::image_uuid(&mut file), self.file(&mut file, &name, size, before, total)?),
+                Err(e) => (None, (None, Verdict::Damaged(format!("can't be read: {e}")))),
             };
             self.report(&verdict);
-            out.push((shown, verdict));
+            out.push(Checked { path: shown, uuid, hash, verdict });
             before += size;
         }
         Ok(out)
     }
 
-    fn file(&self, file: &mut File, name: &str, size: u64, before: u64, total: u64) -> Result<Verdict, String> {
+    fn file(&self, file: &mut File, name: &str, size: u64, before: u64, total: u64) -> Result<(Option<String>, Verdict), String> {
         match media::image_size(file) {
             Ok(Some(image)) if image > size => {
-                return Ok(Verdict::Damaged(format!("incomplete: {} of {}", size_text(size), size_text(image))));
+                return Ok((None, Verdict::Damaged(format!("incomplete: {} of {}", size_text(size), size_text(image)))));
             }
-            Err(e) => return Ok(Verdict::Damaged(format!("can't be read: {e}"))),
+            Err(e) => return Ok((None, Verdict::Damaged(format!("can't be read: {e}")))),
             Ok(_) => {}
         }
         Ok(match self.hash(file, size, before, total)? {
-            Ok(hash) => self.judge(Some(name), size, &hash)?,
-            Err(e) => Verdict::Damaged(e),
+            Ok(hash) => {
+                let verdict = self.judge(Some(name), size, &hash)?;
+                (Some(hash), verdict)
+            }
+            Err(e) => (None, Verdict::Damaged(e)),
         })
     }
 
     /// Checks a cart written over a whole drive (or partition) of `size` bytes
-    pub fn flashed(&self, device: &mut File, size: u64) -> Result<Verdict, String> {
+    pub fn flashed(&self, device: &mut File, size: u64) -> Result<Checked, String> {
         let image = media::image_size(device).map_err(|e| format!("Can't read the drive: {e}"))?
             .ok_or("There's no cart on this drive")?;
         self.task.say(&format!("Checking the flashed cart ({})", size_text(image)));
-        let verdict = if image > size {
-            Verdict::Damaged(format!("incomplete: {} of {}", size_text(size), size_text(image)))
+        let uuid = media::image_uuid(device);
+        let (hash, verdict) = if image > size {
+            (None, Verdict::Damaged(format!("incomplete: {} of {}", size_text(size), size_text(image))))
         } else {
             match self.hash(device, image, 0, image)? {
-                Ok(hash) => self.judge(None, image, &hash)?,
-                Err(e) => Verdict::Damaged(e),
+                Ok(hash) => {
+                    let verdict = self.judge(None, image, &hash)?;
+                    (Some(hash), verdict)
+                }
+                Err(e) => (None, Verdict::Damaged(e)),
             }
         };
         self.report(&verdict);
-        Ok(verdict)
+        Ok(Checked { path: String::new(), uuid, hash, verdict })
     }
 
     fn report(&self, verdict: &Verdict) {
@@ -156,8 +179,8 @@ impl Checker<'_> {
 }
 
 /// The outcome of the whole check
-pub fn summary(results: &[(String, Verdict)]) -> Result<State, String> {
-    let list = |f: fn(&Verdict) -> bool| results.iter().filter(|(_, v)| f(v)).map(|(n, _)| n.as_str()).collect::<Vec<_>>();
+pub fn summary(results: &[Checked]) -> Result<State, String> {
+    let list = |f: fn(&Verdict) -> bool| results.iter().filter(|c| f(&c.verdict)).map(|c| if c.path.is_empty() { "the flashed cart" } else { &c.path }).collect::<Vec<_>>();
     let damaged = list(|v| matches!(v, Verdict::Damaged(_)));
     let unknown = list(|v| matches!(v, Verdict::Unknown(_)));
     let count = match results.len() { 1 => "1 file".into(), n => format!("{n} files") };
@@ -203,7 +226,7 @@ mod tests {
             for d in ["creator", "content", "runtimes", "drive/kazeta/content", "drive/kazeta/runtimes"] {
                 fs::create_dir_all(dir.join(d)).unwrap();
             }
-            let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b.json"), output: None };
+            let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b.json"), collection: dir.join("m.json"), output: None };
             Setup { dir, places, task: Task::default() }
         }
 
@@ -236,7 +259,7 @@ mod tests {
         fs::write(s.places.runtimes.join("r-1.0.kzr"), image(2, 3)).unwrap();
         let results = check().unwrap();
         assert_eq!(results.len(), 3);
-        assert!(results.iter().all(|(_, v)| matches!(v, Verdict::Intact(_))), "{results:?}");
+        assert!(results.iter().all(|c| matches!(c.verdict, Verdict::Intact(_))), "{results:?}");
         assert!(matches!(summary(&results), Ok(State::Done(m)) if m.starts_with("3 files")));
         assert_eq!(*lock(&s.task.progress), Some(1.0));
 
@@ -274,7 +297,7 @@ mod tests {
         let path = s.dir.join("device");
         let check = |data: &[u8]| {
             fs::write(&path, data).unwrap();
-            s.checker(&recipes).flashed(&mut File::open(&path).unwrap(), data.len() as u64)
+            s.checker(&recipes).flashed(&mut File::open(&path).unwrap(), data.len() as u64).map(|c| c.verdict)
         };
         // what follows the cart on the drive doesn't count
         let mut device = good.clone();

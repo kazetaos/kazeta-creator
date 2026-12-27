@@ -153,7 +153,7 @@ mod tests {
     #[test]
     fn finds_what_a_game_needs() {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-play", std::process::id()));
-        let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b"), output: None };
+        let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b"), collection: dir.join("m"), output: None };
         for d in [&places.creator, &places.content, &places.runtimes] {
             fs::create_dir_all(d).unwrap();
         }

@@ -9,6 +9,7 @@ use serde_json::json;
 
 use crate::build::{self, system};
 use crate::catalog::{STORES, has_library, norm, store_title};
+use crate::collection::{Collection, FLASHED, Outcome, Standing, date};
 use crate::command::{Task, find_creator_dir};
 use crate::jobs::{Action, BUILD, Context, State, builder};
 use crate::places::{Places, config_dir, data_dir};
@@ -30,6 +31,7 @@ Usage: kazeta-creator [command]
   library [store...]            List the games you own
       --new                       Only those without a recipe
       --json
+  media [--json]                List what was written to your SD cards and other drives
   login <store> [answer]        Sign in to a store: gog, itch, epic, amazon, or steam with your user name
   status [--json]               Show which stores you're signed in to
 
@@ -61,6 +63,7 @@ pub fn run(args: &[String]) -> i32 {
         "recipes" => list_recipes(rest),
         "download" => download(rest),
         "library" => library(rest),
+        "media" => media(rest),
         "login" => login(rest),
         "status" => status(rest),
         _ => make(args),
@@ -273,6 +276,39 @@ fn library(args: &[String]) -> Result<bool, String> {
         println!("{}", serde_json::Value::Object(all));
     }
     Ok(ok)
+}
+
+fn media(args: &[String]) -> Result<bool, String> {
+    let args = parse(args, &["--json"], &[])?;
+    let creator = creator_dir()?;
+    let recipes = recipes::load(&creator)?;
+    let collection = Collection::load(&Places::new(creator).collection)?;
+    end_with_the_pipe();
+    if !args.flags.is_empty() {
+        println!("{}", serde_json::to_string(&collection).map_err(|e| e.to_string())?);
+        return Ok(true);
+    }
+    for (uuid, m) in &collection.media {
+        println!("{} ({}, {uuid})", m.name, crate::media::size_text(m.size));
+        for (path, e) in &m.files {
+            let mut parts = vec![if path == FLASHED { format!("{} (flashed)", e.name) } else { e.name.clone() }];
+            parts.extend([&e.recipe, &e.hash].into_iter().filter(|t| !t.is_empty()).cloned());
+            parts.extend(e.runtime.clone());
+            parts.extend(e.written.map(|t| format!("written {}", date(t))));
+            parts.push(match e.standing(&recipes) {
+                Standing::Current => "up to date",
+                Standing::Unknown => "no recipe known",
+                Standing::Unverified => "not verified",
+                Standing::Outdated => "OUTDATED",
+            }.into());
+            if e.checked.as_ref().is_some_and(|c| c.outcome == Outcome::Damaged) {
+                parts.push("DAMAGED".into());
+            }
+            println!("  {}", parts.join(" | "));
+        }
+        println!();
+    }
+    Ok(true)
 }
 
 fn unknown_store(name: &str) -> String {
