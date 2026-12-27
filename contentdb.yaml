@@ -5286,7 +5286,7 @@
 
  - name: "Race The Sun"
    id: race-the-sun
-   xxh3sum: fd091b5bb7decdcd
+   xxh3sum: b38c6b47d6bf4e89
    provider: steam
    platform: linux
    exec: ./RaceTheSun.x86_64
@@ -5309,9 +5309,6 @@
      - type: inline
        destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Raining Blobs"
    id: raining-blobs
