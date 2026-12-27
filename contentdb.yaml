@@ -9501,7 +9501,7 @@
    id: mortal-kombat-komplete-edition
    provider: steam
    platform: windows
-   xxh3sum: 0ef2869bcbbcf537
+   xxh3sum: 2ab5e8b249c7718a
    exec: MKKE.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
