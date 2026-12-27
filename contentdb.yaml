@@ -5381,7 +5381,7 @@
 
  - name: "Robot Roller-Derby Disco Dodgeball"
    id: robot-roller-derby-disco-dodgeball
-   xxh3sum: 4741edd267864406
+   xxh3sum: a78cdac6b6c5ef54
    provider: steam
    platform: linux
    exec: './"Disco Dodgeball"'
@@ -5402,9 +5402,6 @@
      - type: inline
        destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Rocketbirds: Hardboiled Chicken"
    id: rocketbirds
