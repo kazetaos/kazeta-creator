@@ -12833,7 +12833,7 @@
 
  - name: "Wildfire"
    id: wildfire
-   xxh3sum: 8537649c77a3a69f
+   xxh3sum: c87bf95b842a1bf8
    provider: steam
    platform: windows
    exec: wildfire.exe
@@ -12857,9 +12857,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Windbound"
    id: windbound
