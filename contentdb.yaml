@@ -6304,7 +6304,7 @@
 
  - name: "Teslagrad"
    id: teslagrad
-   xxh3sum: 3c4bfcaf5da750c7
+   xxh3sum: dc22dbb728d6b59d
    provider: steam
    platform: linux
    exec: ./Teslagrad
@@ -6346,9 +6346,6 @@
      - type: inline
        destination: Teslagrad_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Teslagrad_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "They Bleed Pixels"
    id: they-bleed-pixels
