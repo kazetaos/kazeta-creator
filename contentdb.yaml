@@ -7811,7 +7811,7 @@
 
  - name: "Half-Life"
    id: half-life
-   xxh3sum: e8181cb1953cd873
+   xxh3sum: cb6b27dfe43caa74
    steam_app_id: 70
    provider: steam
    platform: linux
