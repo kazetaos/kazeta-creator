@@ -2010,7 +2010,7 @@
 
  - name: "Crawl"
    id: crawl
-   xxh3sum: 82ab32bfee4489ed
+   xxh3sum: 2af514bbb3bffbf6
    provider: steam
    platform: linux
    exec: ./Crawl.x86_64
@@ -2037,9 +2037,6 @@
      - type: inline
        destination: Crawl_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Crawl_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Creature in the Well"
    id: creature-in-the-well
