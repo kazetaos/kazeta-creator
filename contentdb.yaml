@@ -4926,7 +4926,7 @@
 
  - name: "Organ Trail: Director's Cut"
    id: organ-trail
-   xxh3sum: 6bae7443fee7d433
+   xxh3sum: b3ede915429b7ec4
    provider: steam
    platform: linux
    exec: LD_LIBRARY_PATH=libs ./OrganTrailLinux
@@ -4966,9 +4966,6 @@
      - type: inline
        destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/DLC.txt
-       content: ""
 
  - name: "Outland"
    id: outland
