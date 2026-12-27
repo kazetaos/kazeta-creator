@@ -1574,7 +1574,7 @@
 
  - name: "Cannon Brawl"
    id: cannon-brawl
-   xxh3sum: a14aa79e1631845b
+   xxh3sum: 5929fff4bb078fbe
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -1609,9 +1609,6 @@
      - type: inline
        destination: lib/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # the full game is a "DLC" of its demo on Steam; other DLC isn't owned (without this file Goldberg unlocks all)
-       destination: lib/steam_settings/DLC.txt
-       content: "324920=Cannon Brawl - Main Game\n"
 
  - name: "Caravan SandWitch"
    id: caravan-sandwitch
