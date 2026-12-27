@@ -147,7 +147,7 @@ fn context(output: Option<PathBuf>, legacy: bool) -> Result<Context, String> {
     Ok(Context {
         recipes: Arc::new(recipes::load(&creator)?),
         dirs: SourceDirs::load(&config_dir(), &data_dir())?,
-        stores: Stores::new(&creator),
+        stores: Stores::new(),
         places: Places { output, ..Places::new(creator) },
         builder: builder()?,
         legacy,
@@ -253,7 +253,7 @@ fn library(args: &[String]) -> Result<bool, String> {
         return Err(unknown_store(name));
     }
     let creator = creator_dir()?;
-    let (recipes, stores) = (recipes::load(&creator)?, Stores::new(&creator));
+    let (recipes, stores) = (recipes::load(&creator)?, Stores::new());
     end_with_the_pipe();
     let mut ok = true;
     let mut all = serde_json::Map::new();
@@ -353,7 +353,7 @@ fn login(args: &[String]) -> Result<bool, String> {
             _ => "Sign in in the browser. Then copy the address of the page you end up on and paste it here.",
         });
     }
-    Stores::new(&creator_dir()?).login(store, answer, &task, &open_page)?;
+    Stores::new().login(store, answer, &task, &open_page)?;
     task.say(&format!("Signed in to {}", store_title(store)));
     Ok(true)
 }
@@ -369,7 +369,7 @@ fn open_page(url: &str) {
 
 fn status(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &["--json"], &[])?;
-    let all = Stores::new(&creator_dir()?).status();
+    let all = Stores::new().status();
     if !args.flags.is_empty() {
         let all: serde_json::Map<String, serde_json::Value> = STORES.iter().map(|(name, _)| {
             let Status { signed_in, error } = all.get(*name).cloned().unwrap_or_default();

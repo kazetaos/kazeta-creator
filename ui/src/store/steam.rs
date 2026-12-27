@@ -26,10 +26,19 @@ pub fn user_file(stores: &Stores) -> PathBuf {
     stores.config.join("steam-user")
 }
 
+fn program(stores: &Stores) -> PathBuf {
+    stores.steamcmd.join(if cfg!(windows) { "steamcmd.exe" } else { "steamcmd.sh" })
+}
+
+/// A new steamcmd would ask for the password in the middle of a download
+pub fn signed_in(stores: &Stores) -> bool {
+    user_file(stores).is_file() && program(stores).is_file()
+}
+
 /// steamcmd, downloaded from Valve when missing (it updates itself), and its HOME
 fn steamcmd(stores: &Stores, task: &Task) -> Result<(PathBuf, PathBuf), String> {
     let dir = &stores.steamcmd;
-    let (program, home) = (dir.join(if cfg!(windows) { "steamcmd.exe" } else { "steamcmd.sh" }), dir.join("home"));
+    let (program, home) = (program(stores), dir.join("home"));
     fs::create_dir_all(&home).map_err(|e| format!("{}: {e}", home.display()))?;
     if !program.is_file() {
         task.say("Downloading steamcmd from Valve");
@@ -66,6 +75,9 @@ pub struct Steam<'a> {
 
 impl Steam<'_> {
     pub fn new(stores: &Stores) -> Result<Steam<'_>, String> {
+        if !signed_in(stores) {
+            return Err("Not signed in to Steam".into());
+        }
         let user = fs::read_to_string(user_file(stores)).map_err(|_| "Not signed in to Steam")?;
         let apps_file = stores.cache.join("steam-apps.json");
         let apps = fs::read(&apps_file).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default();

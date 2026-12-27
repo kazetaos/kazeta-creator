@@ -26,7 +26,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 use crate::build::system::make_executable;
 use crate::catalog::{LibraryGame, STORES, norm, store_title};
 use crate::command::{Task, lock};
-use crate::places::{cache_dir, config_dir};
+use crate::places::{cache_dir, config_dir, data_dir};
 use crate::recipes::{Recipe, SourceDirs};
 
 /// Where the stores' data is
@@ -34,7 +34,7 @@ use crate::recipes::{Recipe, SourceDirs};
 pub struct Stores {
     pub config: PathBuf,
     pub cache: PathBuf,
-    /// steamcmd, which keeps its sign-in with it
+    /// steamcmd, which keeps its sign-in with it. The same one however Kazeta Creator is installed
     pub steamcmd: PathBuf,
 }
 
@@ -62,8 +62,8 @@ pub fn store_lock(store: &str) -> MutexGuard<'static, ()> {
 }
 
 impl Stores {
-    pub fn new(creator: &Path) -> Stores {
-        Stores { config: config_dir(), cache: cache_dir(), steamcmd: creator.join("steamcmd") }
+    pub fn new() -> Stores {
+        Stores { config: config_dir(), cache: cache_dir(), steamcmd: data_dir().join("steamcmd") }
     }
 
     pub fn status(&self) -> HashMap<String, Status> {
@@ -73,7 +73,7 @@ impl Stores {
                 "itch" => Ok(itch::key_file(self).is_file()),
                 "epic" => epic::signed_in(self),
                 "amazon" => amazon::signed_in(self),
-                _ => Ok(steam::user_file(self).is_file()),
+                _ => Ok(steam::signed_in(self)),
             };
             let status = match signed_in {
                 Ok(signed_in) => Status { signed_in, error: None },

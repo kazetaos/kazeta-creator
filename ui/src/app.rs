@@ -199,7 +199,7 @@ impl App {
         let recipes = Arc::new(recipes::load(&creator)?);
         let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
         let places = Places::new(creator);
-        let stores = Stores::new(&places.creator);
+        let stores = Stores::new();
         let (tx, rx) = mpsc::channel();
         let (job_tx, job_ctx) = (tx.clone(), ctx.clone());
         let context = Context {
