@@ -4592,7 +4592,7 @@
 
  - name: "Moonlighter"
    id: moonlighter
-   xxh3sum: 98caf6f01ea53ce7
+   xxh3sum: f0d4c1576bd65651
    provider: steam
    platform: linux
    exec: ./Moonlighter.x86_64
@@ -4617,9 +4617,6 @@
      - type: inline
        destination: Moonlighter_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Moonlighter_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Move or Die"
    id: move-or-die
