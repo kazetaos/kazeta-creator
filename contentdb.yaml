@@ -5762,7 +5762,7 @@
 
  - name: "Sky Force Anniversary"
    id: sky-force-anniversary
-   xxh3sum: 12ca1ba08a44ae5d
+   xxh3sum: 363faffb76247a05
    provider: steam
    platform: linux
    exec: LD_LIBRARY_PATH=libs ./"Sky Force Anniversary.x86_64"
@@ -5800,9 +5800,6 @@
      - type: inline
        destination: Sky Force Anniversary_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Sky Force Anniversary_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Sky Rogue"
    id: sky-rogue
