@@ -528,7 +528,7 @@
 
  - name: "Bad North: Jotunn Edition"
    id: bad-north-jotunn-edition
-   xxh3sum: b796ef2085aeb38b
+   xxh3sum: 2c584ccf05406fcf
    provider: steam
    platform: windows
    exec: BadNorth.exe
@@ -551,9 +551,6 @@
      - type: inline
        destination: BadNorth_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: BadNorth_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Balatro"
    id: balatro
