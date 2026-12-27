@@ -5524,7 +5524,7 @@
 
  - name: "Shank"
    id: shank
-   xxh3sum: 073774461c5dfd7a
+   xxh3sum: 8bf813b3a98878ac
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -5557,9 +5557,6 @@
      - type: inline
        destination: bin/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/steam_settings/DLC.txt
-       content: ""
 
  - name: "Shelter 2"
    id: shelter-2
