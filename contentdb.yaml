@@ -6224,7 +6224,7 @@
 
  - name: "Super Hexagon"
    id: super-hexagon
-   xxh3sum: 54a5c9500651fa3c
+   xxh3sum: 5c5e6ea32eb07356
    provider: steam
    platform: linux
    exec: ./SuperHexagon
@@ -6246,9 +6246,6 @@
      - type: inline
        destination: lib64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Super Meat Boy"
    id: super-meat-boy
