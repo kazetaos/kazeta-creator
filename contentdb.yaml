@@ -5894,7 +5894,7 @@
 
  - name: "SpeedRunners"
    id: speedrunners
-   xxh3sum: 2d64547a2f996ab7
+   xxh3sum: 0f891188e4307655
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=lib64 ./SpeedRunners.bin.x86_64'
@@ -5922,9 +5922,6 @@
      - type: inline
        destination: lib64/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: lib64/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "The Stanley Parable"
    id: the-stanley-parable
