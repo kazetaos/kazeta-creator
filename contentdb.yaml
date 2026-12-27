@@ -1864,7 +1864,7 @@
  - name: "Circuit Superstars"
    id: circuit-superstars
    steam_app_id: 1097130
-   xxh3sum: 3fc2294eb50dbd12
+   xxh3sum: 39502da2fe75f3ef
    provider: steam
    platform: windows
    exec: circuit-superstars.exe
