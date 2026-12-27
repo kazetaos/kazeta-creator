@@ -8574,7 +8574,7 @@
 
  - name: "Katana ZERO"
    id: katana-zero
-   xxh3sum: 735aef9a828c0691
+   xxh3sum: 96ed003495995226
    provider: steam
    platform: windows
    exec: '"Katana ZERO.exe"'
@@ -8595,9 +8595,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Kill It With Fire"
    id: kill-it-with-fire
