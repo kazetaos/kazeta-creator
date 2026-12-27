@@ -8,7 +8,7 @@ use std::sync::Arc;
 use portable_pty::CommandBuilder;
 use serde_json::Value;
 
-use super::{Stores, Wanted, forget_deleted, heroic_tool, install_in_place, match_titles, recipes_by_title, text};
+use super::{Stores, Wanted, HeroicTool, forget_deleted, install_in_place, match_titles, recipes_by_title, text};
 use crate::catalog::{LibraryGame, norm};
 use crate::command::{Task, output};
 use crate::recipes::Recipe;
@@ -16,13 +16,23 @@ use crate::recipes::Recipe;
 /// nile keeps its files in the `nile` directory of this one
 const CONFIG: &str = "NILE_CONFIG_PATH";
 
-fn tool(stores: &Stores) -> Result<(PathBuf, PathBuf), String> {
+const NILE: HeroicTool = HeroicTool {
+    name: "nile",
+    shared: "nile_config/nile",
+    version: "1.2.0",
+    linux: ("https://github.com/imLinguin/nile/releases/download/v1.2.0/nile_linux_x86_64", "4fffd339ea80e7df"),
+    windows: ("https://github.com/imLinguin/nile/releases/download/v1.2.0/nile_windows_x86_64.exe", "2d3b0fea5e317eae"),
+    needs_python: false,
+};
+
+fn config(stores: &Stores) -> Result<PathBuf, String> {
     let config = stores.config.join("nile");
-    Ok((heroic_tool("nile", "nile_config/nile", &config.join("nile"))?, config))
+    NILE.configure(&config.join("nile"))?;
+    Ok(config)
 }
 
 pub fn signed_in(stores: &Stores) -> Result<bool, String> {
-    let dir = tool(stores)?.1.join("nile");
+    let dir = config(stores)?.join("nile");
     // nile's list of accounts, empty after signing out
     let accounts = fs::read(dir.join("user.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
     Ok(match accounts {
@@ -33,8 +43,8 @@ pub fn signed_in(stores: &Stores) -> Result<bool, String> {
 }
 
 fn run(stores: &Stores, args: &[&str], task: &Arc<Task>) -> Result<(), String> {
-    let (bin, config) = tool(stores)?;
-    let mut cmd = CommandBuilder::new(bin);
+    let config = config(stores)?;
+    let mut cmd = CommandBuilder::new(NILE.get(stores, task)?);
     cmd.args(args);
     cmd.env(CONFIG, config);
     task.run_command(cmd)
@@ -52,7 +62,7 @@ fn games(stores: &Stores) -> Result<Vec<(String, String)>, String> {
     if !signed_in(stores)? {
         return Err("Not signed in to Amazon".into());
     }
-    let (bin, config) = tool(stores)?;
+    let (bin, config) = (NILE.get(stores, &Task::default())?, config(stores)?);
     let run = |args: &[&str]| {
         let mut cmd = Command::new(&bin);
         cmd.args(args).env(CONFIG, &config);
@@ -100,7 +110,7 @@ pub fn install(stores: &Stores, wanted: &Wanted, task: &Arc<Task>) -> Result<(),
         };
         let (id, title) = &games[i];
         task.say(&format!("Installing {title} in {}", dir.display()));
-        let installed = tool(stores)?.1.join("nile/installed.json");
+        let installed = config(stores)?.join("nile/installed.json");
         forget_deleted(dir, &installed, |games| games.as_array_mut().is_some_and(|games| {
             let before = games.len();
             games.retain(|g| text(g, "id") != id);

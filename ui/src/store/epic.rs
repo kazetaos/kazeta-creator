@@ -8,25 +8,35 @@ use std::sync::Arc;
 use portable_pty::CommandBuilder;
 use serde_json::Value;
 
-use super::{Stores, Wanted, forget_deleted, heroic_tool, install_in_place, match_titles, text};
+use super::{Stores, Wanted, HeroicTool, forget_deleted, install_in_place, match_titles, text};
 use crate::catalog::{LibraryGame, norm};
 use crate::command::{Task, output};
 use crate::recipes::Recipe;
 
 const CONFIG: &str = "LEGENDARY_CONFIG_PATH";
 
-fn tool(stores: &Stores) -> Result<(PathBuf, PathBuf), String> {
+const LEGENDARY: HeroicTool = HeroicTool {
+    name: "legendary",
+    shared: "legendaryConfig/legendary",
+    version: "0.21.1",
+    linux: ("https://github.com/legendary-gl/legendary/releases/download/0.21.1/legendary_linux_x64", "214664fcda7df7ee"),
+    windows: ("https://github.com/legendary-gl/legendary/releases/download/0.21.1/legendary_windows_x64.exe", "822b410215704fd8"),
+    needs_python: true,
+};
+
+fn config(stores: &Stores) -> Result<PathBuf, String> {
     let config = stores.config.join("legendary");
-    Ok((heroic_tool("legendary", "legendaryConfig/legendary", &config)?, config))
+    LEGENDARY.configure(&config)?;
+    Ok(config)
 }
 
 pub fn signed_in(stores: &Stores) -> Result<bool, String> {
-    Ok(tool(stores)?.1.join("user.json").is_file())
+    Ok(config(stores)?.join("user.json").is_file())
 }
 
 fn run(stores: &Stores, args: &[&str], task: &Arc<Task>) -> Result<(), String> {
-    let (bin, config) = tool(stores)?;
-    let mut cmd = CommandBuilder::new(bin);
+    let config = config(stores)?;
+    let mut cmd = CommandBuilder::new(LEGENDARY.get(stores, task)?);
     cmd.args(args);
     cmd.env(CONFIG, config);
     task.run_command(cmd)
@@ -43,8 +53,8 @@ fn games(stores: &Stores, platform: &str) -> Result<Vec<Value>, String> {
     if !signed_in(stores)? {
         return Err("Not signed in to Epic".into());
     }
-    let (bin, config) = tool(stores)?;
-    let mut cmd = Command::new(bin);
+    let config = config(stores)?;
+    let mut cmd = Command::new(LEGENDARY.get(stores, &Task::default())?);
     cmd.args(["list", "--json", "--platform", platform]).env(CONFIG, config);
     let out = output(cmd).map_err(|e| format!("Can't list the Epic library: {e}"))?;
     serde_json::from_str(&out).map_err(|e| format!("Can't list the Epic library: {e}"))
@@ -87,7 +97,7 @@ pub fn install(stores: &Stores, wanted: &Wanted, task: &Arc<Task>) -> Result<(),
         };
         let (app, base) = (text(game, "app_name"), dir.parent().unwrap_or(dir).to_string_lossy());
         task.say(&format!("Installing {} in {}", text(game, "app_title"), dir.display()));
-        let installed = tool(stores)?.1.join("installed.json");
+        let installed = config(stores)?.join("installed.json");
         forget_deleted(dir, &installed, |games| games.as_object_mut().is_some_and(|g| g.remove(app).is_some()))?;
         // without DLC, and with only the required selective downloads
         install_in_place(dir, text(game, "app_title"), || run(stores, &["-y", "install", app, "--base-path", &base,

@@ -1,7 +1,7 @@
 //! The stores: signing in, listing their libraries, and getting the files of recipes.
 //!
 //! GOG and itch.io are used through their web APIs. Epic, Amazon and Steam games are installed by
-//! legendary, nile (both Heroic's) and Valve's steamcmd. Sign-ins are kept in
+//! legendary, nile (both Heroic's) and Valve's steamcmd, which are downloaded when missing. Sign-ins are kept in
 //! ~/.config/kazeta-creator; those of Epic and Amazon are Heroic's, when it has them.
 
 mod epic;
@@ -23,6 +23,7 @@ use serde_json::Value;
 use ureq::http::Response;
 use xxhash_rust::xxh3::Xxh3Default;
 
+use crate::build::system::make_executable;
 use crate::catalog::{LibraryGame, STORES, norm, store_title};
 use crate::command::{Task, lock};
 use crate::places::{cache_dir, config_dir};
@@ -369,31 +370,95 @@ fn install_in_place(dir: &Path, title: &str, run: impl FnOnce() -> Result<(), St
     fs::remove_file(&marker).map_err(|e| format!("{}: {e}", marker.display()))
 }
 
-/// One of Heroic's store tools and the directory of its configuration, `own`. It's Kazeta Creator's
-/// own, so the tool keeps the games it installs here apart from Heroic's (it would update a game Heroic
-/// installed there instead of installing it here). Only the sign-in is shared with Heroic, whose
-/// configuration is in `shared` (relative to Heroic's directory), when Heroic has one
-fn heroic_tool(tool: &str, shared: &str, own: &Path) -> Result<PathBuf, String> {
-    let home = std::env::home_dir().unwrap_or_default();
-    let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
-    let (configs, installs, bin) = if cfg!(windows) {
-        (vec![env("APPDATA")], vec![env("LOCALAPPDATA").map(|d| d.join("Programs/heroic"))], format!("win32/{tool}.exe"))
-    } else {
-        let flatpak = "app/com.heroicgameslauncher.hgl/current/active/files/bin/heroic";
-        (vec![Some(home.join(".var/app/com.heroicgameslauncher.hgl/config")), Some(home.join(".config"))],
-         vec![Some(Path::new("/var/lib/flatpak").join(flatpak)), Some(home.join(".local/share/flatpak").join(flatpak)), Some("/opt/Heroic".into())],
-         format!("linux/{tool}"))
-    };
-    let heroic = configs.into_iter().flatten().map(|c| c.join("heroic").join(shared)).find(|c| c.is_dir());
-    let bundled = installs.into_iter().flatten()
-        .map(|d| d.join("resources/app.asar.unpacked/build/bin/x64").join(&bin)).find(|b| b.is_file());
-    let path = std::env::split_paths(&env("PATH").unwrap_or_default())
-        .map(|d| d.join(format!("{tool}{}", std::env::consts::EXE_SUFFIX))).find(|b| b.is_file());
-    fs::create_dir_all(own).map_err(|e| format!("{}: {e}", own.display()))?;
-    share_sign_in(heroic.as_deref(), own)?;
-    // Heroic's copy may be newer than the one on PATH, and wrote its sign-in
-    let found = if heroic.is_some() { bundled.or(path) } else { path.or(bundled) };
-    found.ok_or_else(|| format!("{tool} not found: install Heroic or {tool}"))
+/// Heroic's store tools: legendary (Epic) and nile (Amazon). Heroic's copy or an installed one is used,
+/// else a release downloaded from its project
+struct HeroicTool {
+    name: &'static str,
+    /// Where Heroic keeps the tool's configuration, relative to its own
+    shared: &'static str,
+    version: &'static str,
+    /// The release's files for Linux and Windows (x86-64), and their hashes
+    linux: (&'static str, &'static str),
+    windows: (&'static str, &'static str),
+    /// Whether the Linux one is a Python program
+    needs_python: bool,
+}
+
+impl HeroicTool {
+    /// Heroic's configuration of the tool, if it has one
+    fn heroic_config(&self) -> Option<PathBuf> {
+        let home = std::env::home_dir().unwrap_or_default();
+        let configs = if cfg!(windows) {
+            vec![std::env::var_os("APPDATA").map(PathBuf::from)]
+        } else {
+            vec![Some(home.join(".var/app/com.heroicgameslauncher.hgl/config")), Some(home.join(".config"))]
+        };
+        configs.into_iter().flatten().map(|c| c.join("heroic").join(self.shared)).find(|c| c.is_dir())
+    }
+
+    /// Prepares the directory of the tool's configuration, `own`. It's Kazeta Creator's own, so the tool
+    /// keeps the games it installs here apart from Heroic's (it would update a game Heroic installed there
+    /// instead of installing it here). Only the sign-in is shared with Heroic, when that has one
+    fn configure(&self, own: &Path) -> Result<(), String> {
+        fs::create_dir_all(own).map_err(|e| format!("{}: {e}", own.display()))?;
+        share_sign_in(self.heroic_config().as_deref(), own)
+    }
+
+    fn find(&self) -> Option<PathBuf> {
+        let home = std::env::home_dir().unwrap_or_default();
+        let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
+        let (installs, bin) = if cfg!(windows) {
+            (vec![env("LOCALAPPDATA").map(|d| d.join("Programs/heroic"))], format!("win32/{}.exe", self.name))
+        } else {
+            let flatpak = "app/com.heroicgameslauncher.hgl/current/active/files/bin/heroic";
+            (vec![Some(Path::new("/var/lib/flatpak").join(flatpak)), Some(home.join(".local/share/flatpak").join(flatpak)), Some("/opt/Heroic".into())],
+             format!("linux/{}", self.name))
+        };
+        let bundled = installs.into_iter().flatten()
+            .map(|d| d.join("resources/app.asar.unpacked/build/bin/x64").join(&bin)).find(|b| b.is_file());
+        let path = on_path(self.name);
+        // Heroic's copy may be newer than the one on PATH, and wrote its sign-in
+        if self.heroic_config().is_some() { bundled.or(path) } else { path.or(bundled) }
+    }
+
+    /// The tool, downloaded when missing
+    fn get(&self, stores: &Stores, task: &Task) -> Result<PathBuf, String> {
+        if let Some(found) = self.find() {
+            return Ok(found);
+        }
+        let name = self.name;
+        if cfg!(not(target_arch = "x86_64")) {
+            return Err(format!("{name} not found: install Heroic or {name}"));
+        }
+        if self.needs_python && cfg!(unix) && on_path("python3").is_none() {
+            return Err(format!("{name} needs python3, which isn't installed"));
+        }
+        let (url, hash) = if cfg!(windows) { self.windows } else { self.linux };
+        let file = stores.cache.join("tools").join(format!("{name}-{}{}", self.version, std::env::consts::EXE_SUFFIX));
+        if file.is_file() {
+            return Ok(file);
+        }
+        task.say(&format!("Downloading {name} {}", self.version));
+        let fail = |e: std::io::Error| format!("{}: {e}", file.display());
+        fs::create_dir_all(stores.cache.join("tools")).map_err(fail)?;
+        let part = file.with_extension("part");
+        let result = fetch_to(url, &part, task).map_err(|e| format!("Can't download {name}: {e}")).and_then(|actual| {
+            if actual != hash {
+                return Err(format!("Can't download {name}: {url} has the hash {actual} instead of {hash}"));
+            }
+            make_executable(&part).and_then(|_| fs::rename(&part, &file)).map_err(fail)
+        });
+        *lock(&task.progress) = None;
+        if result.is_err() {
+            let _ = fs::remove_file(&part);
+        }
+        result.map(|_| file)
+    }
+}
+
+fn on_path(program: &str) -> Option<PathBuf> {
+    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+        .map(|d| d.join(format!("{program}{}", std::env::consts::EXE_SUFFIX))).find(|b| b.is_file())
 }
 
 /// Links Heroic's sign-in into our own configuration of a tool, unless that has one itself. The tools
