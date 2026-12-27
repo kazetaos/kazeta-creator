@@ -11938,6 +11938,41 @@
          - Supraland.exe
          - '*.pdb'
 
+ - name: "Streets of Rage 4"
+   id: streets-of-rage-4
+   xxh3sum: ce1a312a1783f4e4
+   provider: gog
+   platform: linux
+   exec: ./SOR4
+   runtime: none
+   env:
+     LD_PRELOAD: lib64/libGogGalaxyGCWrapper.so
+   patches: # the game opens its textures with FileStream(path, FileMode.Open), which also asks for write access, so
+     # they were copied to the save (2.8 GB), and opening them a second time crashed the game (sharing violation).
+     # Call File.OpenRead(path) instead
+     SOR4.exe:
+       - 0x8ae10 19739d05000a 286b02000a00 # TextureBigFile(): texture_table*
+       - 0x8aed1 19739d05000a 286b02000a00 # TextureBigFile.get_stream(): textures*
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/985890/dfaf7c58e6471edf5e370bb06a2af73d84731019.ico"
+       xxh3sum: 830d17e5b1c6d7d1
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://streets_of_rage_4_v08g_18208_63279.sh"
+       xxh3sum: 54794c9989a045f7
+       include: data/noarch/game/*
+
+ - name: "Streets of Rage 4: Mr. X Nightmare"
+   id: streets-of-rage-4-mr-x-nightmare
+   xxh3sum: 4a5f00fbc685bc1e
+   extends: streets-of-rage-4:gog:linux
+   provider: gog
+   platform: linux
+   sources:
+     - uri: "file://streets_of_rage_4_mr_x_nightmare_v08g_18208_63279.sh"
+       xxh3sum: e60045eee4548155
+       include: data/noarch/game/*
+
  - name: "The Talos Principle: Gold Edition"
    id: talos-principle
    provider: gog
