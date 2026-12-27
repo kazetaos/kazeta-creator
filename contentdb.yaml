@@ -8363,7 +8363,7 @@
 
  - name: "Just Shapes & Beats"
    id: just-shapes-and-beats
-   xxh3sum: 2f27b6fdd2b15bc5
+   xxh3sum: 7dd8f06529549adb
    steam_app_id: 531510
    provider: steam
    platform: linux
