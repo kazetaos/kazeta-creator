@@ -3417,6 +3417,7 @@
    post: | # goldberg needs the interface versions of the original libsteam_api.so for old SDKs
      grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' Hand\ of\ Fate_Data/Plugins/x86_64/libsteam_api_original.so | sort -u > Hand\ of\ Fate_Data/Plugins/x86_64/steam_interfaces.txt
      rm Hand\ of\ Fate_Data/Plugins/x86_64/libsteam_api_original.so
+   steam_dlc: 350460 # Wildcards
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/266510/e61d48a1bd1adc50756b2d70be99e0a4a05f12e6.ico"
        xxh3sum: e2a4964f7756c3a1
