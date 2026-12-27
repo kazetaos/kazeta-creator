@@ -12677,7 +12677,7 @@
 
  - name: "Volgarr the Viking"
    id: volgarr-the-viking
-   xxh3sum: e83eac14db339c55
+   xxh3sum: cd16681c725b600a
    provider: steam
    platform: linux
    exec: 'LD_LIBRARY_PATH=. ./Volgarr'
@@ -12711,9 +12711,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Waking Mars"
    id: waking-mars
