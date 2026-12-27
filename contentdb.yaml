@@ -4191,7 +4191,7 @@
 
  - name: "Little Racers STREET"
    id: little-racers-street
-   xxh3sum: 8fa7921c7f0c8c47
+   xxh3sum: ee31b4a2adfa58dd
    provider: steam
    platform: linux
    exec: ./LittleRacersStreet
@@ -4220,9 +4220,6 @@
      - type: inline
        destination: lib64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Long Live The Queen"
    id: long-live-the-queen
