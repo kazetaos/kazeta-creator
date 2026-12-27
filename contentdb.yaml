@@ -12157,7 +12157,7 @@
 
  - name: "Townsmen - A Kingdom Rebuilt"
    id: townsmen-a-kingdom-rebuilt
-   xxh3sum: b8cfba3d4ac78b0e
+   xxh3sum: 99cdaf4187367383
    provider: steam
    platform: windows
    exec: TownsmenRebuilt.exe
@@ -12186,9 +12186,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Transistor"
    id: transistor
