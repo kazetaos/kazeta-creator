@@ -4214,7 +4214,7 @@
 
  - name: "Long Live The Queen"
    id: long-live-the-queen
-   xxh3sum: bc3c8876167f59c7
+   xxh3sum: 59280b1694a4c457
    provider: steam
    platform: linux
    exec: ./LongLiveTheQueen.sh
@@ -4234,9 +4234,6 @@
      - type: inline
        destination: lib/py3-linux-x86_64/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: lib/py3-linux-x86_64/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Loop Hero"
    id: loop-hero
