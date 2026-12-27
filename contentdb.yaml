@@ -9110,7 +9110,7 @@
    id: magicka
    provider: steam
    platform: windows
-   xxh3sum: b643ed7b9e3e64f1
+   xxh3sum: 3ec77386872d2a40
    exec: steamclient_loader.exe # goldberg's loader; Magicka checks the hash of steam_api.dll, so the original stays and talks to goldberg's steamclient
    runtime: windows
    patches:
