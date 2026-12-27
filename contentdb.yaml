@@ -2848,7 +2848,7 @@
 
  - name: "Doom & Destiny"
    id: doom-and-destiny
-   xxh3sum: 76b3d7fdd1dab69b
+   xxh3sum: 6d7312ba45d4ff32
    provider: steam
    platform: windows
    exec: DoomAndDestiny.exe
@@ -2871,9 +2871,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Duet"
    id: duet
