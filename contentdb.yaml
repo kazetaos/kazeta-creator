@@ -3645,7 +3645,7 @@
 
  - name: "Hue"
    id: hue
-   xxh3sum: e6059893449d8e7e
+   xxh3sum: 706ee48d3f479ed0
    provider: steam
    platform: linux
    # Unity 5 shows a blank picture when the game sets the full screen resolution it already has
@@ -3679,9 +3679,6 @@
      - type: inline
        destination: Hue_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Hue_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Huntdown"
    id: huntdown
