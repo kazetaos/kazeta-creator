@@ -7121,7 +7121,7 @@
    steam_app_id: 62000
    provider: steam
    platform: windows
-   xxh3sum: 4c9d97ce14e767af
+   xxh3sum: 4a796d4673b53137
    exec: flightControl_win32.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
