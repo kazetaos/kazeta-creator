@@ -471,7 +471,7 @@
    id: axiom-verge
    provider: steam
    platform: linux
-   xxh3sum: d91ab5919d522b67
+   xxh3sum: d65428409c55fdde
    exec: ./AxiomVerge
    runtime: none
    gamescope: --filter pixel
