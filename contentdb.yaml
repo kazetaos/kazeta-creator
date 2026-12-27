@@ -3565,7 +3565,7 @@
 
  - name: "Hotline Miami"
    id: hotline-miami
-   xxh3sum: 7fd039a5cf22e1c1
+   xxh3sum: e6c088b968b46c38
    provider: steam
    platform: windows
    exec: HotlineGL.exe
