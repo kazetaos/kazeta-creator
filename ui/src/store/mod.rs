@@ -275,16 +275,21 @@ fn fetch(url: &str, file: &Path, hash: Option<&str>, task: &Task) -> Result<(), 
 }
 
 fn fetch_to(url: &str, part: &Path, task: &Task) -> Result<String, String> {
+    download(url, part, &|| task.is_cancelled(), &mut |p| *lock(&task.progress) = Some(p))
+}
+
+/// Downloads a file and returns its hash. `progress`: 0 to 1, if the server tells the size
+pub fn download(url: &str, to: &Path, cancelled: &dyn Fn() -> bool, progress: &mut dyn FnMut(f32)) -> Result<String, String> {
     let response = request(url, None, true)?;
     let size = response.body().content_length();
     let mut body = response.into_body().into_reader();
-    let mut out = File::create(part).map_err(|e| format!("{}: {e}", part.display()))?;
+    let mut out = File::create(to).map_err(|e| format!("{}: {e}", to.display()))?;
     let mut hash = Xxh3Default::new();
     let mut buf = vec![0; 1 << 20];
     let mut done = 0u64;
     let mut shown = Instant::now();
     loop {
-        if task.is_cancelled() {
+        if cancelled() {
             return Err("Cancelled".into());
         }
         let n = body.read(&mut buf).map_err(|e| format!("The download failed: {e}"))?;
@@ -292,17 +297,17 @@ fn fetch_to(url: &str, part: &Path, task: &Task) -> Result<String, String> {
             break;
         }
         hash.update(&buf[..n]);
-        out.write_all(&buf[..n]).map_err(|e| format!("{}: {e}", part.display()))?;
+        out.write_all(&buf[..n]).map_err(|e| format!("{}: {e}", to.display()))?;
         done += n as u64;
         if let Some(size) = size.filter(|s| *s > 0 && shown.elapsed() > Duration::from_millis(100)) {
-            *lock(&task.progress) = Some(done as f32 / size as f32);
+            progress(done as f32 / size as f32);
             shown = Instant::now();
         }
     }
     if size.is_some_and(|s| s != done) {
         return Err("The download ended too early".into());
     }
-    out.sync_all().map_err(|e| format!("{}: {e}", part.display()))?;
+    out.sync_all().map_err(|e| format!("{}: {e}", to.display()))?;
     Ok(format!("{:016x}", hash.digest()))
 }
 

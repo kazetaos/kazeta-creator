@@ -90,7 +90,19 @@ fn check_hash(path: &Path, expected: &str) -> Result<(), String> {
 }
 
 fn download(url: &str, to: &Path) -> Result<(), String> {
-    run_checked(Command::new("curl").args(["--progress-bar", "-fL", "-o"]).arg(to).arg(url)).map_err(|e| format!("Downloading {url}: {e}"))
+    use std::io::{IsTerminal, Write};
+    println!("Downloading {url}");
+    let shows = std::io::stdout().is_terminal();
+    let result = crate::store::download(url, to, &system::interrupted, &mut |p| {
+        if shows {
+            print!("\r  {:.1}%", p * 100.0);
+            let _ = std::io::stdout().flush();
+        }
+    });
+    if shows {
+        println!("\r{}", if result.is_ok() { "  100.0%" } else { "" });
+    }
+    result.map(drop).map_err(|e| if system::interrupted() { e } else { format!("Downloading {url}: {e}") })
 }
 
 /// The `blizzard` tool
