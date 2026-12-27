@@ -944,7 +944,18 @@ impl App {
         if media::CAN_FLASH {
             let before = w.whole_drive;
             ui.radio_value(&mut w.whole_drive, false, "Copy it: keeps what's on the drive, which can hold several games");
-            ui.radio_value(&mut w.whole_drive, true, "Flash it: erases the drive, which then holds only this game");
+            // a flashed drive only holds the one cart
+            let refusal = if recipe.extends.is_some() {
+                Some("This is DLC, which needs its base game's cart, and a flashed drive only holds the DLC. Copy it instead: the base game can go on the same drive.".to_string())
+            } else {
+                recipe.runtime.as_ref().map(|name| format!("This game needs the {name} runtime, and a flashed drive only holds the game. Copy it instead: the runtime can go on the same drive."))
+            };
+            let flash = ui.add_enabled_ui(refusal.is_none(), |ui| {
+                ui.radio_value(&mut w.whole_drive, true, "Flash it: erases the drive, which then holds only this game")
+            }).inner;
+            if let Some(refusal) = refusal {
+                flash.on_disabled_hover_text(refusal);
+            }
             if before != w.whole_drive {
                 w.confirmed = false;
             }
@@ -991,10 +1002,7 @@ impl App {
             runtime = self.places.runtime(name);
             let on_drive = chosen.and_then(|c| c.1).and_then(|v| v.mount.as_deref())
                 .map(|m| ["kazeta/content", "kazeta/runtimes", ""].iter().map(|d| media::runtimes_in(&m.join(d), name)).find(|r| !r.is_empty()));
-            if w.whole_drive {
-                ui.label(format!("This game needs the {name} runtime, which has to be stored on the console: a flashed drive only holds the game."));
-                runtime = None;
-            } else if let Some(Some(found)) = on_drive {
+            if let Some(Some(found)) = on_drive {
                 // Kazeta doesn't choose between several versions, so never add a second one
                 if found.len() > 1 {
                     ui.colored_label(WARN, format!("The drive has several versions of the {name} runtime. Kazeta only uses it when there's one: remove the older ones."));

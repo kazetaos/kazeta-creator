@@ -37,7 +37,7 @@ Run `./kazeta-creator` from this directory. It builds the program first when nee
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
  - play a cart on this computer, if Kazeta is installed (`Play` in a game's details)
  - delete carts it made
- - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive
+ - copy carts to SD cards and other drives (with the runtime they need), or flash a cart over a whole drive (only games that don't need a runtime, and no DLC)
  - verify the carts on a drive: whether they're still what was written, or damaged
 
 With arguments, it does the same on the command line (`./kazeta-creator --help` lists everything):
