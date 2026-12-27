@@ -3741,7 +3741,7 @@
 
  - name: "Insanely Twisted Shadow Planet"
    id: insanely-twisted-shadow-planet
-   xxh3sum: c44f98010c4276d3
+   xxh3sum: 0162f5aa6f5d723e
    provider: steam
    platform: linux
    # the game has no mapping for the version InputPlumber's Xbox Series pad reports
@@ -3774,9 +3774,6 @@
      - type: inline
        destination: lib32/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib32/steam_settings/DLC.txt
-       content: ""
 
  - name: "Into the Breach"
    id: into-the-breach
