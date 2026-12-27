@@ -12407,7 +12407,7 @@
 
  - name: "Voidigo"
    id: voidigo
-   xxh3sum: 88448a0bcffc887b
+   xxh3sum: 4217364c63db12d2
    provider: steam
    platform: windows
    exec: voidigo.exe
