@@ -22,9 +22,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "1 Screen Platformer"
    id: 1-screen-platformer
@@ -590,9 +587,6 @@
      - type: inline
        destination: win32/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: win32/steam_settings/DLC.txt
-       content: ""
 
  - name: "Bastion"
    id: bastion
@@ -1762,9 +1756,6 @@
      - type: inline
        destination: ChildrenOfMorta_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: ChildrenOfMorta_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Closure"
    id: closure
@@ -2164,9 +2155,6 @@
      - type: inline
        destination: NecroDancer64/lib/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: NecroDancer64/lib/steam_settings/DLC.txt
-       content: ""
 
  - name: "Cthulhu Saves the World"
    id: cthulhu-saves-the-world
@@ -2819,9 +2807,6 @@
      - type: inline
        destination: bin/lib32/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/lib32/steam_settings/DLC.txt
-       content: ""
 
  - name: "Doom & Destiny"
    id: doom-and-destiny
@@ -3377,9 +3362,6 @@
      - type: inline
        destination: bin/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: bin/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
      # the controller bindings of hl2/cfg/360controller.cfg (the engine loads this file on Linux, and the
      # game's own one has another game's incomplete bindings), with the menu on Start
      - type: inline
@@ -3458,9 +3440,6 @@
      - type: inline
        destination: Hand of Fate_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Hand of Fate_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Handshakes"
    id: handshakes
@@ -3956,9 +3935,6 @@
      - type: inline
        destination: KingdomTwoCrowns_Data/Plugins/steam_settings/configs.user.ini
        content: "[user::general]\naccount_name=Player\n"
-     - type: inline
-       destination: KingdomTwoCrowns_Data/Plugins/steam_settings/configs.app.ini
-       content: "[app::dlcs]\nunlock_all=0\n"
 
  - name: "Kingdom: Classic"
    id: kingdom-classic
@@ -4116,9 +4092,6 @@
      - type: inline
        destination: LLBlaze_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: LLBlaze_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "LIMBO"
    id: limbo
@@ -4313,9 +4286,6 @@
      - type: inline
        destination: engine/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: engine/steam_settings/DLC.txt
-       content: ""
      - type: inline
        destination: engine/steam_appid.txt
        content: "238370"
@@ -4351,9 +4321,6 @@
      - type: inline
        destination: bin/lib32/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/lib32/steam_settings/DLC.txt
-       content: ""
 
  - name: "Mark of the Ninja: Remastered"
    id: mark-of-the-ninja-remastered
@@ -4400,9 +4367,6 @@
      - type: inline
        destination: bin64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Megabyte Punch"
    id: megabyte-punch
@@ -4690,9 +4654,6 @@
      - type: inline
        destination: Never_Alone_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Never_Alone_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Night in the Woods"
    id: night-in-the-woods
@@ -5135,9 +5096,6 @@
      - type: inline
        destination: bin/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/steam_settings/DLC.txt
-       content: ""
 
  - name: "POSTAL 2"
    id: postal-2
@@ -5482,9 +5440,6 @@
      - type: inline
        destination: Binaries/linux-amd64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Binaries/linux-amd64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Shadow Tactics: Blades of the Shogun"
    id: shadow-tactics
@@ -5601,9 +5556,6 @@
      - type: inline
        destination: Shelter2_Data/Plugins/x86/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Shelter2_Data/Plugins/x86/steam_settings/DLC.txt
-       content: ""
 
  - name: "Shogun Showdown"
    id: shogun-showdown
@@ -5695,9 +5647,6 @@
      - type: inline
        destination: lib/x86_64-pc-linux-gnu/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: lib/x86_64-pc-linux-gnu/steam_settings/DLC.txt
-       content: ""
 
  - name: "Skulls of the Shogun"
    id: skulls-of-the-shogun
@@ -7223,9 +7172,6 @@
      - type: inline
        destination: Fling to the Finish_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Fling to the Finish_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Flower"
    id: flower
@@ -7999,9 +7945,6 @@
      - type: inline
        destination: HeaveHo2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: HeaveHo2_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Heaven's Vault"
    id: heavens-vault
@@ -8163,9 +8106,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "THE HOUSE OF THE DEAD: Remake"
    id: the-house-of-the-dead-remake
@@ -8600,9 +8540,6 @@
      - type: inline
        destination: LateShift_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: LateShift_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
@@ -8709,9 +8646,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "LEGO Batman: The Videogame"
    id: lego-batman
@@ -8773,9 +8707,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "The LEGO Movie - Videogame"
    id: the-lego-movie-videogame
@@ -8808,9 +8739,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "The LEGO Movie 2 - Videogame"
    id: the-lego-movie-2-videogame
@@ -8843,9 +8771,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "LEGO Party!"
    id: lego-party
@@ -8872,11 +8797,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: LEGO Party_Data/Plugins/x86_64/steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "LEGO Star Wars: The Complete Saga"
    id: lego-star-wars-complete-saga
@@ -8944,9 +8864,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "LEGO Worlds"
    id: lego-worlds
@@ -8981,9 +8898,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "LEGO® The Lord of the Rings™"
    id: lego-the-lord-of-the-rings
@@ -9661,9 +9575,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Murder by Numbers"
    id: murder-by-numbers
@@ -9968,9 +9879,6 @@
      - type: inline
        destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Ooo"
    id: ooo
@@ -10149,9 +10057,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Pepper Grinder"
    id: pepper-grinder
@@ -10523,9 +10428,6 @@
      - type: inline
        destination: Republique_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Republique_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Resident Evil HD Remaster"
    id: resident-evil-hd-remaster
@@ -10968,9 +10870,6 @@
      - type: inline
        destination: ShapeshiftingDetective_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: ShapeshiftingDetective_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Shovel Knight Dig"
    id: shovel-knight-dig
@@ -11253,9 +11152,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Sonic Mania"
    id: sonic-mania
@@ -12507,9 +12403,6 @@
      - type: inline
        destination: Void Bastards_Data/Plugins/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Void Bastards_Data/Plugins/steam_settings/DLC.txt
-       content: ""
 
  - name: "Voidigo"
    id: voidigo
@@ -13769,9 +13662,6 @@
      - type: inline
        destination: bin/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: bin/steam_settings/DLC.txt
-       content: ""
 
  - name: "Xbox Runtime 1.0"
    id: xbox-1.0
