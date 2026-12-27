@@ -8297,7 +8297,7 @@
 
  - name: "Ikaruga"
    id: ikaruga
-   xxh3sum: 7de24c098bed65ea
+   xxh3sum: fc378b3a5be771be
    provider: steam
    platform: windows
    exec: game.exe
@@ -8325,9 +8325,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
      - type: inline # Ikaruga quits when steam_appid.txt is next to the exe; Goldberg also looks here
        destination: steam_settings/steam_appid.txt
        content: "253750"
