@@ -987,7 +987,7 @@
 
  - name: "Blasphemous"
    id: blasphemous
-   xxh3sum: bd5010f4d8e4e0e1
+   xxh3sum: 434337fd1587ebf9
    steam_app_id: 774361
    provider: steam
    platform: linux
