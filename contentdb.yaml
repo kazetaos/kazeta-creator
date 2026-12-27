@@ -10212,7 +10212,7 @@
 
  - name: "Placid Plastic Duck Simulator"
    id: placid-plastic-duck-simulator
-   xxh3sum: 0926ca44c1312458
+   xxh3sum: 8a4b539379d32d07
    provider: steam
    platform: windows
    exec: '"Placid Plastic Duck Simulator.exe"'
@@ -10235,9 +10235,6 @@
      - type: inline
        destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/steam_settings/DLC.txt
-       content: ""
 
  - name: "Planet of Lana"
    id: planet-of-lana
