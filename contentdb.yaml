@@ -9378,10 +9378,10 @@
 
  - name: "Minishoot' Adventures"
    id: minishoot-adventures
-   xxh3sum: 36c9de015f2962e3
+   xxh3sum: 11f3e78c4b1affba
    provider: steam
    platform: windows
-   exec: Windows/Minishoot.exe
+   exec: Minishoot.exe
    runtime: windows
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1634860/efea3b622b5f6e4ff29bbdc18d3c1214f2367a1f.ico"
@@ -9389,7 +9389,9 @@
        include: 4
        destination: org.kazeta.icon.png
      - uri: "steam://Minishoot' Adventures"
+       include: Windows/*
        exclude:
+         - Windows/Minishoot_BurstDebugInformation_DoNotShip
          - Windows/UnityCrashHandler64.exe
 
  - name: "Mirror's Edge"
