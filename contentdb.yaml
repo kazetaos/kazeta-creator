@@ -13516,6 +13516,50 @@
        destination: WizardOfLegend_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
 
+ - name: "Warcraft III: CD key"
+   id: warcraft-iii-key
+   extends: warcraft-iii
+   provider: disc
+   platform: windows
+   # Kazeta Creator asks for the key, which is only in this cart: it has no xxh3sum, as it differs between users
+   ask:
+     CD_KEY:
+       question: "The CD key of your Warcraft III, as printed on the CD case (26 letters and digits, with or without the dashes):"
+       length: 26
+   post: blizzard warcraft3-key "$CD_KEY" Kazeta .
+
+ - name: "Warcraft III: Reign of Chaos"
+   id: warcraft-iii
+   xxh3sum: e7c2e3b2fe0639cb
+   provider: disc
+   platform: windows
+   exec: War3.exe
+   runtime: windows-3.0
+   # the game checks its CD key, which isn't in this cart: see "Warcraft III: CD key" above
+   post: rm BNUpdate.exe
+   sources:
+     # Wine's VMR7 draws the cinematics' YV12 frames as full-range video (purple and green noise in
+     # dark areas). Without its registration as the default Video Renderer, DirectShow uses the GDI
+     # renderer, which takes RGB converted by GStreamer. A layer the runtime adds to its registry at
+     # launch, deleting the key
+     - type: inline
+       destination: .kazeta/share/registry/system.reg.d/50-cart.reg
+       content: |
+         [-Software\\Classes\\Wow6432Node\\CLSID\\{083863F1-70DE-11D0-BD40-00A0C911CE86}\\Instance\\{6BC1CFFA-8FC1-4261-AC22-CFB4CC38DB50}]
+     - uri: "https://cdn2.steamgriddb.com/icon/3df1d4b96d8976ff5986393e8767f5b2/24/32x32.png"
+       xxh3sum: f331993211cf0962
+       destination: org.kazeta.icon.png
+     # the Warcraft III CD (1.14a); the installer also copies War3.mpq and the movies from it
+     - uri: "disc-image://warcraft3.iso"
+       label: Warcraft III
+       xxh3sum: 3629b10b9fb3401c
+       type: blizzard-install
+     # 1.26a, the last patch before the new launcher of 1.27a (the CD isn't needed since 1.21b);
+     # it patches the CD's 1.00 files, so it also reads the CD image
+     - uri: "http://ftp.blizzard.com/pub/war3/patches/pc/War3ROC_126a_English.exe"
+       xxh3sum: dc4ae40a09ba81d0
+       type: bnupdate
+
  - name: "Wolfenstein 3D"
    id: wolfenstein-3d
    provider: gog
