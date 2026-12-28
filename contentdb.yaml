@@ -13522,11 +13522,11 @@
 
  - name: "Warcraft III: Reign of Chaos"
    id: warcraft-iii
-   xxh3sum: e7c2e3b2fe0639cb
+   xxh3sum: 0f3cdcd0060126e5
    provider: disc
    platform: windows
    exec: War3.exe
-   runtime: windows-3.0
+   runtime: windows
    # the game checks its CD key, which isn't in this cart: see "Warcraft III: Reign of Chaos CD key" below
    post: rm BNUpdate.exe
    sources:
@@ -13573,7 +13573,7 @@
 
  - name: "Warcraft III: The Frozen Throne"
    id: warcraft-iii-frozen-throne
-   xxh3sum: abd33dd76880758e
+   xxh3sum: 406df6a8c952a57f
    extends: warcraft-iii
    provider: disc
    platform: windows
