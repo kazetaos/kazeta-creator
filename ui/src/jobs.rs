@@ -191,6 +191,23 @@ fn run_job(ctx: &Context, job: &Job, changed: &dyn Fn()) {
     changed();
 }
 
+/// Asks what a recipe needs to know, until the answers can be right. They aren't kept
+fn ask(task: &Arc<Task>, recipe: &Recipe) -> Result<Vec<(String, String)>, String> {
+    let mut answers = Vec::new();
+    for (name, question) in recipe.ask.iter() {
+        let mut asked = question.question.clone();
+        let answer = loop {
+            match question.check(&task.ask(&asked)?) {
+                Ok(answer) if !answer.is_empty() => break answer,
+                Ok(_) => {}
+                Err(e) => asked = format!("{e}. {}", question.question),
+            }
+        };
+        answers.push((name.clone(), answer));
+    }
+    Ok(answers)
+}
+
 /// The builder is a program of its own: this one
 pub fn builder() -> Result<Vec<OsString>, String> {
     let program = std::env::current_exe().map_err(|e| format!("can't find this program: {e}"))?;
@@ -205,15 +222,17 @@ impl Context {
                 "Files downloaded".into()
             }
             Action::Make(recipe) => {
+                // first, as the rest can take long
+                let answers = ask(task, recipe)?;
                 if let Some(base) = base_game(recipe, &self.recipes).filter(|_| !recipe.personal) {
                     if self.places.made(base).is_none() {
                         task.say(&format!("{} is DLC: making {} first", recipe.name, base.name));
-                        if let Some(doubt) = self.make(task, base)?.doubt {
+                        if let Some(doubt) = self.make(task, base, &ask(task, base)?)?.doubt {
                             return Err(format!("{} has to be verified before its DLC can be made: {doubt}", base.name));
                         }
                     }
                 }
-                let made = self.make(task, recipe)?;
+                let made = self.make(task, recipe, &answers)?;
                 if let Some(doubt) = made.doubt {
                     task.say(&format!("Made {}, not verified: {doubt}", made.file.display()));
                     return Ok(State::Unverified(format!("Made, not verified: {doubt}")));
@@ -277,14 +296,14 @@ impl Context {
         if missing.is_empty() { Ok(()) } else { Err(format!("Still missing: {}", list(&missing))) }
     }
 
-    fn make(&self, task: &Arc<Task>, recipe: &Recipe) -> Result<Made, String> {
+    fn make(&self, task: &Arc<Task>, recipe: &Recipe, answers: &[(String, String)]) -> Result<Made, String> {
         self.download(task, recipe)?;
         let owned = if recipe.personal { self.owned_dlc(task, recipe)? } else { Vec::new() };
         // what the builder leaves behind when it fails can be as large as the game
         let leftovers: Vec<PathBuf> = ["", "_staging", "_tmp", ".kzp"].iter()
             .map(|s| self.places.creator.join(format!("{}{}", recipe.id, s)))
             .filter(|p| !p.exists()).collect();
-        let result = self.build(task, recipe, &owned);
+        let result = self.build(task, recipe, &owned, answers);
         if !matches!(&result, Ok(Made { doubt: None, .. })) && (recipe.extends.is_none() || recipe.personal) {
             leftovers.iter().filter(|p| !has_mounts(p)).for_each(|p| {
                 let _ = if p.is_dir() { fs::remove_dir_all(p) } else { fs::remove_file(p) };
@@ -303,7 +322,7 @@ impl Context {
         Ok(owned)
     }
 
-    fn build(&self, task: &Arc<Task>, recipe: &Recipe, owned: &[(String, String)]) -> Result<Made, String> {
+    fn build(&self, task: &Arc<Task>, recipe: &Recipe, owned: &[(String, String)], answers: &[(String, String)]) -> Result<Made, String> {
         let outcome = self.places.creator.join(format!("{}.built", recipe.id));
         let _ = fs::remove_file(&outcome);
         let mut command = CommandBuilder::from_argv(self.builder.clone());
@@ -317,6 +336,8 @@ impl Context {
         if !owned.is_empty() {
             command.args(["--owned".to_string(), serde_json::to_string(owned).map_err(|e| e.to_string())?]);
         }
+        // (not as arguments, which other users of the computer can see)
+        answers.iter().for_each(|(name, answer)| command.env(name, answer));
         command.cwd(&self.places.creator);
         let result = task.run_command(command);
         let built = fs::read(&outcome).ok().and_then(|b| serde_json::from_slice::<Built>(&b).ok());
@@ -332,7 +353,7 @@ impl Context {
         if let Err(e) = builds::record(&self.places.builds, recipe, &file, (!verified).then_some(&*hash)) {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));
         }
-        let doubt = (!verified && !recipe.personal).then(|| match recipe.hash {
+        let doubt = (!verified && !recipe.is_own()).then(|| match recipe.hash {
             Some(_) => "its hash differs from the recipe's, the game's files may be another version".into(),
             None => "the recipe has no hash".into(),
         });
@@ -546,6 +567,33 @@ made(id + '_' + hash[:5] + '.kzp', hash, True)
         assert_eq!(found[0].as_ref().unwrap().hash.as_deref(), Some("fffff00000000000"));
         // DLC needs the tested cart of its base game
         assert!(matches!(run(&dir, DB, 1), State::Failed(m) if m.contains("Game has to be verified")));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn asks_before_making() {
+        let made = "assert os.environ['CD_KEY'] == 'ABC123'\nmade('key_12345.kzp', '1234500000000000', False)";
+        let dir = creator("ask", made, &[]);
+        let recipes = crate::recipes::parse("- {name: Key, id: key, provider: disc, platform: windows, ask: {CD_KEY: {question: 'Your key?', length: 6}}}").unwrap();
+        let ctx = Context {
+            places: places(&dir), recipes: Arc::new(recipes.clone()), legacy: false,
+            dirs: SourceDirs { sources: dir.clone(), files: vec![dir.clone()], steam: dir.clone(), heroic: dir.clone(), installers: None },
+            stores: Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") },
+            builder: vec!["python3".into(), dir.join("builder").into()],
+        };
+        let task = Arc::new(Task::default());
+        let t = task.clone();
+        let user = thread::spawn(move || {
+            let wait = |text: &str| while !t.prompt().is_some_and(|p| p == text) { thread::sleep(Duration::from_millis(10)); };
+            wait("Your key?");
+            t.answer("abc-12");
+            wait("It has 6 letters and digits without the dashes, not 5. Your key?");
+            t.answer("abc-123");
+        });
+        // it differs between users, so there's nothing to verify
+        assert!(matches!(ctx.run(&task, &Action::Make(recipes[0].clone())), Ok(State::Done(_))));
+        user.join().unwrap();
+        assert!(!lock(&task.term).lines().iter().any(|l| l.to_lowercase().contains("abc")));
         fs::remove_dir_all(dir).unwrap();
     }
 

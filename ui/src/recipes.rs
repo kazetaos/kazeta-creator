@@ -40,6 +40,7 @@ struct RawRecipe {
     timestamp: Option<String>,
     ini: Option<Pairs<Pairs<Pairs<String>>>>,
     patches: Option<Pairs<Vec<String>>>,
+    ask: Option<Pairs<Question>>,
     post: Option<String>,
     #[serde(default)]
     sources: Vec<Source>,
@@ -79,6 +80,28 @@ impl Source {
     pub fn local_name(&self) -> Option<String> {
         let name = self.name()?;
         Some(self.branch.as_ref().map_or(name.into(), |b| format!("{name}@{b}")))
+    }
+}
+
+/// What only the user can tell, such as a CD key
+#[derive(Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct Question {
+    pub question: String,
+    /// How many letters and digits the answer has; spaces and dashes between them don't count
+    pub length: Option<usize>,
+}
+
+impl Question {
+    /// The answer without spaces and dashes in capitals if it has a length to check, else as it is
+    pub fn check(&self, answer: &str) -> Result<String, String> {
+        let Some(length) = self.length else { return Ok(answer.trim().into()) };
+        let answer: String = answer.chars().filter(|c| !c.is_whitespace() && *c != '-').collect();
+        let count = answer.chars().count();
+        if let Some(c) = answer.chars().find(|c| !c.is_ascii_alphanumeric()) {
+            return Err(format!("It has only letters and digits, not “{c}”"));
+        }
+        if count == length { Ok(answer.to_uppercase()) } else { Err(format!("It has {length} letters and digits without the dashes, not {count}")) }
     }
 }
 
@@ -206,6 +229,8 @@ pub struct Recipe {
     pub timestamp: Option<String>,
     pub ini: Pairs<Pairs<Pairs<String>>>,
     pub patches: Pairs<Vec<String>>,
+    /// What to ask the user before making the cart, by the name of the variable `post` has the answer in
+    pub ask: Pairs<Question>,
     /// Shell scripts, those of the bases first
     pub post: Vec<String>,
     pub sources: Vec<Source>,
@@ -215,6 +240,11 @@ impl Recipe {
     /// The id as the command line takes it, unambiguous between stores and platforms
     pub fn full_id(&self) -> String {
         if self.is_runtime { self.id.clone() } else { format!("{}:{}:{}", self.id, self.provider, self.platform) }
+    }
+
+    /// Whether each user makes a different cart, so there's no hash to verify it with
+    pub fn is_own(&self) -> bool {
+        self.personal || self.ask.iter().next().is_some()
     }
 
     /// The file that's made, when the recipe says what its hash is
@@ -366,6 +396,7 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
         timestamp: key!(timestamp),
         ini: key!(ini or default),
         patches: key!(patches or default),
+        ask: key!(ask or default),
         post,
         sources,
     }
@@ -693,6 +724,26 @@ mod tests {
         assert!(mine.personal && mine.hash.is_none() && mine.sources.is_empty());
         assert_eq!((mine.full_id().as_str(), mine.name.as_str(), &mine.steam_dlc[..]), ("zz-g-dlc:steam:linux", "G: My DLC", &["11", "12", "13"].map(String::from)[..]));
         assert_eq!(base_game(mine, &db).unwrap().full_id(), "g:steam:linux");
+    }
+
+    #[test]
+    fn checks_answers() {
+        let db = parse("
+- name: Key
+  id: key
+  extends: g
+  ask:
+    CD_KEY: {question: 'Your key?', length: 6}
+    NAME: {question: 'Your name?'}
+- {name: G, id: g}
+").unwrap();
+        assert!(db[0].is_own() && !db[1].is_own());
+        let asked: Vec<_> = db[0].ask.iter().collect();
+        assert_eq!((asked[0].0.as_str(), asked[1].0.as_str()), ("CD_KEY", "NAME"));
+        let key = asked[0].1;
+        assert_eq!(key.check(" ab1-2c d ").unwrap(), "AB12CD");
+        assert!(key.check("ab12c").unwrap_err().contains("not 5") && key.check("ab12c$").unwrap_err().contains("“$”"));
+        assert_eq!(asked[1].1.check(" A-b c ").unwrap(), "A-b c");
     }
 
     #[test]

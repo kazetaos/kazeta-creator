@@ -438,9 +438,9 @@ impl App {
             let cart = self.places.made(r)
                 // (a runtime's file has the same name either way)
                 .filter(|p| unverified.as_ref().is_none_or(|u| u.file != *p));
-            if r.personal {
+            if r.is_own() {
                 // there's no hash to verify it with
-                return Local { cart: unverified.map(|u| u.file), unverified: None, missing: Vec::new() };
+                return Local { cart: unverified.map(|u| u.file), unverified: None, missing: if r.personal { Vec::new() } else { self.dirs.missing(r) } };
             }
             let unverified = unverified.filter(|u| cart.as_ref().is_none_or(|c| time(c) < time(&u.file)));
             Local { cart, unverified, missing: self.dirs.missing(r) }
@@ -981,10 +981,14 @@ impl App {
                 });
             }
             if let Some(base) = recipes::base_game(recipe, &recipes) {
-                ui.label(format!("DLC for {}: put both carts on the same drive", base.name));
+                let what = if recipe.ask.iter().next().is_some() { "Goes with" } else { "DLC for" };
+                ui.label(format!("{what} {}: put both carts on the same drive", base.name));
                 if recipe.personal {
                     ui.add(egui::Label::new("Unlocks the DLC you own on Steam that is in the game's own files. Make it again after buying more.").wrap());
                 }
+            }
+            for with in recipes.iter().filter(|r| r.ask.iter().next().is_some() && recipes::base_game(r, &recipes).is_some_and(|b| b.full_id() == recipe.full_id())) {
+                ui.add(egui::Label::new(format!("Needs the cart “{}” too, on the same drive: it's made with what only you have", with.name)).wrap());
             }
             let (on_disc, others): (Vec<&PathBuf>, Vec<&PathBuf>) = local.missing.iter().partition(|m| self.dirs.disc_source(recipe, m).is_some());
             let obtainable = has_library(&recipe.provider);
@@ -1009,7 +1013,7 @@ impl App {
             } else if recipe.personal {
                 ui.label("Not made yet");
             } else if local.missing.is_empty() {
-                ui.label(if recipe.is_runtime { "Not made yet" } else { "Game files are ready" });
+                ui.label(if recipe.is_runtime || recipe.is_own() { "Not made yet" } else { "Game files are ready" });
             } else if obtainable && game.owns(recipe) {
                 ui.label("Game files will be downloaded");
             } else if obtainable && !self.signed_in(&recipe.provider) {
@@ -1205,6 +1209,9 @@ impl App {
             } else {
                 ui.heading(&job.title);
                 ui.label(&prompt);
+                if matches!(&job.action, Action::Make(r) if r.is_own()) {
+                    ui.weak("It only goes in this cart, and isn't kept anywhere else.");
+                }
             }
             ui.horizontal(|ui| {
                 answer_field(ui, &mut self.answer, &prompt, &job.task);
@@ -1781,10 +1788,11 @@ fn steam_question(prompt: &str, user: Option<&str>) -> Option<String> {
 fn answer_field(ui: &mut egui::Ui, text: &mut String, prompt: &str, task: &Task) {
     let secret = prompt.to_lowercase().contains("password");
     let field = ui.add(egui::TextEdit::singleline(text).password(secret).desired_width(300.0));
+    // (before taking the focus back, which Enter takes away)
+    let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     if ui.memory(|m| m.focused().is_none()) {
         field.request_focus();
     }
-    let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
     if (ui.add(primary("Send")).clicked() || enter) && !text.trim().is_empty() {
         task.answer(text.trim());
         text.clear();

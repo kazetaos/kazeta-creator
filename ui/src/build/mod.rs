@@ -247,6 +247,9 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     if !is_safe_id(id, if recipe.is_runtime { "._" } else { "" }) {
         return Err(format!("id '{id}' may only have lower case letters, digits and -"));
     }
+    if let Some((name, _)) = recipe.ask.iter().find(|(name, _)| std::env::var_os(name).is_none()) {
+        return Err(format!("no answer for {name}"));
+    }
     system::set_umask();
     std::env::set_current_dir(&places.creator).map_err(failed(&places.creator))?;
 
@@ -343,6 +346,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
         Some(_) if verified => println!("OK: xxh3sum matches: {hash}"),
         Some(expected) => println!("WARNING: xxh3sum mismatch: {}\nExpect: {expected}\nActual: {hash}", image.display()),
         None if recipe.personal => println!("Unlocks {}", owned.iter().map(|d| d.1.as_str()).collect::<Vec<_>>().join(", ")),
+        None if recipe.is_own() => {}
         None => println!("WARNING: recipe has no xxh3sum; build not verified: {hash}"),
     }
     // carts name their runtime, so runtimes keep their plain name

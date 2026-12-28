@@ -121,7 +121,7 @@ impl Entry {
         let of: Vec<&Recipe> = recipes.iter().filter(|r| self.is_of(r)).collect();
         if of.is_empty() {
             Standing::Unknown
-        } else if of.iter().any(|r| r.personal || r.hash.as_ref() == Some(&self.hash)) || verify::is_released(&self.hash) {
+        } else if of.iter().any(|r| r.is_own() || r.hash.as_ref() == Some(&self.hash)) || verify::is_released(&self.hash) {
             Standing::Current
         } else if !self.verified || of.iter().all(|r| r.hash.is_none()) {
             Standing::Unverified
