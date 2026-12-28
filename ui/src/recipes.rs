@@ -395,6 +395,8 @@ pub struct SourceDirs {
     pub steam: PathBuf,
     /// Games installed by Heroic
     pub heroic: PathBuf,
+    /// What was downloaded from the web, for making carts again: `<hash>/<file>`
+    pub web: PathBuf,
     /// Where to download installers to instead, if asked for
     pub installers: Option<PathBuf>,
 }
@@ -427,6 +429,7 @@ impl SourceDirs {
             files: dir(settings.files_dir, home.join("Downloads")),
             steam: dir(settings.steam_dir, home.join(".steam/steam/steamapps/common")),
             heroic: dir(settings.heroic_dir, home.join("Games/Heroic")),
+            web: cache_dir().join("sources"),
             installers: None,
         })
     }
@@ -451,15 +454,38 @@ impl SourceDirs {
         if let Some(dir) = self.installers.as_ref().filter(|_| scheme == "file") {
             return Some(dir.join(&name));
         }
-        let (own, elsewhere) = match scheme {
-            "file" => (self.games.join(&recipe.provider), &self.files),
-            "steam" => (self.games.join(scheme).join(&recipe.platform), &self.steam),
-            "epic" | "amazon" => (self.games.join(scheme).join(&recipe.platform), &self.heroic),
+        let own = self.own(recipe, source)?;
+        let elsewhere = match scheme {
+            "file" => &self.files,
+            "steam" => &self.steam,
+            _ => &self.heroic,
+        }.join(&name);
+        let downloadable = scheme != "file" || SourceDirs::has_files(&recipe.provider);
+        Some(if is_complete(&own) || (downloadable && !is_complete(&elsewhere)) { own } else { elsewhere })
+    }
+
+    /// Whether files are downloaded from the store, rather than games installed
+    pub fn has_files(store: &str) -> bool {
+        ["gog", "itch"].contains(&store)
+    }
+
+    /// Where Kazeta Creator's own copy of a source is, or would be
+    pub fn own(&self, recipe: &Recipe, source: &Source) -> Option<PathBuf> {
+        let (scheme, _) = source.uri.as_deref()?.split_once("://")?;
+        let dir = match scheme {
+            "file" => self.games.join(&recipe.provider),
+            "steam" | "epic" | "amazon" => self.games.join(scheme).join(&recipe.platform),
             _ => return None,
         };
-        let (own, elsewhere) = (own.join(&name), elsewhere.join(&name));
-        let downloadable = scheme != "file" || ["gog", "itch"].contains(&recipe.provider.as_str());
-        Some(if is_complete(&own) || (downloadable && !is_complete(&elsewhere)) { own } else { elsewhere })
+        Some(dir.join(source.local_name()?))
+    }
+
+    /// Where the file of a source from the web is kept, by its hash: recipes share it, and a changed one is
+    /// another file. Without a hash in the recipe, by its address
+    pub fn web_file(&self, source: &Source) -> Option<PathBuf> {
+        let uri = source.uri.as_deref().filter(|u| u.starts_with("https://") || u.starts_with("http://"))?;
+        let key = source.xxh3sum.clone().unwrap_or_else(|| format!("url-{:016x}", xxhash_rust::xxh3::xxh3_64(uri.as_bytes())));
+        Some(self.web.join(key).join(source.name()?))
     }
 
     /// The source of a file the recipe needs, None for a game's directory
@@ -581,7 +607,7 @@ mod tests {
  - {name: H, id: h, provider: humble, platform: linux, sources: [{uri: 'file://h.zip'}]}
 ")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-sources", std::process::id()));
-        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), web: dir.join("web"), installers: None };
         let own = dir.join("games/steam/linux/140");
         // downloads go in the directory of their own; other files are for the user to get
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
@@ -607,7 +633,7 @@ mod tests {
     fn keeps_steam_branches_apart() {
         let db = parse(&DB.replace("uri: \"steam://140\"", "uri: \"steam://140\"\n       branch: 1.10")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-branches", std::process::id()));
-        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), web: dir.join("web"), installers: None };
         // neither the Steam client's copy nor our own of the current version is the branch
         fs::create_dir_all(dir.join("steam/140")).unwrap();
         fs::create_dir_all(dir.join("games/steam/linux/140")).unwrap();

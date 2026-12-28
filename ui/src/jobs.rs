@@ -80,6 +80,12 @@ impl Job {
         }
     }
 
+    /// Whether the job reads or downloads a recipe's files, so they can't be deleted meanwhile
+    pub fn needs_files_of(&self, recipe: &Recipe, recipes: &[Recipe]) -> bool {
+        // (DLC can have its base game made first)
+        self.is_for(recipe) || matches!(&self.action, Action::Make(r) if base_game(r, recipes).is_some_and(|b| b.full_id() == recipe.full_id()))
+    }
+
     pub fn is_play(&self) -> bool {
         matches!(self.action, Action::Play { .. })
     }
@@ -265,7 +271,7 @@ impl Context {
         self.download(task, recipe)?;
         let owned = if recipe.personal { self.owned_dlc(task, recipe)? } else { Vec::new() };
         // what the builder leaves behind when it fails can be as large as the game
-        let leftovers: Vec<PathBuf> = ["", "_download", "_staging", "_tmp", ".kzp"].iter()
+        let leftovers: Vec<PathBuf> = ["", "_staging", "_tmp", ".kzp"].iter()
             .map(|s| self.places.creator.join(format!("{}{}", recipe.id, s)))
             .filter(|p| !p.exists()).collect();
         let result = self.build(task, recipe, &owned);
@@ -462,7 +468,7 @@ mod tests {
     fn run(dir: &Path, yaml: &str, make: usize) -> State {
         let recipes = Arc::new(crate::recipes::parse(yaml).unwrap());
         let files = dir.join("files");
-        let dirs = SourceDirs { games: dir.join("games"), files: files.clone(), steam: files.clone(), heroic: files, installers: None };
+        let dirs = SourceDirs { games: dir.join("games"), files: files.clone(), steam: files.clone(), heroic: files, web: dir.join("web"), installers: None };
         let stores = Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") };
         let mut q = Queue::new(Context {
             places: places(dir), recipes: recipes.clone(), dirs, stores, legacy: false,
@@ -491,6 +497,22 @@ if id == 'more' and not os.path.exists('content/game_aaaaa.kzp'): sys.exit('ERRO
 hash = {'game': 'aaaaabbbbb', 'more': 'cccccddddd'}[id]
 made(id + '_' + hash[:5] + '.kzp', hash, True)
 ";
+
+    #[test]
+    fn knows_whose_files_it_needs() {
+        let db = crate::recipes::parse("
+- {name: G, id: g, provider: gog, platform: linux}
+- {name: D, id: d, provider: gog, platform: linux, extends: g}
+- {name: O, id: o, provider: gog, platform: linux}
+").unwrap();
+        let needs = |action| {
+            let job = Job { id: 1, title: String::new(), action, task: Arc::default(), state: Mutex::new(State::Queued) };
+            db.iter().map(|r| job.needs_files_of(r, &db)).collect::<Vec<_>>()
+        };
+        assert_eq!(needs(Action::Make(db[1].clone())), [true, true, false]);
+        assert_eq!(needs(Action::Download(db[1].clone())), [false, true, false]);
+        assert_eq!(needs(Action::Make(db[0].clone())), [true, false, false]);
+    }
 
     #[test]
     fn makes_the_base_game_first() {

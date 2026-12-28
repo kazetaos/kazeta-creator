@@ -15,6 +15,7 @@ mod media;
 mod places;
 mod play;
 mod recipes;
+mod sources;
 mod store;
 mod term;
 mod verify;

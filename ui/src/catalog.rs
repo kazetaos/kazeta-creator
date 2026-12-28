@@ -153,6 +153,8 @@ pub enum Show {
     /// Carts written to drives, which the interface lists by drive instead of by game
     OnMedia,
     Runtimes,
+    /// What was downloaded to make carts, which the interface lists by file
+    Files,
 }
 
 pub struct Filter {
@@ -175,7 +177,7 @@ impl Filter {
                 || game.owned.iter().any(|o| o.store == self.store),
             Show::WithRecipe => game.recipes.iter().any(|r| recipe_of_store(&r)),
             Show::Carts => game.recipes.iter().any(|r| recipe_of_store(&r) && has_cart(*r)),
-            Show::OnMedia => false,
+            Show::OnMedia | Show::Files => false,
             Show::Runtimes => true,
         };
         // of the games with recipes, those owned where the recipe takes the game from

@@ -28,6 +28,7 @@ use crate::catalog::{LibraryGame, STORES, norm, store_title};
 use crate::command::{Task, lock};
 use crate::places::{cache_dir, config_dir, data_dir};
 use crate::recipes::{Recipe, SourceDirs};
+use crate::sources::part_of;
 
 /// Where the stores' data is
 #[derive(Clone, Debug)]
@@ -270,9 +271,7 @@ pub fn get_text(url: &str, timeout: Duration) -> Result<String, String> {
 
 /// Downloads a file, which gets its name once complete and checked
 fn fetch(url: &str, file: &Path, hash: Option<&str>, task: &Task) -> Result<(), String> {
-    let mut part = OsString::from(file);
-    part.push(".kazeta-part");
-    let part = PathBuf::from(part);
+    let part = part_of(file);
     fs::create_dir_all(file.parent().unwrap_or(Path::new("."))).map_err(|e| e.to_string())?;
     let result = fetch_to(url, &part, task).and_then(|actual| match hash {
         Some(h) if h != actual => Err(format!(

@@ -26,6 +26,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 
 use crate::places::{Places, cache_dir};
 use crate::recipes::{ICON, Recipe, Source, SourceDirs, base_game};
+use crate::sources::part_of;
 use system::{is_mount, remove, set_mode};
 
 /// blizzard-tools, used for carts built from Blizzard CDs (StarCraft). Downloaded on first use; pinned
@@ -106,6 +107,29 @@ fn download(url: &str, to: &Path) -> Result<(), String> {
     result.map(drop).map_err(|e| if system::interrupted() { e } else { format!("Downloading {url}: {e}") })
 }
 
+/// The file of a source from the web, kept from the last time it was needed
+fn web_file(source: &Source, dirs: &SourceDirs) -> Result<PathBuf, String> {
+    let uri = source.uri.as_deref().unwrap_or_default();
+    let path = dirs.web_file(source).ok_or_else(|| format!("not the address of a file: {uri}"))?;
+    if path.is_file() {
+        match &source.xxh3sum {
+            Some(hash) if hash_file(&path)? != *hash => println!("{} is damaged, downloading it again", path.display()),
+            _ => return Ok(path),
+        }
+    }
+    fs::create_dir_all(path.parent().unwrap_or(&path)).map_err(failed(&path))?;
+    let part = part_of(&path);
+    let result = download(uri, &part)
+        .and_then(|_| source.xxh3sum.as_ref().map_or(Ok(()), |hash| check_hash(&part, hash)))
+        .and_then(|_| fs::rename(&part, &path).map_err(failed(&path)));
+    if let Err(e) = result {
+        let _ = fs::remove_file(&part);
+        let _ = fs::remove_dir(path.parent().unwrap_or(&path));
+        return Err(e);
+    }
+    Ok(path)
+}
+
 /// The `blizzard` tool
 fn blizzard() -> Result<PathBuf, String> {
     let path = cache_dir().join("blizzard-tools").join(BLIZZARD_COMMIT).join("blizzard");
@@ -126,8 +150,7 @@ fn blizzard() -> Result<PathBuf, String> {
 struct Work {
     /// The cart's files
     cart: PathBuf,
-    /// Where a source is downloaded and unpacked
-    download: PathBuf,
+    /// Where a source is unpacked
     staging: PathBuf,
     /// mkfs.erofs buffers data here; /tmp may be too small for large games
     tmp: PathBuf,
@@ -145,7 +168,7 @@ impl Work {
     fn new(id: &str, is_dlc: bool) -> Work {
         let dir = |suffix: &str| PathBuf::from(format!("{id}{suffix}"));
         Work {
-            cart: dir(""), download: dir("_download"), staging: dir("_staging"), tmp: dir("_tmp"),
+            cart: dir(""), staging: dir("_staging"), tmp: dir("_tmp"),
             base: dir("_base"), overlay_work: dir("_work"), layer: if is_dlc { dir("_layer") } else { dir("") },
             root: root::Root::new(id),
         }
@@ -260,9 +283,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     for source in &recipe.sources {
         add_source(recipe, source, dirs, &work, &mut env, &mut blizzard_media)?;
     }
-    for dir in [&work.download, &work.staging] {
-        remove(dir).map_err(failed(dir))?;
-    }
+    remove(&work.staging).map_err(failed(&work.staging))?;
 
     emulator::lock_dlc(recipe, &work.cart)?;
     if let Some((game, _, _)) = &base {
@@ -356,22 +377,19 @@ fn add_source(recipe: &Recipe, source: &Source, dirs: &SourceDirs, work: &Work, 
         return set_mode(&path, if source.executable { 0o755 } else { 0o644 }).map_err(failed(&path));
     }
     let uri = source.uri.as_deref().ok_or("missing `uri` key in source")?;
-    empty(&work.download)?;
     empty(&work.staging)?;
     let name = uri.rsplit('/').next().unwrap_or_default();
     let path = if let Some(inside) = uri.strip_prefix("cart://") {
         work.cart.join(inside)
     } else if uri.starts_with("https://") || uri.starts_with("http://") {
-        let path = work.download.join(name);
-        download(uri, &path)?;
-        path
+        web_file(source, dirs)?
     } else {
         dirs.path(recipe, source).ok_or_else(|| format!("unknown URI: {uri}"))?
     };
     if !path.exists() {
         return Err(format!("File or directory not found: {}", path.display()));
     }
-    if let Some(expected) = source.xxh3sum.as_ref().filter(|_| path.is_file()) {
+    if let Some(expected) = source.xxh3sum.as_ref().filter(|_| path.is_file() && !uri.starts_with("http")) {
         check_hash(&path, expected)?;
     }
     if source.process == Some(false) {
@@ -559,6 +577,32 @@ mod tests {
             "Name=G\nId=g\nExec=\"G.exe\"\nIcon=org.kazeta.icon.png\nPath=d\nGamescopeOptions=-F\nRuntime=windows\nEnv=B=1\nEnv=A=x\n");
         assert_eq!(cart_info(&db[1], Some(("g", "ab")), false, &db[1].env).unwrap(), "Name=D\nExtends=g:ab\nId=d\nReplaceGamescopeOptions=true\n");
         assert!(cart_info(&db[2], None, false, &db[2].env).is_err());
+    }
+
+    #[test]
+    fn keeps_web_files() {
+        use crate::store::tests::serve;
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-web", std::process::id()));
+        let dirs = SourceDirs { games: dir.clone(), files: dir.clone(), steam: dir.clone(), heroic: dir.clone(), web: dir.join("web"), installers: None };
+        let answer = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello";
+        let hash = format!("{:016x}", xxhash_rust::xxh3::xxh3_64(b"hello"));
+        for hash in [Some(hash), None] {
+            // (each server answers once)
+            let source = Source { uri: Some(serve(answer)), xxh3sum: hash.clone(), ..Default::default() };
+            let file = web_file(&source, &dirs).unwrap();
+            assert_eq!(web_file(&source, &dirs).unwrap(), file);
+            assert_eq!(fs::read(&file).unwrap(), b"hello");
+            if hash.is_some() {
+                fs::write(&file, "hellO").unwrap();
+                let again = Source { uri: Some(serve(answer)), ..source };
+                assert_eq!(web_file(&again, &dirs).unwrap(), file);
+                assert_eq!(fs::read(&file).unwrap(), b"hello");
+            }
+        }
+        let other = Source { uri: Some(serve(answer)), xxh3sum: Some("0123".into()), ..Default::default() };
+        assert!(web_file(&other, &dirs).unwrap_err().contains("mismatch"));
+        assert_eq!(fs::read_dir(dir.join("web")).unwrap().count(), 2);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

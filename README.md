@@ -43,7 +43,7 @@ Run the AppImage, or `./kazeta-creator` from this directory, which builds the pr
  - see which games have recipes, or list only those
  - download a game's files and make its cart; one that differs from the recipe's tested cart, or whose recipe has no hash, is marked as not verified
  - play a cart on this computer, if Kazeta is installed (`Play` in a game's details)
- - delete carts it made
+ - delete carts it made, and the files downloaded to make them (`Source files`)
  - copy carts to SD cards and other drives (with the runtime they need; in the top level, or in `kazeta/content` and `kazeta/runtimes` if the drive has a `kazeta/content` directory), or flash a cart over a whole drive (only games that don't need a runtime, and no DLC)
  - list what was written to which card or drive (`On media`), and which of those carts are outdated. Drives are known by their UUID, and `Verify media…` adds those written before
  - verify the carts on a drive: whether they're still what was written, or damaged
@@ -65,7 +65,7 @@ Carts are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `
 
 
 ### Game files
-Games are downloaded to `~/.local/share/kazeta-creator/games`, apart from those of Steam and Heroic. They can be deleted once their cart is made.
+Games are downloaded to `~/.local/share/kazeta-creator/games`, apart from those of Steam and Heroic. What recipes take from elsewhere on the web (engines, patches, icons) is kept in `~/.cache/kazeta-creator/sources`. A cart can then be made again without downloading anything. `Source files` in the window lists both with their sizes and the games that use them, and can delete them, for example once their cart is made.
 
 Files in your `Downloads` directory and games already installed by Steam or Heroic are used as well, so they aren't downloaded again; they're never changed. Files from other stores, such as Humble, have to be downloaded to `Downloads` by hand. Make sure to get the right version of the game, Linux or Windows, as indicated by the id.
 
