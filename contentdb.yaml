@@ -1719,6 +1719,40 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Chico and the Magic Orchards DX"
+   id: chico-and-the-magic-orchards-dx
+   xxh3sum: f0072772f9a3db12
+   provider: itch
+   platform: linux
+   exec: ./chico
+   runtime: none
+   post: chmod +x chico
+   patches:
+     chico: # its Xbox Series pad mapping for version 0x0501 becomes InputPlumber's, 0x0001 (SDL_GAMECONTROLLERCONFIG is read but has no effect)
+       - 0xb64744 35 30
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1921550/27a01ec6a23073d3bcfb49c35d824685b770eadb.ico"
+       xxh3sum: 9b9dc18f8b1b6133
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://chico-3.0.1-Linux.zip"
+       xxh3sum: 097008085ec6e926
+       include: chico-3.0.1-Linux/*
+     # libraries Kazeta doesn't have, found through the game's RPATH ($ORIGIN)
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/lib/x86_64-linux-gnu/libcrypto.so.1.0.0*
+         - steam-runtime/lib/x86_64-linux-gnu/libgcrypt.so.11*
+         - steam-runtime/lib/x86_64-linux-gnu/libssl.so.1.0.0*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libhogweed.so.4*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libidn.so.11*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libnettle.so.6*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/librtmp.so.0*
+
  - name: "Children of Morta"
    id: children-of-morta
    xxh3sum: c15df1d2669873b0
