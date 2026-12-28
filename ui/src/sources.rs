@@ -119,6 +119,47 @@ pub fn list(dirs: &SourceDirs, recipes: &[Recipe]) -> Vec<SourceFile> {
     out
 }
 
+/// What a group of source files is for
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum For {
+    /// A game, by name: its recipes for several stores and platforms are together
+    Game(String),
+    Several,
+    Nothing,
+}
+
+#[derive(Debug)]
+pub struct Group {
+    pub of: For,
+    /// Indexes of the files, in their order
+    pub files: Vec<usize>,
+    pub size: u64,
+}
+
+/// Groups some of the files by game, the largest first, then those of several games or none
+pub fn by_game(files: &[SourceFile], some: &[usize], recipes: &[Recipe]) -> Vec<Group> {
+    let mut groups: HashMap<For, Group> = HashMap::new();
+    for i in some {
+        let mut names = files[*i].used_by.iter().map(|r| &recipes[*r].name);
+        let of = match names.next() {
+            None => For::Nothing,
+            Some(name) if names.all(|n| n == name) => For::Game(name.clone()),
+            Some(_) => For::Several,
+        };
+        let group = groups.entry(of.clone()).or_insert(Group { of, files: Vec::new(), size: 0 });
+        group.files.push(*i);
+        group.size += files[*i].size;
+    }
+    let mut out: Vec<Group> = groups.into_values().collect();
+    let place = |g: &Group| match &g.of {
+        For::Game(name) => (0, name.clone()),
+        For::Several => (1, String::new()),
+        For::Nothing => (2, String::new()),
+    };
+    out.sort_by_key(|g| (place(g).0, std::cmp::Reverse(g.size), place(g).1));
+    out
+}
+
 fn entries(dir: &Path) -> Vec<PathBuf> {
     fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path()).collect()
 }
@@ -196,6 +237,12 @@ mod tests {
             ("INSTALL.EXE", 30, true, &[3], false), ("e.iso", 20, true, &[], false),
         ]);
         assert_eq!(found[4].url.as_deref(), Some("https://x.org/lib.zip"));
+        let groups: Vec<_> = by_game(&found, &(0..found.len()).collect::<Vec<_>>(), &recipes).into_iter().map(|g| (g.of, g.files, g.size)).collect();
+        let game = |name: &str| For::Game(name.into());
+        assert_eq!(groups, [
+            (game("A"), vec![0, 5], 150), (game("B"), vec![3, 6], 110), (game("C"), vec![2], 80), (game("D"), vec![7], 30),
+            (For::Several, vec![4], 60), (For::Nothing, vec![1, 8], 110),
+        ]);
         for f in &found {
             delete(f).unwrap();
         }

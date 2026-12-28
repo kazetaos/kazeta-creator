@@ -20,7 +20,7 @@ use crate::media::{self, Drive, Volume, size_text};
 use crate::places::{Places, cache_dir, config_dir, data_dir};
 use crate::play;
 use crate::recipes::{self, Recipe, SourceDirs};
-use crate::sources::{self, SourceFile};
+use crate::sources::{self, For, Group, SourceFile};
 use crate::store::{Status, Stores};
 
 const ACCENT: Color32 = Color32::from_rgb(0x21, 0xcb, 0xf3);
@@ -231,7 +231,9 @@ pub struct App {
     listing_files: bool,
     /// Indexes of the ones the filter lets through
     shown_files: Vec<usize>,
-    selected_file: Option<PathBuf>,
+    /// The same by game, as listed
+    file_groups: Vec<Group>,
+    selected_files: Option<For>,
     libraries: Libraries,
     games: Vec<Game>,
     /// Indexes of the games the filter lets through
@@ -292,7 +294,8 @@ impl App {
             files_changed: true,
             listing_files: false,
             shown_files: Vec::new(),
-            selected_file: None,
+            file_groups: Vec::new(),
+            selected_files: None,
             libraries,
             games: Vec::new(),
             shown: Vec::new(),
@@ -481,8 +484,9 @@ impl App {
             (store.is_empty() || f.store.as_ref() == Some(store) || (f.store.is_none() && recipes().any(|r| r.provider == *store)))
                 && words.iter().all(|w| text.contains(w))
         }).collect();
-        if self.selected_file.as_ref().is_some_and(|s| !self.shown_files.iter().any(|f| files[*f].path == *s)) {
-            self.selected_file = None;
+        self.file_groups = sources::by_game(files, &self.shown_files, &self.recipes);
+        if !self.file_groups.iter().any(|g| Some(&g.of) == self.selected_files.as_ref()) {
+            self.selected_files = None;
         }
         let shown = |(uuid, path): &(String, String)| self.shown_media.iter().any(|(u, files)| u == uuid && files.contains(path));
         if self.selected_cart.as_ref().is_some_and(|c| !shown(c)) {
@@ -587,14 +591,14 @@ impl App {
         let searching = focus == Some(search_id());
         let carts: Option<Vec<(String, String)>> = (self.filter.show == Show::OnMedia)
             .then(|| self.shown_media.iter().flat_map(|(u, files)| files.iter().map(move |f| (u.clone(), f.clone()))).collect());
-        let files = self.files.as_ref().filter(|_| self.filter.show == Show::Files);
-        let len = if files.is_some() { self.shown_files.len() } else { carts.as_ref().map_or(self.shown.len(), Vec::len) };
+        let by_file = self.filter.show == Show::Files;
+        let len = if by_file { self.file_groups.len() } else { carts.as_ref().map_or(self.shown.len(), Vec::len) };
         if self.dialog.is_some() || self.asking.is_some() || len == 0 || egui::Popup::is_any_open(ctx) || (focus.is_some() && !searching) {
             return;
         }
-        let at = match (&carts, files) {
-            (_, Some(files)) => self.shown_files.iter().position(|f| Some(&files[*f].path) == self.selected_file.as_ref()),
-            (Some(carts), _) => carts.iter().position(|c| Some(c) == self.selected_cart.as_ref()),
+        let at = match &carts {
+            _ if by_file => self.file_groups.iter().position(|g| Some(&g.of) == self.selected_files.as_ref()),
+            Some(carts) => carts.iter().position(|c| Some(c) == self.selected_cart.as_ref()),
             _ => self.shown.iter().position(|g| Some(&self.games[*g].key) == self.selected.as_ref()),
         };
         let to = ctx.input_mut(|i| {
@@ -606,9 +610,9 @@ impl App {
             move_by(at, len, by, home > 0, end > 0)
         });
         if let Some(to) = to {
-            match (carts, files) {
-                (_, Some(files)) => self.selected_file = Some(files[self.shown_files[to]].path.clone()),
-                (Some(mut carts), _) => self.selected_cart = Some(carts.swap_remove(to)),
+            match carts {
+                _ if by_file => self.selected_files = Some(self.file_groups[to].of.clone()),
+                Some(mut carts) => self.selected_cart = Some(carts.swap_remove(to)),
                 _ => self.selected = Some(self.games[self.shown[to]].key.clone()),
             }
             self.reveal = true;
@@ -726,14 +730,14 @@ impl App {
         }
     }
 
-    /// What was downloaded to make carts, the largest first
+    /// What was downloaded to make carts, by game
     fn file_list(&mut self, ui: &mut egui::Ui) {
         let Some(files) = &self.files else {
             ui.add_space(60.0);
             ui.vertical_centered(|ui| ui.spinner());
             return;
         };
-        if self.shown_files.is_empty() {
+        if self.file_groups.is_empty() {
             ui.add_space(60.0);
             ui.vertical_centered(|ui| ui.label(if files.is_empty() {
                 "Files downloaded to make carts are kept and listed here."
@@ -746,27 +750,31 @@ impl App {
         ui.spacing_mut().item_spacing.y = GAP;
         self.page = ((ui.available_height() / (ROW + GAP)) as usize).max(2) - 1;
         let reveal = std::mem::take(&mut self.reveal)
-            .then(|| self.shown_files.iter().position(|f| Some(&files[*f].path) == self.selected_file.as_ref())).flatten();
+            .then(|| self.file_groups.iter().position(|g| Some(&g.of) == self.selected_files.as_ref())).flatten();
         let mut clicked = None;
-        egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, ROW, self.shown_files.len(), |ui, rows| {
+        egui::ScrollArea::vertical().auto_shrink(false).show_rows(ui, ROW, self.file_groups.len(), |ui, rows| {
             if let Some(row) = reveal {
                 let top = ui.max_rect().top() + (row as f32 - rows.start as f32) * (ROW + GAP);
                 let rect = egui::Rect::from_min_size(egui::pos2(ui.max_rect().left(), top), vec2(1.0, ROW));
                 ui.scroll_to_rect_animation(rect, None, egui::style::ScrollAnimation::none());
             }
             for row in rows {
-                let file = &files[self.shown_files[row]];
-                let selected = self.selected_file.as_ref() == Some(&file.path);
-                let icon = file.used_by.iter().find_map(|r| self.recipes[*r].icon_url());
-                let size = size_text(file.size);
-                let status = if file.complete { (size.as_str(), Color32::from_gray(0xb0)) } else { (&*format!("Unfinished  ·  {size}"), WARN) };
-                if draw_row(ui, selected, &file_title(file, &self.recipes), icon.as_deref(), &file_subtitle(file, &self.recipes), status, &mut self.icons).clicked() {
-                    clicked = Some(file.path.clone());
+                let group = &self.file_groups[row];
+                let selected = self.selected_files.as_ref() == Some(&group.of);
+                let mut recipes = group.files.iter().flat_map(|f| &files[*f].used_by);
+                let icon = recipes.find_map(|r| self.recipes[*r].icon_url()).filter(|_| matches!(group.of, For::Game(_)));
+                let size = size_text(group.size);
+                let status = match group.files.iter().all(|f| files[*f].complete) {
+                    true => (size.as_str(), Color32::from_gray(0xb0)),
+                    false => (&*format!("Unfinished  ·  {size}"), WARN),
+                };
+                if draw_row(ui, selected, group_title(&group.of), icon.as_deref(), &group_subtitle(group, files), status, &mut self.icons).clicked() {
+                    clicked = Some(group.of.clone());
                 }
             }
         });
         if clicked.is_some() {
-            self.selected_file = clicked;
+            self.selected_files = clicked;
         }
     }
 
@@ -879,39 +887,52 @@ impl App {
         }
     }
 
-    /// The source file selected in the list, and deleting several at once
+    /// Returns whether to delete it
+    fn file(&self, ui: &mut egui::Ui, file: &SourceFile) -> bool {
+        ui.add(egui::Label::new(RichText::new(file_title(file, &self.recipes)).strong()).wrap());
+        if !file.complete {
+            ui.colored_label(WARN, "⚠ The download wasn't finished");
+        }
+        line(ui, "Size", &size_text(file.size));
+        line(ui, "From", &file_origin(file));
+        // which of the game's recipes, or which games
+        let mut names: Vec<String> = file.used_by.iter().map(|r| describe(&self.recipes[*r])).collect();
+        names.dedup();
+        const MOST: usize = 5;
+        if names.len() > MOST {
+            let others = names.split_off(MOST - 1);
+            names.push(format!("and {} others", others.len()));
+        }
+        for (i, name) in names.iter().enumerate() {
+            line(ui, if i == 0 { "Used by" } else { "" }, name);
+        }
+        ui.button("Delete…").on_hover_text(format!("{}\nChanged {}", file.path.display(), date(file.time))).clicked()
+    }
+
+    /// The source files of the selected game, and deleting several at once
     fn file_details(&mut self, ui: &mut egui::Ui) {
         let Some(files) = &self.files else { return };
         let mut delete = None;
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.add_space(6.0);
-            if let Some(file) = files.iter().find(|f| Some(&f.path) == self.selected_file.as_ref()) {
-                ui.add(egui::Label::new(RichText::new(file_title(file, &self.recipes)).size(18.0).strong()).wrap());
-                ui.add_space(4.0);
-                egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    if !file.complete {
-                        ui.colored_label(WARN, "⚠ The download wasn't finished");
-                    }
-                    line(ui, "Size", &size_text(file.size));
-                    line(ui, "From", file.url.as_deref().unwrap_or_else(|| file.store.as_deref().map_or("The web", store_title)));
-                    line(ui, "Changed", &date(file.time));
-                    line(ui, "Place", &file.path.display().to_string());
-                    if file.used_by.is_empty() {
-                        line(ui, "Used by", "no recipe");
-                    }
-                    const MOST: usize = 12;
-                    for (i, r) in file.used_by.iter().take(MOST).enumerate() {
-                        line(ui, if i == 0 { "Used by" } else { "" }, &describe(&self.recipes[*r]));
-                    }
-                    if file.used_by.len() > MOST {
-                        line(ui, "", &format!("and {} others", file.used_by.len() - MOST));
-                    }
-                    ui.add_space(4.0);
-                    if ui.button("Delete…").clicked() {
-                        delete = Some(vec![file.clone()]);
+            if let Some(group) = self.file_groups.iter().find(|g| Some(&g.of) == self.selected_files.as_ref()) {
+                let all = || group.files.iter().map(|f| &files[*f]);
+                ui.add(egui::Label::new(RichText::new(group_title(&group.of)).size(21.0).strong()).wrap());
+                ui.horizontal(|ui| {
+                    ui.label(files_text(all()));
+                    if group.files.len() > 1 && ui.button("Delete these…").clicked() {
+                        delete = Some(all().cloned().collect());
                     }
                 });
+                ui.add_space(4.0);
+                for file in all() {
+                    ui.push_id(&file.path, |ui| egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        if self.file(ui, file) {
+                            delete = Some(vec![file.clone()]);
+                        }
+                    }));
+                }
                 ui.add_space(8.0);
             }
             ui.add(egui::Label::new("Kazeta Creator keeps what it downloads, so carts can be made again without downloading it again. Deleting it frees space \
@@ -1920,22 +1941,34 @@ fn file_title(file: &SourceFile, recipes: &[Recipe]) -> String {
     }
 }
 
-/// Which games a source file is for, and where it's from
-fn file_subtitle(file: &SourceFile, recipes: &[Recipe]) -> String {
-    let mut names: Vec<&str> = file.used_by.iter().map(|r| recipes[*r].name.as_str()).collect();
-    names.dedup();
-    let games = match names[..] {
-        [] => "Not used by any recipe".into(),
-        [one] => one.to_string(),
-        [one, _] => format!("{one} and 1 other"),
-        [one, ..] => format!("{one} and {} others", names.len() - 1),
-    };
-    let from = match (&file.store, &file.platform) {
+/// The store or web address a source file is from
+fn file_origin(file: &SourceFile) -> String {
+    match (&file.store, &file.platform) {
         (Some(store), Some(platform)) => format!("{} ({})", store_title(store), platform_title(platform)),
         (Some(store), None) => store_title(store).into(),
-        _ => file.url.as_deref().and_then(|u| u.split('/').nth(2)).unwrap_or("web").into(),
-    };
-    format!("{games}  ·  {from}")
+        _ => file.url.clone().unwrap_or("The web".into()),
+    }
+}
+
+fn group_title(group: &For) -> &str {
+    match group {
+        For::Game(name) => name,
+        For::Several => "Used by several games",
+        For::Nothing => "Not used by any recipe",
+    }
+}
+
+/// How many files a group has, and the stores they're from
+fn group_subtitle(group: &Group, files: &[SourceFile]) -> String {
+    let count = group.files.len();
+    let mut parts = vec![format!("{count} {}", if count == 1 { "file" } else { "files" })];
+    let mut stores: Vec<String> = group.files.iter().map(|f| &files[*f]).filter(|f| f.store.is_some()).map(file_origin).collect();
+    stores.sort();
+    stores.dedup();
+    if !stores.is_empty() {
+        parts.push(stores.join(", "));
+    }
+    parts.join("  ·  ")
 }
 
 /// How many files there are, and their size
