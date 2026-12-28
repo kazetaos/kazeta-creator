@@ -31,8 +31,8 @@ use system::{is_mount, remove, set_mode};
 
 /// blizzard-tools, used for carts built from Blizzard CDs (StarCraft). Downloaded on first use; pinned
 /// to a commit so carts stay reproducible
-const BLIZZARD_COMMIT: &str = "1584cd554583469bd7ddcb9184c5782ea94505d3";
-const BLIZZARD_XXH3: &str = "a14cfa14f79f911d";
+const BLIZZARD_COMMIT: &str = "75be9c9dd59ee2320bc6471c5afcaf3b5b2cffc7";
+const BLIZZARD_XXH3: &str = "e0eb33888abd513c";
 
 /// What was made
 #[derive(Serialize, Deserialize)]

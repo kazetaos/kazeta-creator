@@ -83,7 +83,7 @@ heroic_dir: ~/Games/Heroic
 ### Create a DLC cart
 DLC is made the same way, with `./kazeta-creator make <dlc id>`. It's built on top of its base game's cart, which is made first if it isn't there (this mounts the base game, so the system asks for your password). Put the DLC cart on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
-Warcraft III needs your own CD key. It goes in a small cart of its own, "Warcraft III: CD key" (`./kazeta-creator make warcraft-iii-key`), which asks for the key when it's made and has to be on the same drive as the game. The key isn't kept anywhere else.
+Warcraft III needs your own CD key. It goes in a small cart of its own, "Warcraft III: Reign of Chaos CD key" (`./kazeta-creator make warcraft-iii-key`), which asks for the key when it's made and has to be on the same drive as the game. The key isn't kept anywhere else. The Frozen Throne needs both keys: its own goes in "Warcraft III: The Frozen Throne CD key" (`warcraft-iii-frozen-throne-key`), and without it the expansion starts as Reign of Chaos.
 
 Some Steam games already have the content of DLC in their own files. Their carts keep paid DLC locked, so a game can show less than you own: without its upgrade, Ultra Street Fighter IV is Super Street Fighter IV. DLC that is free for everyone is unlocked if the recipe lists it (`free_dlc`). For recipes that list paid DLC (`steam_dlc`), "My DLC" next to the game, or `./kazeta-creator make --dlc <game id>`, makes a small cart that unlocks the DLC your Steam account owns. Make it again after buying more, and replace the old one on the drive.
 

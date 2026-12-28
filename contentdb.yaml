@@ -13516,18 +13516,6 @@
        destination: WizardOfLegend_Data/Plugins/x86_64/steam_settings/force_account_name.txt
        content: Player
 
- - name: "Warcraft III: CD key"
-   id: warcraft-iii-key
-   extends: warcraft-iii
-   provider: disc
-   platform: windows
-   # Kazeta Creator asks for the key, which is only in this cart: it has no xxh3sum, as it differs between users
-   ask:
-     CD_KEY:
-       question: "The CD key of your Warcraft III, as printed on the CD case (26 letters and digits, with or without the dashes):"
-       length: 26
-   post: blizzard warcraft3-key "$CD_KEY" Kazeta .
-
  - name: "Warcraft III: Reign of Chaos"
    id: warcraft-iii
    xxh3sum: e7c2e3b2fe0639cb
@@ -13535,7 +13523,7 @@
    platform: windows
    exec: War3.exe
    runtime: windows-3.0
-   # the game checks its CD key, which isn't in this cart: see "Warcraft III: CD key" above
+   # the game checks its CD key, which isn't in this cart: see "Warcraft III: Reign of Chaos CD key" below
    post: rm BNUpdate.exe
    sources:
      # Wine's VMR7 draws the cinematics' YV12 frames as full-range video (purple and green noise in
@@ -13559,6 +13547,62 @@
      - uri: "http://ftp.blizzard.com/pub/war3/patches/pc/War3ROC_126a_English.exe"
        xxh3sum: dc4ae40a09ba81d0
        type: bnupdate
+
+ - name: "Warcraft III: Reign of Chaos CD key"
+   id: warcraft-iii-key
+   extends: warcraft-iii
+   provider: disc
+   platform: windows
+   # Kazeta Creator asks for the key, which is only in this cart: it has no xxh3sum, as it differs between users
+   ask:
+     CD_KEY:
+       question: "The CD key of your Warcraft III, as printed on the CD case (26 letters and digits, with or without the dashes):"
+       length: 26
+   post: blizzard warcraft3-key "$CD_KEY" Kazeta .
+   sources:
+     # the key is in files of its own (font/), which the game only reads with this setting
+     - type: inline
+       destination: .kazeta/share/registry/user.reg.d/50-cart.reg
+       content: |
+         [Software\\Blizzard Entertainment\\Warcraft III] 0
+         "Allow Local Files"=dword:00000001
+
+ - name: "Warcraft III: The Frozen Throne"
+   id: warcraft-iii-frozen-throne
+   xxh3sum: abd33dd76880758e
+   extends: warcraft-iii
+   provider: disc
+   platform: windows
+   exec: War3.exe
+   # the game needs the CD keys of both Reign of Chaos and The Frozen Throne, which aren't in this cart:
+   # see "Warcraft III: Reign of Chaos CD key" and "Warcraft III: The Frozen Throne CD key". Without its own key it
+   # runs as Reign of Chaos
+   post: rm BNUpdate.exe
+   sources:
+     - uri: "https://cdn2.steamgriddb.com/icon/8d6dc35e506fc23349dd10ee68dabb64/24/32x32.png"
+       xxh3sum: 5abbc7f31fed564b
+       destination: org.kazeta.icon.png
+     # The Frozen Throne CD (1.07); it installs over Reign of Chaos
+     - uri: "disc-image://warcraft3-frozen-throne.iso"
+       label: TheFrozenThrone
+       xxh3sum: c9893c758d6ca1d8
+       type: blizzard-install
+     # 1.26a, the same version as Reign of Chaos's cart; it also reads the CD image
+     - uri: "http://ftp.blizzard.com/pub/war3x/patches/pc/War3TFT_126a_English.exe"
+       xxh3sum: 90ec565a3c251530
+       type: bnupdate
+
+ - name: "Warcraft III: The Frozen Throne CD key"
+   id: warcraft-iii-frozen-throne-key
+   extends: warcraft-iii
+   provider: disc
+   platform: windows
+   # asked for like Reign of Chaos's key, which the game needs too
+   ask:
+     CD_KEY:
+       question: "The CD key of your Warcraft III: The Frozen Throne, as printed on its CD case (26 letters and digits, with or without the dashes):"
+       length: 26
+   post: blizzard warcraft3-key --expansion "$CD_KEY" Kazeta .
 
  - name: "Wolfenstein 3D"
    id: wolfenstein-3d
