@@ -64,6 +64,8 @@ pub struct Source {
     pub gac: Option<String>,
     /// The Steam branch (beta) to install instead of the current version
     pub branch: Option<String>,
+    /// The name of the disc to read, to tell it from others
+    pub label: Option<String>,
 }
 
 impl Source {
@@ -387,7 +389,7 @@ pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
 /// own; the others are only read
 #[derive(Clone, Debug)]
 pub struct SourceDirs {
-    /// Everything carts are made from that Kazeta Creator downloaded: `web/<hash>/<file>`,
+    /// Everything carts are made from that Kazeta Creator downloaded or read from discs: `web/<hash>/<file>`,
     /// `<store>/<file>` for installers, `<store>/<platform>/<game>` for installed games
     /// (a store can have one directory name for a game's versions for both platforms)
     pub sources: PathBuf,
@@ -457,6 +459,9 @@ impl SourceDirs {
         let elsewhere = match scheme {
             "file" => &self.files,
             "steam" => &self.steam,
+            // (an image made earlier)
+            "disc-image" => &self.files,
+            "disc" => return Some(own),
             _ => &self.heroic,
         }.join(&name);
         let downloadable = scheme != "file" || SourceDirs::has_files(&recipe.provider);
@@ -473,6 +478,9 @@ impl SourceDirs {
         let (scheme, _) = source.uri.as_deref()?.split_once("://")?;
         let dir = match scheme {
             "file" => self.sources.join(&recipe.provider),
+            // discs have files with the same names
+            "disc" => self.sources.join("disc").join(&recipe.id),
+            "disc-image" => self.sources.join("disc"),
             "steam" | "epic" | "amazon" => self.sources.join(scheme).join(&recipe.platform),
             _ => return None,
         };
@@ -485,6 +493,12 @@ impl SourceDirs {
         let uri = source.uri.as_deref().filter(|u| u.starts_with("https://") || u.starts_with("http://"))?;
         let key = source.xxh3sum.clone().unwrap_or_else(|| format!("url-{:016x}", xxhash_rust::xxh3::xxh3_64(uri.as_bytes())));
         Some(self.sources.join(WEB).join(key).join(source.name()?))
+    }
+
+    /// The source of a file that's read from a disc, None for others
+    pub fn disc_source<'a>(&self, recipe: &'a Recipe, path: &Path) -> Option<&'a Source> {
+        recipe.sources.iter().find(|s| s.uri.as_deref().is_some_and(|u| u.starts_with("disc://") || u.starts_with("disc-image://"))
+            && self.path(recipe, s).as_deref() == Some(path))
     }
 
     /// The source of a file the recipe needs, None for a game's directory
@@ -625,6 +639,23 @@ mod tests {
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
         fs::remove_file(dir.join("sources/steam/linux/140.incomplete")).unwrap();
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(own));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn finds_what_is_read_from_discs() {
+        let db = parse("
+- {name: S, id: s, provider: disc, platform: windows, sources: [{uri: 'disc://DATA/INSTALL.EXE'}, {uri: 'disc-image://s.iso'}, {uri: 'file://key.txt'}]}
+").unwrap();
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-on-disc", std::process::id()));
+        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let missing = dirs.missing(&db[0]);
+        assert_eq!(missing, [dir.join("sources/disc/s/INSTALL.EXE"), dir.join("sources/disc/s.iso"), dir.join("files/key.txt")]);
+        assert_eq!(missing.iter().map(|m| dirs.disc_source(&db[0], m).is_some()).collect::<Vec<_>>(), [true, true, false]);
+        // an image the user made is used
+        fs::create_dir_all(dir.join("files")).unwrap();
+        fs::write(dir.join("files/s.iso"), "").unwrap();
+        assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("files/s.iso")));
         fs::remove_dir_all(dir).unwrap();
     }
 

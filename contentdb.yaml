@@ -11462,12 +11462,14 @@
      - uri: "https://cdn2.steamgriddb.com/icon/061412e4a03c02f9902576ec55ebbe77/4/32x32.png"
        xxh3sum: e30fe76c5cb9e05f
        destination: org.kazeta.icon.png
-     # INSTALL.EXE from the StarCraft CD, copied as StarCraft.mpq; the game also reads the CD's data from it
-     - uri: "file://StarCraft.mpq"
+     # the game also reads the CD's data, from its installer copied as StarCraft.mpq
+     - uri: "disc://INSTALL.EXE"
        xxh3sum: 950a3a14bdbddeb9
        type: blizzard-install
-     - uri: "file://StarCraft.mpq"
+     - uri: "disc://INSTALL.EXE"
        xxh3sum: 950a3a14bdbddeb9
+       type: plain
+       destination: StarCraft.mpq
      # 1.17.0 (1.16.1's storm.dll crashes at startup on Wine 10, see https://bugs.winehq.org/show_bug.cgi?id=57758)
      - uri: "http://ftp.blizzard.com/pub/starcraft/patches/PC/SC-1170.exe"
        xxh3sum: 674891f1e3ad2141
@@ -11488,13 +11490,15 @@
      - uri: "https://cdn2.steamgriddb.com/icon/acf4b89d3d503d8252c9c4ba75ddbf6d/4/32x32.png"
        xxh3sum: a4b40128647c5c22
        destination: org.kazeta.icon.png
-     # INSTALL.EXE from the Brood War CD, copied as BroodWar.mpq; Brood War installs over
-     # StarCraft, and the game also reads the CD's data from it
-     - uri: "file://BroodWar.mpq"
+     # Brood War installs over StarCraft; the game also reads the CD's data, from its installer
+     # copied as BroodWar.mpq
+     - uri: "disc://INSTALL.EXE"
        xxh3sum: 5abc0a6eb381cbeb
        type: blizzard-install
-     - uri: "file://BroodWar.mpq"
+     - uri: "disc://INSTALL.EXE"
        xxh3sum: 5abc0a6eb381cbeb
+       type: plain
+       destination: BroodWar.mpq
      # 1.17.0 (1.16.1's storm.dll crashes at startup on Wine 10, see https://bugs.winehq.org/show_bug.cgi?id=57758)
      - uri: "http://ftp.blizzard.com/pub/broodwar/patches/PC/BW-1170.exe"
        xxh3sum: a6949d564b7f8c40

@@ -15,6 +15,7 @@ use crate::host::VERSION;
 use crate::jobs::{Action, BUILD, Context, State, builder};
 use crate::places::{Places, config_dir, data_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
+use crate::sources::DISC;
 use crate::store::{Status, Stores};
 
 const HELP: &str = "\
@@ -29,7 +30,7 @@ Usage: kazeta-creator [command]
                                   in the game's own files. It goes on the same drive as the game's cart
       --legacy                    Make the image as before carts were reproducible, to check old hashes
   recipes                       List the recipes, with their ids
-  download <id>...              Only download the games' files
+  download <id>...              Only download the games' files, or read them from their disc
       --dir DIR                   Put installers in DIR (not games of Steam, Epic and Amazon)
   library [store...]            List the games you own
       --new                       Only those without a recipe
@@ -189,7 +190,7 @@ fn download(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &[], &["--dir"])?;
     let mut ctx = context(None, false)?;
     ctx.dirs.installers = absolute(args.values.get("--dir"))?;
-    let chosen = args.rest.iter().map(|id| find(id, &ctx.recipes, |r| has_library(&r.provider))).collect::<Result<Vec<_>, _>>()?;
+    let chosen = args.rest.iter().map(|id| find(id, &ctx.recipes, |r| has_library(&r.provider) || r.provider == DISC)).collect::<Result<Vec<_>, _>>()?;
     if chosen.is_empty() {
         return Err(usage());
     }

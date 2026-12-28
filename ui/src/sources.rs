@@ -14,6 +14,8 @@ use crate::store::incomplete;
 
 /// Where files from the web are, next to the stores' directories
 pub const WEB: &str = "web";
+/// What stands for a store in the files read from discs
+pub const DISC: &str = "disc";
 
 /// What the names of unfinished downloads end with: files, and Steam's games
 pub const PART: &str = ".kazeta-part";
@@ -108,6 +110,11 @@ pub fn list(dirs: &SourceDirs, recipes: &[Recipe]) -> Vec<SourceFile> {
             entries(&dir.join(platform)).into_iter().filter(|d| d.is_dir()).for_each(|d| add(d, Some(store), Some(platform)));
         }
     }
+    // from discs: images, and files in a directory for each game
+    for path in entries(&dirs.sources.join("disc")) {
+        let files = if path.is_dir() { entries(&path) } else { vec![path] };
+        files.into_iter().filter(|f| f.is_file()).for_each(|f| add(f, Some(DISC), None));
+    }
     out.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.path.cmp(&b.path)));
     out
 }
@@ -140,8 +147,8 @@ pub fn delete(file: &SourceFile) -> Result<(), String> {
     remove(&file.path).map_err(fail)?;
     if file.platform.is_some() {
         fs::remove_file(&marker).map_err(fail)?;
-    } else if let Some(dir) = file.path.parent().filter(|_| file.store.is_none()) {
-        // each file from the web has a directory, which another name of the same file can be in
+    } else if let Some(dir) = file.path.parent().filter(|_| file.store.as_deref().is_none_or(|s| s == DISC)) {
+        // these have directories of their own, which can have another file
         let _ = fs::remove_dir(dir);
     }
     Ok(())
@@ -158,6 +165,7 @@ mod tests {
 - {name: A, id: a, provider: steam, platform: linux, sources: [{uri: 'steam://A', branch: old}, {uri: 'https://x.org/a.ico', type: icon, xxh3sum: aa}]}
 - {name: B, id: b, provider: gog, platform: linux, sources: [{uri: 'file://b.sh'}, {uri: 'https://x.org/lib.zip', xxh3sum: bb}, {uri: 'https://x.org/none.zip'}]}
 - {name: C, id: c, provider: epic, platform: windows, sources: [{uri: 'epic://C'}, {uri: 'https://y.org/lib.zip', xxh3sum: bb}]}
+- {name: D, id: d, provider: disc, platform: windows, sources: [{uri: 'disc://INSTALL.EXE'}]}
 ").unwrap();
         let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("s"), heroic: dir.join("h"), installers: None };
         let unchecked = dirs.web_file(&recipes[1].sources[2]).unwrap();
@@ -173,6 +181,8 @@ mod tests {
         put(&dir.join("sources/web/bb/lib.zip"), 60);
         put(&dir.join("sources/web/aa/a.ico.kazeta-part"), 50);
         put(&unchecked, 40);
+        put(&dir.join("sources/disc/d/INSTALL.EXE"), 30);
+        put(&dir.join("sources/disc/e.iso"), 20);
         // not this program's
         put(&dir.join("sources/humble/own.zip"), 10);
         put(&dir.join("sources/steam/note.txt"), 10);
@@ -183,6 +193,7 @@ mod tests {
         assert_eq!(shown, [
             ("A@old", 100, true, &[0][..], false), ("Z", 90, false, &[], false), ("C", 80, false, &[2], false), ("b.sh", 70, true, &[1], false),
             ("lib.zip", 60, true, &[1, 2], false), ("a.ico", 50, false, &[0], true), ("none.zip", 40, true, &[1], false),
+            ("INSTALL.EXE", 30, true, &[3], false), ("e.iso", 20, true, &[], false),
         ]);
         assert_eq!(found[4].url.as_deref(), Some("https://x.org/lib.zip"));
         for f in &found {

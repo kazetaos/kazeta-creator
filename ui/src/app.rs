@@ -965,6 +965,7 @@ impl App {
                     ui.add(egui::Label::new("Unlocks the DLC you own on Steam that is in the game's own files. Make it again after buying more.").wrap());
                 }
             }
+            let (on_disc, others): (Vec<&PathBuf>, Vec<&PathBuf>) = local.missing.iter().partition(|m| self.dirs.disc_source(recipe, m).is_some());
             let obtainable = has_library(&recipe.provider);
             if let Some(cart) = &local.cart {
                 let size = fs::metadata(cart).map(|m| size_text(m.len())).unwrap_or_default();
@@ -998,8 +999,13 @@ impl App {
             } else if obtainable {
                 ui.colored_label(WARN, format!("Not found in your {} library", store_title(&recipe.provider)));
             } else {
-                ui.colored_label(WARN, "Files to get yourself:");
-                for m in &local.missing {
+                if !on_disc.is_empty() {
+                    ui.label("Its files will be read from the game's disc: insert it in a CD or DVD drive");
+                }
+                if !others.is_empty() {
+                    ui.colored_label(WARN, "Files to get yourself:");
+                }
+                for m in &others {
                     ui.add(egui::Label::new(RichText::new(m.display().to_string()).monospace().size(12.0)).wrap());
                 }
             }
@@ -1013,7 +1019,7 @@ impl App {
                     });
                 }
             }
-            let can_get = local.missing.is_empty() || obtainable;
+            let can_get = others.is_empty() || obtainable;
             ui.horizontal_wrapped(|ui| {
                 if active {
                     ui.spinner();
@@ -1026,7 +1032,7 @@ impl App {
                 if ui.add_enabled(can_get, button).clicked() {
                     self.queue.add(format!("Make {}", describe(recipe)), Action::Make(recipe.clone()));
                 }
-                if !local.missing.is_empty() && obtainable && ui.button("Download only").clicked() {
+                if !local.missing.is_empty() && can_get && ui.button(if on_disc.is_empty() { "Download only" } else { "Read the disc only" }).clicked() {
                     self.queue.add(format!("Download {}", describe(recipe)), Action::Download(recipe.clone()));
                 }
                 let tested = local.cart.iter().map(|c| (c, None));
@@ -1597,8 +1603,8 @@ impl App {
                 ui.weak(format!("and {} others", d.files.len() - MOST));
             }
         }
-        ui.label("Carts already made stay. To make them again, the files have to be downloaded again.");
-        if d.files.iter().any(|f| f.store.is_some() && !f.used_by.is_empty()) {
+        ui.label("Carts already made stay. To make them again, the files have to be downloaded or read from the disc again.");
+        if d.files.iter().any(|f| f.store.as_deref().is_some_and(|s| s != sources::DISC) && !f.used_by.is_empty()) {
             ui.colored_label(WARN, "Stores usually only offer a game's current version. If the recipe was made with an older one, you may not be able to get it again.");
         }
         if !used.is_empty() {

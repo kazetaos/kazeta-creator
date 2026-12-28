@@ -67,7 +67,7 @@ Carts are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `
 ### Game files
 Games are downloaded to `~/.local/share/kazeta-creator/sources`, apart from those of Steam and Heroic. What recipes take from elsewhere on the web (engines, patches, icons) is kept there too, in `web`. A cart can then be made again without downloading anything. `Source files` in the window lists both with their sizes and the games that use them, and can delete them, for example once their cart is made.
 
-Files in your `Downloads` directory and games already installed by Steam or Heroic are used as well, so they aren't downloaded again; they're never changed. Files from other stores, such as Humble, have to be downloaded to `Downloads` by hand. Make sure to get the right version of the game, Linux or Windows, as indicated by the id.
+Files in your `Downloads` directory and games already installed by Steam or Heroic are used as well, so they aren't downloaded again; they're never changed. Games on CD or DVD are read from the disc: making the cart asks for it if it isn't in the drive, and keeps what it read in `disc` there. Files from other stores, such as Humble, have to be downloaded to `Downloads` by hand. Make sure to get the right version of the game, Linux or Windows, as indicated by the id.
 
 Other directories can be set in `~/.config/kazeta-creator/settings.yaml`:
 

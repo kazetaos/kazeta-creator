@@ -13,7 +13,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 #[cfg_attr(not(target_os = "linux"), path = "other.rs")]
 mod platform;
 
-pub use platform::{drives, eject, mount, open_for_flash, open_for_read};
+pub use platform::{discs, drives, eject, mount, mount_disc, open_disc, open_for_flash, open_for_read};
 
 /// Whether this system can write a cart over a whole drive
 pub const CAN_FLASH: bool = cfg!(target_os = "linux");
@@ -48,6 +48,41 @@ impl Volume {
     /// Whether it's a cart itself, written there by flashing, rather than a file system to keep carts in
     pub fn is_cart(&self) -> bool {
         self.fs == "erofs"
+    }
+}
+
+/// A CD or DVD in a drive
+#[derive(Clone, Debug, PartialEq)]
+pub struct Disc {
+    /// Identifies the disc: another one in the same drive has another
+    pub id: String,
+    /// The drive's name
+    pub name: String,
+    pub device: PathBuf,
+    /// The name of its file system
+    pub label: String,
+    /// Its file system, if it has one, and where that's mounted
+    pub volume: Option<String>,
+    pub mount: Option<PathBuf>,
+}
+
+/// A disc's files, unmounted afterwards if they were mounted for this (the drive stays locked meanwhile)
+pub struct MountedDisc {
+    path: PathBuf,
+    unmount: Option<String>,
+}
+
+impl MountedDisc {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl Drop for MountedDisc {
+    fn drop(&mut self) {
+        if let Some(volume) = &self.unmount {
+            platform::unmount_disc(volume);
+        }
     }
 }
 

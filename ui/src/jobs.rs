@@ -12,6 +12,7 @@ use portable_pty::CommandBuilder;
 use crate::build::Built;
 use crate::builds;
 use crate::catalog::{has_library, store_title};
+use crate::discs;
 use crate::collection::{Collection, FLASHED, Written, volume_name};
 use crate::command::{Task, lock};
 use crate::media::{self, Drive, Volume};
@@ -259,10 +260,19 @@ impl Context {
             return Ok(());
         }
         let list = |m: &[PathBuf]| m.iter().map(|p| p.display().to_string()).collect::<Vec<_>>().join(", ");
-        if !has_library(&recipe.provider) {
-            return Err(format!("Get these from {} yourself: {}", store_title(&recipe.provider), list(&missing)));
+        let (on_disc, others): (Vec<PathBuf>, Vec<PathBuf>) = missing.into_iter().partition(|m| self.dirs.disc_source(recipe, m).is_some());
+        if !others.is_empty() && !has_library(&recipe.provider) {
+            return Err(match recipe.provider.as_str() {
+                "disc" => format!("Get these yourself: {}", list(&others)),
+                store => format!("Get these from {} yourself: {}", store_title(store), list(&others)),
+            });
         }
-        self.stores.download(recipe, &self.dirs, task)?;
+        if !on_disc.is_empty() {
+            discs::read(recipe, &self.dirs, task)?;
+        }
+        if !others.is_empty() {
+            self.stores.download(recipe, &self.dirs, task)?;
+        }
         let missing = self.dirs.missing(recipe);
         if missing.is_empty() { Ok(()) } else { Err(format!("Still missing: {}", list(&missing))) }
     }

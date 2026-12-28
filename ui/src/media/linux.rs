@@ -12,7 +12,7 @@ use std::time::Duration;
 use zbus::blocking::{Connection, Proxy, connection, fdo::ObjectManagerProxy};
 use zbus::zvariant::{OwnedValue, Value};
 
-use super::{Drive, Volume};
+use super::{Disc, Drive, MountedDisc, Volume};
 
 const SERVICE: &str = "org.freedesktop.UDisks2";
 const ROOT: &str = "/org/freedesktop/UDisks2";
@@ -161,6 +161,68 @@ fn find_drive(objects: &Objects, path: &str, interfaces: &HashMap<String, Props>
     })
 }
 
+/// The discs in CD and DVD drives, None if there's no drive
+pub fn discs() -> Result<Option<Vec<Disc>>, String> {
+    Ok(find_discs(&objects(&connect()?)?))
+}
+
+fn find_discs(objects: &Objects) -> Option<Vec<Disc>> {
+    let is_disc_drive = |d: &Props| flag(d, "Optical") || match d.get("MediaCompatibility").map(|v| &**v) {
+        Some(Value::Array(a)) => a.iter().any(|m| matches!(m, Value::Str(m) if m.starts_with("optical"))),
+        _ => false,
+    };
+    if !objects.values().filter_map(|i| i.get("Drive")).any(is_disc_drive) {
+        return None;
+    }
+    let mut out: Vec<Disc> = objects.iter().filter_map(|(path, interfaces)| {
+        let block = interfaces.get("Block")?;
+        let drive_path = text(block, "Drive");
+        let drive = objects.get(&drive_path)?.get("Drive")?;
+        if !flag(drive, "Optical") || flag(drive, "OpticalBlank") || number(block, "Size") == 0 || interfaces.contains_key("Partition") {
+            return None;
+        }
+        let filesystem = interfaces.get("Filesystem");
+        Some(Disc {
+            // (its file system is found a moment after the disc)
+            id: format!("{path} {} {} {} {}", number(drive, "TimeMediaDetected"), number(block, "Size"), text(block, "IdLabel"), filesystem.is_some()),
+            name: format!("{} {}", text(drive, "Vendor"), text(drive, "Model")).trim().into(),
+            device: block.get("Device").and_then(|v| path_of(v))?,
+            label: text(block, "IdLabel"),
+            volume: filesystem.map(|_| path.clone()),
+            mount: filesystem.and_then(|f| mounts(f).into_iter().next()),
+        })
+    }).collect();
+    out.sort_by(|a, b| a.device.cmp(&b.device));
+    Some(out)
+}
+
+/// The disc's files, None if it has no file system this computer can read
+pub fn mount_disc(disc: &Disc) -> Result<Option<MountedDisc>, String> {
+    let Some(volume) = &disc.volume else { return Ok(None) };
+    if let Some(path) = &disc.mount {
+        return Ok(Some(MountedDisc { path: path.clone(), unmount: None }));
+    }
+    let reply = call(&connect()?, volume, "Filesystem", "Mount", &(Options::new(),)).map_err(|e| format!("Can't mount the disc: {e}"))?;
+    let path = reply.body().deserialize::<String>().map_err(|e| e.to_string())?;
+    Ok(Some(MountedDisc { path: path.into(), unmount: Some(volume.clone()) }))
+}
+
+pub fn unmount_disc(volume: &str) {
+    let _ = connect().and_then(|bus| call(&bus, volume, "Filesystem", "Unmount", &(Options::new(),)));
+}
+
+/// Opens a whole disc to read it. The user at the computer usually can; UDisks2 asks for the password else
+pub fn open_disc(disc: &Disc) -> Result<File, String> {
+    if let Ok(file) = File::open(&disc.device) {
+        return Ok(file);
+    }
+    let fail = |e: String| format!("Can't open {}: {e}", disc.device.display());
+    let block = disc.id.split(' ').next().unwrap_or_default();
+    let reply = call(&connect()?, block, "Block", "OpenDevice", &("r", Options::new())).map_err(fail)?;
+    let fd: zbus::zvariant::OwnedFd = reply.body().deserialize().map_err(|e| fail(e.to_string()))?;
+    Ok(File::from(OwnedFd::from(fd)))
+}
+
 fn call(bus: &Connection, path: &str, interface: &str, method: &str,
             body: &(impl serde::Serialize + zbus::zvariant::DynamicType)) -> Result<zbus::Message, String> {
     let interface = format!("org.freedesktop.UDisks2.{interface}");
@@ -291,6 +353,29 @@ mod tests {
         assert_eq!((d.name.as_str(), d.volumes.len()), ("Stick", 1));
         assert_eq!(d.volumes[0].mount.as_deref(), Some(Path::new("/run/media/me/CARD")));
         assert_eq!(d.id, "/b/sdb /d/sdb 7 1000");
+    }
+
+    #[test]
+    fn finds_discs() {
+        let mut o = Objects::new();
+        add(&mut o, "sdb", "usb", false, None);
+        assert_eq!(find_discs(&o), None);
+        // an empty drive
+        let formats = || Value::from(vec!["optical_cd", "optical_dvd"]);
+        o.insert("/d/cd".into(), HashMap::from([("Drive".into(), props(&[("MediaCompatibility", formats())]))]));
+        let block = |size| props(&[("Drive", Value::from("/d/cd")), ("Device", Value::from(bytes("/dev/sr0"))), ("Size", Value::U64(size)), ("IdLabel", Value::from("GAME"))]);
+        o.insert("/b/sr0".into(), HashMap::from([("Block".into(), block(0))]));
+        assert_eq!(find_discs(&o), Some(Vec::new()));
+
+        o.insert("/d/cd".into(), HashMap::from([("Drive".into(), props(&[("MediaCompatibility", formats()), ("Optical", Value::Bool(true))]))]));
+        let points = vec![bytes("/run/media/me/GAME")];
+        o.insert("/b/sr0".into(), HashMap::from([("Block".into(), block(5000)), ("Filesystem".into(), props(&[("MountPoints", Value::from(points))]))]));
+        let found = find_discs(&o).unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!((found[0].label.as_str(), found[0].device.as_path(), found[0].mount.as_deref()),
+            ("GAME", Path::new("/dev/sr0"), Some(Path::new("/run/media/me/GAME"))));
+        // it's never offered to write to
+        assert_eq!(super::tests::found(&o), ["/dev/sdb"]);
     }
 
     #[test]

@@ -8,6 +8,7 @@ mod catalog;
 mod cli;
 mod collection;
 mod command;
+mod discs;
 mod host;
 mod icons;
 mod jobs;

@@ -5,7 +5,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use super::{Drive, Volume};
+use super::{Disc, Drive, MountedDisc, Volume};
 
 pub fn drives() -> Result<Vec<Drive>, String> {
     let disks = sysinfo::Disks::new_with_refreshed_list();
@@ -47,6 +47,21 @@ pub fn open_for_flash(_drive: &Drive) -> Result<File, String> {
 
 pub fn open_for_read(_drive: &Drive, _volume: &Volume) -> Result<File, String> {
     Err("Checking a flashed drive isn't supported on this system yet".into())
+}
+
+/// TODO: on Windows, the drives that are DRIVE_CDROM, whose image is read from \\\\.\\D:
+pub fn discs() -> Result<Option<Vec<Disc>>, String> {
+    Err("Reading games from their disc isn't supported on this system yet".into())
+}
+
+pub fn mount_disc(disc: &Disc) -> Result<Option<MountedDisc>, String> {
+    Ok(disc.mount.clone().map(|path| MountedDisc { path, unmount: None }))
+}
+
+pub fn unmount_disc(_volume: &str) {}
+
+pub fn open_disc(disc: &Disc) -> Result<File, String> {
+    File::open(&disc.device).map_err(|e| format!("Can't read {}: {e}", disc.device.display()))
 }
 
 pub fn drop_cache(_file: &File) {}
