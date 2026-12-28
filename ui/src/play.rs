@@ -8,12 +8,13 @@ use std::process::{Child, Command, Stdio};
 use std::thread;
 use std::time::Duration;
 
+use crate::builds::Builds;
 use crate::command::{Task, lock};
 use crate::host::{self, in_flatpak};
 use crate::jobs::State;
 use crate::media::runtimes_in;
 use crate::places::Places;
-use crate::recipes::{Recipe, base_game};
+use crate::recipes::{Recipe, answers, base_game};
 
 /// Whether there's a Kazeta for this system
 pub const CAN_PLAY: bool = cfg!(target_os = "linux");
@@ -27,14 +28,22 @@ pub fn is_installed() -> bool {
     std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default()).any(|d| d.join(KAZETA).is_file())
 }
 
-/// The carts to give Kazeta to play a recipe's cart: DLC is played on top of its base game
+/// The carts to give Kazeta to play a recipe's cart: DLC is played on top of its base game, and both with the
+/// carts that have the user's CD keys, as on the console
 pub fn carts(cart: &Path, recipe: &Recipe, recipes: &[Recipe], places: &Places) -> Result<Vec<PathBuf>, String> {
+    let own: Vec<String> = answers(recipe, recipes).iter().map(|r| r.full_id()).filter(|id| *id != recipe.full_id()).collect();
+    let mut keys: Vec<PathBuf> = Vec::new();
+    if !own.is_empty() {
+        let made = Builds::load(&places.builds).unverified(&[&places.content, &places.creator], recipes);
+        keys.extend(recipes.iter().zip(made).filter(|(r, _)| own.contains(&r.full_id())).filter_map(|(_, made)| Some(made?.file)));
+    }
     if recipe.extends.is_none() {
-        return Ok(vec![cart.into()]);
+        return Ok([vec![cart.into()], keys].concat());
     }
     let base = base_game(recipe, recipes).ok_or("the recipe of its base game wasn't found")?;
     let base_cart = places.made(base).ok_or_else(|| format!("it's DLC: make the cart of {} first", base.name))?;
-    Ok(vec![base_cart, cart.into()])
+    // DLC that is a game of its own goes on top
+    Ok([vec![base_cart], keys, vec![cart.into()]].concat())
 }
 
 /// Kazeta runs a game without its runtime when it doesn't find that, or can't choose between several versions
@@ -186,6 +195,36 @@ mod tests {
         assert_eq!((check(0), check(1)), (Ok(()), Ok(())));
         fs::write(places.runtimes.join("windows-3.1.kzr"), "").unwrap();
         assert!(check(0).unwrap_err().contains("several versions"));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn plays_with_cd_keys() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-play-keys", std::process::id()));
+        let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b"), collection: dir.join("m"), output: None };
+        fs::create_dir_all(&places.content).unwrap();
+        let recipes = crate::recipes::parse("
+- {name: Game, id: game, provider: disc, platform: windows, exec: a.exe, xxh3sum: aaaaabbbbb}
+- {name: Game key, id: game-key, provider: disc, platform: windows, extends: game, ask: {K: {question: '?'}}}
+- {name: More, id: more, provider: disc, platform: windows, exec: a.exe, extends: game}
+- {name: More key, id: more-key, provider: disc, platform: windows, extends: game, ask: {K: {question: '?'}}}
+- {name: Other, id: other, provider: disc, platform: windows, exec: a.exe}
+- {name: Addition, id: addition, provider: disc, platform: windows, extends: game}
+").unwrap();
+        let file = |name: &str| places.content.join(name);
+        for name in ["game_aaaaa.kzp", "game-key_bbbbb.kzp", "more_ccccc.kzp", "addition_eeeee.kzp"] {
+            fs::write(file(name), "").unwrap();
+        }
+        let played = |r: usize, name: &str| -> Vec<String> {
+            carts(&file(name), &recipes[r], &recipes, &places).unwrap().iter().map(|c| c.file_name().unwrap().to_string_lossy().into_owned()).collect()
+        };
+        // those that were made
+        assert_eq!(played(2, "more_ccccc.kzp"), ["game_aaaaa.kzp", "game-key_bbbbb.kzp", "more_ccccc.kzp"]);
+        fs::write(file("more-key_ddddd.kzp"), "").unwrap();
+        assert_eq!(played(0, "game_aaaaa.kzp"), ["game_aaaaa.kzp", "game-key_bbbbb.kzp", "more-key_ddddd.kzp"]);
+        assert_eq!(played(2, "more_ccccc.kzp"), ["game_aaaaa.kzp", "game-key_bbbbb.kzp", "more-key_ddddd.kzp", "more_ccccc.kzp"]);
+        assert_eq!(played(4, "other_fffff.kzp"), ["other_fffff.kzp"]);
+        assert_eq!(recipes.iter().map(|r| r.is_answer()).collect::<Vec<_>>(), [false, true, false, true, false, false]);
         fs::remove_dir_all(dir).unwrap();
     }
 

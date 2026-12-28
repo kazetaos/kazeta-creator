@@ -981,14 +981,18 @@ impl App {
                 });
             }
             if let Some(base) = recipes::base_game(recipe, &recipes) {
-                let what = if recipe.ask.iter().next().is_some() { "Goes with" } else { "DLC for" };
-                ui.label(format!("{what} {}: put both carts on the same drive", base.name));
+                if recipe.is_answer() {
+                    ui.add(egui::Label::new(format!("Goes with {}: put both carts on the same drive, and play the game", base.name)).wrap());
+                } else {
+                    ui.label(format!("DLC for {}: put both carts on the same drive", base.name));
+                }
                 if recipe.personal {
                     ui.add(egui::Label::new("Unlocks the DLC you own on Steam that is in the game's own files. Make it again after buying more.").wrap());
                 }
             }
-            for with in recipes.iter().filter(|r| r.ask.iter().next().is_some() && recipes::base_game(r, &recipes).is_some_and(|b| b.full_id() == recipe.full_id())) {
-                ui.add(egui::Label::new(format!("Needs the cart “{}” too, on the same drive: it's made with what only you have", with.name)).wrap());
+            let with: Vec<String> = recipes::answers(recipe, &recipes).iter().map(|r| format!("“{}”", r.name)).collect();
+            if !with.is_empty() && !recipe.is_answer() {
+                ui.add(egui::Label::new(format!("Goes with {}, on the same drive: made with what only you have", with.join(" and "))).wrap());
             }
             let (on_disc, others): (Vec<&PathBuf>, Vec<&PathBuf>) = local.missing.iter().partition(|m| self.dirs.disc_source(recipe, m).is_some());
             let obtainable = has_library(&recipe.provider);
@@ -1063,7 +1067,7 @@ impl App {
                 let tested = local.cart.iter().map(|c| (c, None));
                 let carts = tested.chain(local.unverified.iter().map(|u| (&u.file, Some(u))));
                 for (cart, unverified) in carts.filter(|_| !recipe.is_runtime) {
-                    if play::CAN_PLAY {
+                    if play::CAN_PLAY && !recipe.is_answer() {
                         let label = if unverified.is_some() && local.cart.is_some() { "Play the unverified one" } else { "Play" };
                         let refusal = self.cannot_play();
                         if ui.add_enabled(refusal.is_none(), primary(label)).on_disabled_hover_text(refusal.unwrap_or_default()).clicked() {

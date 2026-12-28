@@ -247,6 +247,12 @@ impl Recipe {
         self.personal || self.ask.iter().next().is_some()
     }
 
+    /// Whether the cart only has what the user was asked for, such as a CD key: it's no game to play, but its
+    /// base game and that one's DLC are played with it
+    pub fn is_answer(&self) -> bool {
+        self.ask.iter().next().is_some() && self.extends.is_some() && self.exec.is_none()
+    }
+
     /// The file that's made, when the recipe says what its hash is
     pub fn output_name(&self) -> Option<String> {
         if self.is_runtime {
@@ -414,6 +420,12 @@ pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
         found.retain(|r| r.provider == dlc.provider && r.platform == dlc.platform);
     }
     if found.len() == 1 { found.pop() } else { None }
+}
+
+/// The recipes of the carts with the user's answers (see `is_answer`) that a game, or DLC, is played with
+pub fn answers<'a>(recipe: &Recipe, all: &'a [Recipe]) -> Vec<&'a Recipe> {
+    let Some(game) = base_game(recipe, all).or_else(|| all.iter().find(|r| r.full_id() == recipe.full_id())) else { return Vec::new() };
+    all.iter().filter(|r| r.is_answer() && base_game(r, all).is_some_and(|b| b.full_id() == game.full_id())).collect()
 }
 
 /// Where game files are looked for. What's downloaded goes in `games`, a directory of Kazeta Creator's
