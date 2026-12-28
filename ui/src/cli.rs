@@ -8,9 +8,11 @@ use std::sync::Arc;
 use serde_json::json;
 
 use crate::build::{self, system};
+use crate::builds::Builds;
 use crate::catalog::{STORES, has_library, norm, store_title};
 use crate::collection::{Collection, FLASHED, Outcome, Standing, date};
 use crate::command::{Task, find_creator_dir};
+use crate::contents::{self, Kind};
 use crate::host::VERSION;
 use crate::jobs::{Action, BUILD, Context, State, builder};
 use crate::places::{Places, config_dir, data_dir};
@@ -35,6 +37,7 @@ Usage: kazeta-creator [command]
   library [store...]            List the games you own
       --new                       Only those without a recipe
       --json
+  files <id or file>            List the files in a cart that was made, or in any cart or runtime, with their sizes
   media [--json]                List what was written to your SD cards and other drives
   login <store> [answer]        Sign in to a store: gog, itch, epic, amazon, or steam with your user name
   status [--json]               Show which stores you're signed in to
@@ -70,6 +73,7 @@ pub fn run(args: &[String]) -> i32 {
         "recipes" => list_recipes(rest),
         "download" => download(rest),
         "library" => library(rest),
+        "files" => files(rest),
         "media" => media(rest),
         "login" => login(rest),
         "status" => status(rest),
@@ -302,6 +306,39 @@ fn library(args: &[String]) -> Result<bool, String> {
         println!("{}", serde_json::Value::Object(all));
     }
     Ok(ok)
+}
+
+fn files(args: &[String]) -> Result<bool, String> {
+    let args = parse(args, &[], &[])?;
+    let [cart] = &args.rest[..] else { return Err(usage()) };
+    let is_file = Path::new(cart).is_file() || [".kzp", ".kzr"].iter().any(|e| cart.ends_with(e));
+    let image = if is_file { cart.into() } else { made_cart(cart)? };
+    let entries = contents::read(&image)?;
+    end_with_the_pipe();
+    if !is_file {
+        println!("{}", image.display());
+    }
+    for e in entries.iter().filter(|e| !e.is_directory()) {
+        let target = if let Kind::Link(to) = &e.kind { format!(" -> {to}") } else { String::new() };
+        println!("{:>13}  {}{target}", e.size, e.path);
+    }
+    let (count, size) = contents::total(&entries);
+    println!("{size:>13}  in {count} files ({} unpacked)", contents::size_text(size));
+    Ok(true)
+}
+
+/// The cart of a recipe that was made here
+fn made_cart(id: &str) -> Result<PathBuf, String> {
+    let creator = creator_dir()?;
+    let recipes = latest_recipes(&creator)?;
+    let places = Places::new(creator);
+    let unverified = Builds::load(&places.builds).unverified(&[&places.content, &places.creator], &recipes);
+    let cart = |r: &Recipe| places.made(r).or_else(|| {
+        let index = recipes.iter().position(|o| o.full_id() == r.full_id())?;
+        unverified[index].as_ref().map(|u| u.file.clone())
+    });
+    let recipe = find(id, &recipes, |r| cart(r).is_some())?;
+    cart(recipe).ok_or_else(|| format!("{} isn't made yet: `kazeta-creator make {id}`", recipe.name))
 }
 
 fn media(args: &[String]) -> Result<bool, String> {

@@ -57,6 +57,7 @@ With arguments, it does the same on the command line (`./kazeta-creator --help` 
 ./kazeta-creator make celeste:itch:linux    # download a game's files if needed, and make its cart
 ./kazeta-creator make -o . balatro          # put the cart in this directory
 ./kazeta-creator download sea-of-stars      # only download the files
+./kazeta-creator files balatro              # list the files in a cart that was made
 ```
 
 An id is `<game>:<store>:<platform>`. The store and platform can be left out if only one recipe has the id.

@@ -14,6 +14,7 @@ use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
 use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
 use crate::command::{Task, lock};
+use crate::contents::{self, Kind};
 use crate::icons::Icons;
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
 use crate::media::{self, Drive, Volume, size_text};
@@ -199,7 +200,21 @@ struct DeleteFiles {
     error: Option<String>,
 }
 
+/// The files in a cart
+struct Contents {
+    title: String,
+    file: PathBuf,
+    /// Until they're read
+    reading: Option<mpsc::Receiver<Result<Vec<contents::Entry>, String>>>,
+    entries: Result<Vec<contents::Entry>, String>,
+    open: HashSet<String>,
+    search: String,
+    /// The entries to show, for this search and these open directories
+    shown: Vec<usize>,
+}
+
 enum Dialog {
+    Contents(Contents),
     Stores(Option<Login>),
     Write(WriteTo),
     Verify(Verify),
@@ -1066,7 +1081,15 @@ impl App {
                 }
                 let tested = local.cart.iter().map(|c| (c, None));
                 let carts = tested.chain(local.unverified.iter().map(|u| (&u.file, Some(u))));
-                for (cart, unverified) in carts.filter(|_| !recipe.is_runtime) {
+                for (cart, unverified) in carts {
+                    let label = if unverified.is_some() && local.cart.is_some() { "Files in the unverified one…" } else { "Files…" };
+                    let files = |ui: &mut egui::Ui| ui.button(label).clicked().then(|| Dialog::Contents(Contents::of(describe(recipe), cart.clone(), ui.ctx())));
+                    if recipe.is_runtime {
+                        if let Some(dialog) = files(ui) {
+                            self.dialog = Some(dialog);
+                        }
+                        continue;
+                    }
                     if play::CAN_PLAY && !recipe.is_answer() {
                         let label = if unverified.is_some() && local.cart.is_some() { "Play the unverified one" } else { "Play" };
                         let refusal = self.cannot_play();
@@ -1084,6 +1107,9 @@ impl App {
                             recipe: index, cart: cart.clone(), unverified: unverified.cloned(), drives: DriveList::default(), whole_drive: false,
                             drive: None, volume: None, with_runtime: true, eject: true, confirmed: false,
                         }));
+                    }
+                    if let Some(dialog) = files(ui) {
+                        self.dialog = Some(dialog);
                     }
                     let delete = if unverified.is_some() && local.cart.is_some() { "Delete the unverified one…" } else { "Delete…" };
                     if ui.button(delete).clicked() {
@@ -1242,6 +1268,7 @@ impl App {
                 Dialog::Write(w) => self.write_to(ui, w),
                 Dialog::Verify(v) => self.verify(ui, v),
                 Dialog::Delete(d) => self.delete(ui, d),
+                Dialog::Contents(c) => contents_dialog(ui, c),
                 Dialog::DeleteFiles(d) => self.delete_files(ui, d),
                 Dialog::Quit => self.quit(ui),
             }
@@ -1806,6 +1833,103 @@ fn answer_field(ui: &mut egui::Ui, text: &mut String, prompt: &str, task: &Task)
 
 fn icon_url(game: &Game, recipes: &[Recipe]) -> Option<String> {
     game.recipes.iter().find_map(|r| recipes[*r].icon_url())
+}
+
+impl Contents {
+    fn of(title: String, file: PathBuf, ctx: &egui::Context) -> Contents {
+        // (it takes milliseconds, but the drive may have to start first)
+        let (sender, reading) = mpsc::channel();
+        let (image, ctx) = (file.clone(), ctx.clone());
+        thread::spawn(move || {
+            let _ = sender.send(contents::read(&image));
+            ctx.request_repaint();
+        });
+        Contents { title, file, reading: Some(reading), entries: Ok(Vec::new()), open: HashSet::new(), search: String::new(), shown: Vec::new() }
+    }
+
+    fn update(&mut self) {
+        let entries = self.entries.as_deref().unwrap_or_default();
+        self.shown = contents::shown(entries, &self.open, &self.search.trim().to_lowercase());
+    }
+}
+
+/// Lists the files in a cart. Returns whether to close it
+fn contents_dialog(ui: &mut egui::Ui, c: &mut Contents) -> bool {
+    if let Some(entries) = c.reading.as_ref().and_then(|r| r.try_recv().ok()) {
+        (c.entries, c.reading) = (entries, None);
+        c.update();
+    }
+    ui.heading(format!("Files in {}", c.title));
+    ui.weak(file_name(&c.file)).on_hover_text(c.file.display().to_string());
+    ui.add_space(4.0);
+    match &c.entries {
+        Err(e) => { ui.add(egui::Label::new(RichText::new(e).color(BAD)).wrap()); }
+        Ok(_) if c.reading.is_some() => { ui.spinner(); }
+        Ok(entries) => {
+            let (count, size) = contents::total(entries);
+            let mut changed = ui.horizontal(|ui| {
+                let changed = ui.add(egui::TextEdit::singleline(&mut c.search).hint_text("Search files").desired_width(220.0)).changed();
+                ui.weak(format!("{count} files, {} unpacked", contents::size_text(size)));
+                changed
+            }).inner;
+            let searching = !c.search.trim().is_empty();
+            let height = (ui.ctx().content_rect().height() - 260.0).clamp(120.0, 460.0);
+            const LINE: f32 = 22.0;
+            let spacing = std::mem::replace(&mut ui.spacing_mut().item_spacing.y, 2.0);
+            egui::ScrollArea::vertical().auto_shrink(false).max_height(height).show_rows(ui, LINE, c.shown.len(), |ui, rows| {
+                for row in rows {
+                    let e = &entries[c.shown[row]];
+                    if file_row(ui, LINE, e, c.open.contains(&e.path), searching).clicked() && e.is_directory() {
+                        if !c.open.remove(&e.path) {
+                            c.open.insert(e.path.clone());
+                        }
+                        changed = true;
+                    }
+                }
+                if c.shown.is_empty() {
+                    ui.label(if searching { "No files match." } else { "It's empty." });
+                }
+            });
+            ui.spacing_mut().item_spacing.y = spacing;
+            if changed {
+                c.update();
+            }
+        }
+    }
+    ui.with_layout(Layout::right_to_left(Align::Min), |ui| ui.button("Close").clicked()).inner
+}
+
+/// A file or directory, with its size at the right. `whole`: show its path instead of its name
+fn file_row(ui: &mut egui::Ui, height: f32, e: &contents::Entry, open: bool, whole: bool) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), height), if e.is_directory() { Sense::click() } else { Sense::hover() });
+    let (name, indent) = if whole { (e.path.as_str(), 0.0) } else { (e.name(), e.depth() as f32 * 18.0) };
+    response.widget_info(|| if e.is_directory() {
+        egui::WidgetInfo::selected(egui::Role::DisclosureTriangle, true, open, name)
+    } else {
+        egui::WidgetInfo::labeled(egui::Role::Label, true, format!("{name}, {}", contents::size_text(e.size)))
+    });
+    let painter = ui.painter_at(rect);
+    if response.hovered() {
+        painter.rect_filled(rect, 4.0, ui.visuals().widgets.hovered.weak_bg_fill);
+    }
+    let (font, weak) = (FontId::proportional(13.0), Color32::from_gray(0x98));
+    let info = match &e.kind {
+        Kind::Directory(1) => format!("1 file, {}", contents::size_text(e.size)),
+        Kind::Directory(n) => format!("{n} files, {}", contents::size_text(e.size)),
+        Kind::File => contents::size_text(e.size),
+        Kind::Link(_) => "link".into(),
+        Kind::Other => "device".into(),
+    };
+    // (room for the scroll bar)
+    let info = painter.text(rect.right_center() - vec2(14.0, 0.0), Align2::RIGHT_CENTER, info, font.clone(), weak);
+    let left = rect.left() + 6.0 + indent;
+    if e.is_directory() {
+        painter.text(egui::pos2(left, rect.center().y), Align2::LEFT_CENTER, if open { "⏷" } else { "⏵" }, font.clone(), weak);
+    }
+    let painter = painter.with_clip_rect(egui::Rect::from_min_max(rect.min, egui::pos2(info.left() - 8.0, rect.max.y)));
+    painter.text(egui::pos2(left + if whole { 0.0 } else { 18.0 }, rect.center().y), Align2::LEFT_CENTER, name, font, Color32::from_gray(0xf0));
+    let more = if let Kind::Link(to) = &e.kind { format!("{} → {to}", e.path) } else { e.path.clone() };
+    response.on_hover_text(more)
 }
 
 /// A row of a list: icon, title with a line below, and a status at the right
