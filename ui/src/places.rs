@@ -31,7 +31,7 @@ fn user_data_dir() -> PathBuf {
     data.map(PathBuf::from).filter(|d| d.is_absolute()).unwrap_or_else(|| home.join(".local/share"))
 }
 
-/// Where Kazeta Creator keeps the games it downloads
+/// Where Kazeta Creator keeps the files it downloads, steamcmd and its records
 pub fn data_dir() -> PathBuf {
     user_data_dir().join("kazeta-creator")
 }

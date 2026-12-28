@@ -583,7 +583,7 @@ mod tests {
     fn keeps_web_files() {
         use crate::store::tests::serve;
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-web", std::process::id()));
-        let dirs = SourceDirs { games: dir.clone(), files: dir.clone(), steam: dir.clone(), heroic: dir.clone(), web: dir.join("web"), installers: None };
+        let dirs = SourceDirs { sources: dir.clone(), files: dir.clone(), steam: dir.clone(), heroic: dir.clone(), installers: None };
         let answer = "HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\nhello";
         let hash = format!("{:016x}", xxhash_rust::xxh3::xxh3_64(b"hello"));
         for hash in [Some(hash), None] {

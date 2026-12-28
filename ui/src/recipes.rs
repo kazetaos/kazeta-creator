@@ -11,6 +11,7 @@ use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
 use crate::host::{VERSION, packaged_recipes};
 use crate::places::cache_dir;
+use crate::sources::WEB;
 use crate::store::incomplete;
 
 pub const ICON: &str = "org.kazeta.icon.png";
@@ -386,17 +387,16 @@ pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
 /// own; the others are only read
 #[derive(Clone, Debug)]
 pub struct SourceDirs {
-    /// Downloaded games: `<store>/<file>` for installers, `<store>/<platform>/<game>` for installed games
+    /// Everything carts are made from that Kazeta Creator downloaded: `web/<hash>/<file>`,
+    /// `<store>/<file>` for installers, `<store>/<platform>/<game>` for installed games
     /// (a store can have one directory name for a game's versions for both platforms)
-    pub games: PathBuf,
+    pub sources: PathBuf,
     /// Where files to get by hand are looked for
     pub files: PathBuf,
     /// Games installed by the Steam client
     pub steam: PathBuf,
     /// Games installed by Heroic
     pub heroic: PathBuf,
-    /// What was downloaded from the web, for making carts again: `<hash>/<file>`
-    pub web: PathBuf,
     /// Where to download installers to instead, if asked for
     pub installers: Option<PathBuf>,
 }
@@ -405,7 +405,7 @@ pub struct SourceDirs {
 #[derive(Deserialize, Default)]
 #[serde(default, deny_unknown_fields)]
 struct Settings {
-    games_dir: Option<PathBuf>,
+    sources_dir: Option<PathBuf>,
     files_dir: Option<PathBuf>,
     steam_dir: Option<PathBuf>,
     heroic_dir: Option<PathBuf>,
@@ -425,11 +425,10 @@ impl SourceDirs {
         let dir = |set: Option<PathBuf>, default: PathBuf| set
             .map_or(default, |d| home.join(d.strip_prefix("~").map(Path::to_path_buf).unwrap_or(d)));
         Ok(SourceDirs {
-            games: dir(settings.games_dir, data.join("games")),
+            sources: dir(settings.sources_dir, data.join("sources")),
             files: dir(settings.files_dir, home.join("Downloads")),
             steam: dir(settings.steam_dir, home.join(".steam/steam/steamapps/common")),
             heroic: dir(settings.heroic_dir, home.join("Games/Heroic")),
-            web: cache_dir().join("sources"),
             installers: None,
         })
     }
@@ -473,8 +472,8 @@ impl SourceDirs {
     pub fn own(&self, recipe: &Recipe, source: &Source) -> Option<PathBuf> {
         let (scheme, _) = source.uri.as_deref()?.split_once("://")?;
         let dir = match scheme {
-            "file" => self.games.join(&recipe.provider),
-            "steam" | "epic" | "amazon" => self.games.join(scheme).join(&recipe.platform),
+            "file" => self.sources.join(&recipe.provider),
+            "steam" | "epic" | "amazon" => self.sources.join(scheme).join(&recipe.platform),
             _ => return None,
         };
         Some(dir.join(source.local_name()?))
@@ -485,7 +484,7 @@ impl SourceDirs {
     pub fn web_file(&self, source: &Source) -> Option<PathBuf> {
         let uri = source.uri.as_deref().filter(|u| u.starts_with("https://") || u.starts_with("http://"))?;
         let key = source.xxh3sum.clone().unwrap_or_else(|| format!("url-{:016x}", xxhash_rust::xxh3::xxh3_64(uri.as_bytes())));
-        Some(self.web.join(key).join(source.name()?))
+        Some(self.sources.join(WEB).join(key).join(source.name()?))
     }
 
     /// The source of a file the recipe needs, None for a game's directory
@@ -607,12 +606,12 @@ mod tests {
  - {name: H, id: h, provider: humble, platform: linux, sources: [{uri: 'file://h.zip'}]}
 ")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-sources", std::process::id()));
-        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), web: dir.join("web"), installers: None };
-        let own = dir.join("games/steam/linux/140");
+        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let own = dir.join("sources/steam/linux/140");
         // downloads go in the directory of their own; other files are for the user to get
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
-        assert_eq!(dirs.missing(&db[4]), [dir.join("games/gog/g.sh")]);
-        assert_eq!(dirs.file_source(&db[4], &dir.join("games/gog/g.sh")).unwrap().xxh3sum.as_deref(), Some("ab"));
+        assert_eq!(dirs.missing(&db[4]), [dir.join("sources/gog/g.sh")]);
+        assert_eq!(dirs.file_source(&db[4], &dir.join("sources/gog/g.sh")).unwrap().xxh3sum.as_deref(), Some("ab"));
         assert_eq!(dirs.missing(&db[5]), [dir.join("files/h.zip")]);
 
         // what the Steam client installed is used, until there's a copy of our own
@@ -620,11 +619,11 @@ mod tests {
         assert!(dirs.missing(&db[0]).is_empty());
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("steam/140")));
         fs::create_dir_all(&own).unwrap();
-        fs::write(dir.join("games/steam/linux/140.incomplete"), "").unwrap();
+        fs::write(dir.join("sources/steam/linux/140.incomplete"), "").unwrap();
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("steam/140")));
         fs::remove_dir_all(dir.join("steam/140")).unwrap();
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
-        fs::remove_file(dir.join("games/steam/linux/140.incomplete")).unwrap();
+        fs::remove_file(dir.join("sources/steam/linux/140.incomplete")).unwrap();
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(own));
         fs::remove_dir_all(dir).unwrap();
     }
@@ -633,11 +632,11 @@ mod tests {
     fn keeps_steam_branches_apart() {
         let db = parse(&DB.replace("uri: \"steam://140\"", "uri: \"steam://140\"\n       branch: 1.10")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-branches", std::process::id()));
-        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), web: dir.join("web"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
         // neither the Steam client's copy nor our own of the current version is the branch
         fs::create_dir_all(dir.join("steam/140")).unwrap();
-        fs::create_dir_all(dir.join("games/steam/linux/140")).unwrap();
-        assert_eq!(dirs.missing(&db[0]), [dir.join("games/steam/linux/140@1.10")]);
+        fs::create_dir_all(dir.join("sources/steam/linux/140")).unwrap();
+        assert_eq!(dirs.missing(&db[0]), [dir.join("sources/steam/linux/140@1.10")]);
         assert_eq!(db[0].sources[1].name(), Some("140"));
         fs::remove_dir_all(dir).unwrap();
     }
@@ -662,10 +661,10 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-settings", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let home = std::env::home_dir().unwrap();
-        assert_eq!(SourceDirs::load(&dir, Path::new("/data")).unwrap().games, Path::new("/data/games"));
-        fs::write(dir.join("settings.yaml"), "games_dir: /big/games\nfiles_dir: ~/files\n").unwrap();
+        assert_eq!(SourceDirs::load(&dir, Path::new("/data")).unwrap().sources, Path::new("/data/sources"));
+        fs::write(dir.join("settings.yaml"), "sources_dir: /big/sources\nfiles_dir: ~/files\n").unwrap();
         let dirs = SourceDirs::load(&dir, Path::new("/data")).unwrap();
-        assert_eq!((dirs.games, dirs.files, dirs.heroic), ("/big/games".into(), home.join("files"), home.join("Games/Heroic")));
+        assert_eq!((dirs.sources, dirs.files, dirs.heroic), ("/big/sources".into(), home.join("files"), home.join("Games/Heroic")));
         fs::write(dir.join("settings.yaml"), "game_dir: /x").unwrap();
         assert!(SourceDirs::load(&dir, Path::new("/data")).is_err());
         fs::remove_dir_all(dir).unwrap();

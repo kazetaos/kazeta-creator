@@ -12,6 +12,9 @@ use crate::catalog::STORES;
 use crate::recipes::{ICON, Recipe, SourceDirs};
 use crate::store::incomplete;
 
+/// Where files from the web are, next to the stores' directories
+pub const WEB: &str = "web";
+
 /// What the names of unfinished downloads end with: files, and Steam's games
 pub const PART: &str = ".kazeta-part";
 const STEAM_PART: &str = ".part";
@@ -91,12 +94,12 @@ pub fn list(dirs: &SourceDirs, recipes: &[Recipe]) -> Vec<SourceFile> {
             name, path,
         });
     };
-    for dir in entries(&dirs.web) {
+    for dir in entries(&dirs.sources.join(WEB)) {
         entries(&dir).into_iter().for_each(|f| add(f, None, None));
     }
     // only where this program puts downloads: the user can have chosen a directory with other things in it
     for (store, _) in STORES {
-        let dir = dirs.games.join(store);
+        let dir = dirs.sources.join(store);
         if SourceDirs::has_files(store) {
             entries(&dir).into_iter().filter(|f| f.is_file()).for_each(|f| add(f, Some(store), None));
             continue;
@@ -156,23 +159,23 @@ mod tests {
 - {name: B, id: b, provider: gog, platform: linux, sources: [{uri: 'file://b.sh'}, {uri: 'https://x.org/lib.zip', xxh3sum: bb}, {uri: 'https://x.org/none.zip'}]}
 - {name: C, id: c, provider: epic, platform: windows, sources: [{uri: 'epic://C'}, {uri: 'https://y.org/lib.zip', xxh3sum: bb}]}
 ").unwrap();
-        let dirs = SourceDirs { games: dir.join("games"), files: dir.join("files"), steam: dir.join("s"), heroic: dir.join("h"), web: dir.join("web"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("s"), heroic: dir.join("h"), installers: None };
         let unchecked = dirs.web_file(&recipes[1].sources[2]).unwrap();
         let put = |path: &Path, size: usize| {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, vec![0; size]).unwrap();
         };
-        put(&dir.join("games/steam/linux/A@old/sub/data"), 100);
-        put(&dir.join("games/steam/windows/Z.part/data"), 90);
-        put(&dir.join("games/epic/windows/C/data"), 80);
-        put(&dir.join("games/epic/windows/C.incomplete"), 0);
-        put(&dir.join("games/gog/b.sh"), 70);
-        put(&dir.join("web/bb/lib.zip"), 60);
-        put(&dir.join("web/aa/a.ico.kazeta-part"), 50);
+        put(&dir.join("sources/steam/linux/A@old/sub/data"), 100);
+        put(&dir.join("sources/steam/windows/Z.part/data"), 90);
+        put(&dir.join("sources/epic/windows/C/data"), 80);
+        put(&dir.join("sources/epic/windows/C.incomplete"), 0);
+        put(&dir.join("sources/gog/b.sh"), 70);
+        put(&dir.join("sources/web/bb/lib.zip"), 60);
+        put(&dir.join("sources/web/aa/a.ico.kazeta-part"), 50);
         put(&unchecked, 40);
         // not this program's
-        put(&dir.join("games/humble/own.zip"), 10);
-        put(&dir.join("games/steam/note.txt"), 10);
+        put(&dir.join("sources/humble/own.zip"), 10);
+        put(&dir.join("sources/steam/note.txt"), 10);
         put(&dir.join("files/h.zip"), 10);
 
         let found = list(&dirs, &recipes);
@@ -186,8 +189,8 @@ mod tests {
             delete(f).unwrap();
         }
         assert!(list(&dirs, &recipes).is_empty());
-        assert!(entries(&dir.join("web")).is_empty() && entries(&dir.join("games/epic/windows")).is_empty());
-        assert!(dir.join("games/humble/own.zip").is_file() && dir.join("files/h.zip").is_file());
+        assert!(entries(&dir.join("sources/web")).is_empty() && entries(&dir.join("sources/epic/windows")).is_empty());
+        assert!(dir.join("sources/humble/own.zip").is_file() && dir.join("files/h.zip").is_file());
         fs::remove_dir_all(dir).unwrap();
     }
 }
