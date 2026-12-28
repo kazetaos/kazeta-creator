@@ -11498,9 +11498,11 @@
        destination: org.kazeta.icon.png
      # the game also reads the CD's data, from its installer copied as StarCraft.mpq
      - uri: "disc://INSTALL.EXE"
+       label: STARCRAFT
        xxh3sum: 950a3a14bdbddeb9
        type: blizzard-install
      - uri: "disc://INSTALL.EXE"
+       label: STARCRAFT
        xxh3sum: 950a3a14bdbddeb9
        type: plain
        destination: StarCraft.mpq
@@ -11527,9 +11529,11 @@
      # Brood War installs over StarCraft; the game also reads the CD's data, from its installer
      # copied as BroodWar.mpq
      - uri: "disc://INSTALL.EXE"
+       label: BROODWAR
        xxh3sum: 5abc0a6eb381cbeb
        type: blizzard-install
      - uri: "disc://INSTALL.EXE"
+       label: BROODWAR
        xxh3sum: 5abc0a6eb381cbeb
        type: plain
        destination: BroodWar.mpq
