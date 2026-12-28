@@ -167,7 +167,7 @@ mod tests {
 - {name: C, id: c, provider: epic, platform: windows, sources: [{uri: 'epic://C'}, {uri: 'https://y.org/lib.zip', xxh3sum: bb}]}
 - {name: D, id: d, provider: disc, platform: windows, sources: [{uri: 'disc://INSTALL.EXE'}]}
 ").unwrap();
-        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("s"), heroic: dir.join("h"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: vec![dir.join("files")], steam: dir.join("s"), heroic: dir.join("h"), installers: None };
         let unchecked = dirs.web_file(&recipes[1].sources[2]).unwrap();
         let put = |path: &Path, size: usize| {
             fs::create_dir_all(path.parent().unwrap()).unwrap();

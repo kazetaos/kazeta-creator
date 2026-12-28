@@ -478,7 +478,7 @@ mod tests {
     fn run(dir: &Path, yaml: &str, make: usize) -> State {
         let recipes = Arc::new(crate::recipes::parse(yaml).unwrap());
         let files = dir.join("files");
-        let dirs = SourceDirs { sources: dir.join("sources"), files: files.clone(), steam: files.clone(), heroic: files, installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: vec![files.clone()], steam: files.clone(), heroic: files, installers: None };
         let stores = Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") };
         let mut q = Queue::new(Context {
             places: places(dir), recipes: recipes.clone(), dirs, stores, legacy: false,

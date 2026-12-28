@@ -73,7 +73,8 @@ Other directories can be set in `~/.config/kazeta-creator/settings.yaml`:
 
 ```yaml
 sources_dir: /mnt/big/sources   # where files are downloaded to
-files_dir: ~/Downloads
+files_dirs:                      # where to look for files besides ~/Downloads
+  - /mnt/big/installers
 steam_dir: ~/.steam/steam/steamapps/common
 heroic_dir: ~/Games/Heroic
 ```

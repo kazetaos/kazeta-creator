@@ -43,7 +43,7 @@ An id can have the store and platform added when several recipes share it: celes
 
 Downloaded files are kept in ~/.local/share/kazeta-creator/sources. Files in ~/Downloads and games installed by
 Steam and Heroic are used too, but not changed. ~/.config/kazeta-creator/settings.yaml can set other
-directories: sources_dir, files_dir, steam_dir and heroic_dir.
+directories: sources_dir, steam_dir and heroic_dir, and files_dirs, a list of places to look in besides ~/Downloads.
 ";
 
 const NOT_FOUND: &str = "contentdb.yaml wasn't found. Start this program from a copy of the kazeta-creator repository, or set \

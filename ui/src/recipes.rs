@@ -394,7 +394,7 @@ pub struct SourceDirs {
     /// (a store can have one directory name for a game's versions for both platforms)
     pub sources: PathBuf,
     /// Where files to get by hand are looked for
-    pub files: PathBuf,
+    pub files: Vec<PathBuf>,
     /// Games installed by the Steam client
     pub steam: PathBuf,
     /// Games installed by Heroic
@@ -408,7 +408,8 @@ pub struct SourceDirs {
 #[serde(default, deny_unknown_fields)]
 struct Settings {
     sources_dir: Option<PathBuf>,
-    files_dir: Option<PathBuf>,
+    /// Besides ~/Downloads
+    files_dirs: List,
     steam_dir: Option<PathBuf>,
     heroic_dir: Option<PathBuf>,
 }
@@ -424,11 +425,11 @@ impl SourceDirs {
         };
         let home = std::env::home_dir().unwrap_or_default();
         // relative ones, and those starting with ~, are in the home directory
-        let dir = |set: Option<PathBuf>, default: PathBuf| set
-            .map_or(default, |d| home.join(d.strip_prefix("~").map(Path::to_path_buf).unwrap_or(d)));
+        let at_home = |d: &Path| home.join(d.strip_prefix("~").unwrap_or(d));
+        let dir = |set: Option<PathBuf>, default: PathBuf| set.map_or(default, |d| at_home(&d));
         Ok(SourceDirs {
             sources: dir(settings.sources_dir, data.join("sources")),
-            files: dir(settings.files_dir, home.join("Downloads")),
+            files: std::iter::once(home.join("Downloads")).chain(settings.files_dirs.iter().map(|d| at_home(Path::new(d)))).collect(),
             steam: dir(settings.steam_dir, home.join(".steam/steam/steamapps/common")),
             heroic: dir(settings.heroic_dir, home.join("Games/Heroic")),
             installers: None,
@@ -457,13 +458,16 @@ impl SourceDirs {
         }
         let own = self.own(recipe, source)?;
         let elsewhere = match scheme {
-            "file" => &self.files,
-            "steam" => &self.steam,
-            // (an image made earlier)
-            "disc-image" => &self.files,
+            // (an image can have been made earlier)
+            "file" | "disc-image" => {
+                let mut places = self.files.iter().map(|d| d.join(&name));
+                let first = places.next()?;
+                if is_complete(&first) { first } else { places.find(|p| is_complete(p)).unwrap_or(first) }
+            }
+            "steam" => self.steam.join(&name),
             "disc" => return Some(own),
-            _ => &self.heroic,
-        }.join(&name);
+            _ => self.heroic.join(&name),
+        };
         let downloadable = scheme != "file" || SourceDirs::has_files(&recipe.provider);
         Some(if is_complete(&own) || (downloadable && !is_complete(&elsewhere)) { own } else { elsewhere })
     }
@@ -620,7 +624,7 @@ mod tests {
  - {name: H, id: h, provider: humble, platform: linux, sources: [{uri: 'file://h.zip'}]}
 ")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-sources", std::process::id()));
-        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: vec![dir.join("files")], steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
         let own = dir.join("sources/steam/linux/140");
         // downloads go in the directory of their own; other files are for the user to get
         assert_eq!(dirs.missing(&db[0]), std::slice::from_ref(&own));
@@ -648,7 +652,7 @@ mod tests {
 - {name: S, id: s, provider: disc, platform: windows, sources: [{uri: 'disc://DATA/INSTALL.EXE'}, {uri: 'disc-image://s.iso'}, {uri: 'file://key.txt'}]}
 ").unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-on-disc", std::process::id()));
-        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: vec![dir.join("files")], steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
         let missing = dirs.missing(&db[0]);
         assert_eq!(missing, [dir.join("sources/disc/s/INSTALL.EXE"), dir.join("sources/disc/s.iso"), dir.join("files/key.txt")]);
         assert_eq!(missing.iter().map(|m| dirs.disc_source(&db[0], m).is_some()).collect::<Vec<_>>(), [true, true, false]);
@@ -656,6 +660,10 @@ mod tests {
         fs::create_dir_all(dir.join("files")).unwrap();
         fs::write(dir.join("files/s.iso"), "").unwrap();
         assert_eq!(dirs.path(&db[0], &db[0].sources[1]), Some(dir.join("files/s.iso")));
+        // the first directory that has a file, else the first one
+        let more = SourceDirs { files: vec![dir.join("downloads"), dir.join("files")], ..dirs };
+        assert_eq!(more.path(&db[0], &db[0].sources[1]), Some(dir.join("files/s.iso")));
+        assert_eq!(more.path(&db[0], &db[0].sources[2]), Some(dir.join("downloads/key.txt")));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -663,7 +671,7 @@ mod tests {
     fn keeps_steam_branches_apart() {
         let db = parse(&DB.replace("uri: \"steam://140\"", "uri: \"steam://140\"\n       branch: 1.10")).unwrap();
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-branches", std::process::id()));
-        let dirs = SourceDirs { sources: dir.join("sources"), files: dir.join("files"), steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
+        let dirs = SourceDirs { sources: dir.join("sources"), files: vec![dir.join("files")], steam: dir.join("steam"), heroic: dir.join("heroic"), installers: None };
         // neither the Steam client's copy nor our own of the current version is the branch
         fs::create_dir_all(dir.join("steam/140")).unwrap();
         fs::create_dir_all(dir.join("sources/steam/linux/140")).unwrap();
@@ -693,9 +701,10 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let home = std::env::home_dir().unwrap();
         assert_eq!(SourceDirs::load(&dir, Path::new("/data")).unwrap().sources, Path::new("/data/sources"));
-        fs::write(dir.join("settings.yaml"), "sources_dir: /big/sources\nfiles_dir: ~/files\n").unwrap();
+        fs::write(dir.join("settings.yaml"), "sources_dir: /big/sources\nfiles_dirs: [~/files, /big/files]\n").unwrap();
         let dirs = SourceDirs::load(&dir, Path::new("/data")).unwrap();
-        assert_eq!((dirs.sources, dirs.files, dirs.heroic), ("/big/sources".into(), home.join("files"), home.join("Games/Heroic")));
+        assert_eq!((dirs.sources, dirs.files, dirs.heroic),
+            ("/big/sources".into(), vec![home.join("Downloads"), home.join("files"), "/big/files".into()], home.join("Games/Heroic")));
         fs::write(dir.join("settings.yaml"), "game_dir: /x").unwrap();
         assert!(SourceDirs::load(&dir, Path::new("/data")).is_err());
         fs::remove_dir_all(dir).unwrap();
