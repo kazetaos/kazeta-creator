@@ -3339,6 +3339,63 @@
          - '*.debug'
          - '*/ScreenSelector.so'
 
+ - name: "GRID"
+   id: grid
+   xxh3sum: 7c560b430b3b5c21
+   provider: gog
+   platform: windows
+   exec: GRID.exe
+   runtime: windows
+   patches:
+     GRID.exe:
+       # keep the 256x256 "InitialLoading" splash window hidden: gamescope scales it up, so it shows as gray
+       # squares before the first video (as in DiRT 2). The exe is packed with UPX, so the code can only be
+       # changed once it's unpacked: the unpacker's last jump goes to code added in the empty space after it
+       - 0x3a9075 e9d02e95ff e986000000 # jmp 0xbfab4a (the game's start) -> jmp 0x12a7d00
+       # mov byte [0x5b6efc], 0x80 (created without WS_VISIBLE); mov byte [0x5b6f28], 0 (ShowWindow:
+       # SW_SHOW -> SW_HIDE); jmp 0xbfab4a
+       - 0x3a9100 00000000000000000000000000000000000000 c605fc6e5b0080c605286f5b0000e9372e95ff
+     # the title screen's text (pressstart) asks for the Enter key: use the string of press_start_screen_title
+     language/language_eng.lng:
+       - 0x754c 00013aab 0000061d # "Please Press ENTER" -> "Press Start"
+     language/language_use.lng:
+       - 0xc91c 00013a1a 0000061b # "Please Press ENTER" -> "Press Start"
+     language/language_fre.lng:
+       - 0x867c 00019bdf 0000072e # "Veuillez appuyer sur ENTRÉE" -> "Appuyez sur Start"
+     language/language_ger.lng:
+       - 0x867c 000198af 00000693 # "Bitte ENTER drücken" -> "Drucke Start"
+     language/language_ita.lng:
+       - 0x867c 0001958a 000006ea # "Premere ENTER" -> "Premere Start"
+     language/language_spa.lng:
+       - 0x867c 00019988 00000731 # "Pulsa INTRO." -> "Pulsa START"
+   sources:
+     - uri: "https://cdn2.steamgriddb.com/icon/1a423f7c07a179ec243e82b0c017a034.png"
+       xxh3sum: c58664d5a0e6f118
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_race_driver_grid_2.0.0.6-1.bin"
+       xxh3sum: cd52685eb58372d6
+       process: false
+     - uri: "file://setup_race_driver_grid_2.0.0.6-2.bin"
+       xxh3sum: 26289ad69ffa44ff
+       process: false
+     - uri: "file://setup_race_driver_grid_2.0.0.6-3.bin"
+       xxh3sum: 0feb30239e4dd4b6
+       process: false
+     - uri: "file://setup_race_driver_grid_2.0.0.6-4.bin"
+       xxh3sum: 2588b302859ae82b
+       process: false
+     - uri: "file://setup_race_driver_grid_2.0.0.6.exe"
+       xxh3sum: b9857e6b31016574
+       include: app/*
+       exclude:
+         - app/FirewallInstallHelper.dll
+         - app/GameuxInstallHelper.dll
+         - app/goggame.dll
+         - app/gfw_high.ico
+         - app/Support.ico
+         - "app/Language Setup.exe"
+         - app/Manuals
+
  - name: "Grow Home"
    id: grow-home
    xxh3sum: d376dd86d9855b7f
