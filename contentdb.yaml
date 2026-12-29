@@ -2650,9 +2650,19 @@
    id: dirt-2
    provider: steam
    platform: windows
-   xxh3sum: d4b67c77e8d3d77f
+   xxh3sum: 0aecabcc0e65e684
    exec: dirt2.exe
    runtime: windows
+   patches:
+     dirt2_game.exe:
+       # keep the 256x256 "InitialLoading" splash window hidden: gamescope scales it up, so it showed as
+       # gray squares before the first video
+       - 0x28865c 90 80 # created without WS_VISIBLE
+       - 0x288688 05 00 # ShowWindow: SW_SHOW -> SW_HIDE
+     frontend/fePersistentDatabase.pssg:
+       # move the Games for Windows LIVE prompt (osd_live), in the menu's top right corner, off the screen:
+       # its y position -0.56 -> -100
+       - 0x143cf4 bf0f9658 c2c80000
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/12840/4fd0dc55f116ea2c8bc79c794b7bfe0e0a4fdff1.ico"
        xxh3sum: 6f404cb031cfe8a9
@@ -2664,10 +2674,6 @@
        xxh3sum: 3d6e86ca448f0091
        include: dinput8.dll
        destination: xlive.dll # the loader picks its role from its filename; as xlive.dll it replaces GFWL
-     - uri: "https://github.com/kcat/openal-soft/releases/download/1.25.2/openal-soft-1.25.2-bin.zip"
-       xxh3sum: cc3d82399d44f752
-       include: openal-soft-1.25.2-bin/bin/Win32/soft_oal.dll
-       destination: OpenAL32.dll
 
  - name: "Disco Elysium"
    id: disco-elysium
