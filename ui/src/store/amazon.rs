@@ -92,7 +92,7 @@ pub fn library(stores: &Stores, recipes: &[&Recipe]) -> Result<Vec<LibraryGame>,
         }
     }
     Ok(games.into_iter().map(|(key, title)| LibraryGame {
-        title, platforms: vec!["windows".into()], recipes: used.remove(&key).unwrap_or_default(), key,
+        title, platforms: vec!["windows".into()], recipes: used.remove(&key).unwrap_or_default(), folder: None, key,
     }).collect())
 }
 

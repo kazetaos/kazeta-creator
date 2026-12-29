@@ -15,6 +15,7 @@ use crate::command::{Task, find_creator_dir};
 use crate::contents::{self, Kind};
 use crate::host::VERSION;
 use crate::jobs::{Action, BUILD, Context, State, builder};
+use crate::local;
 use crate::places::{Places, config_dir, data_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
 use crate::sources::DISC;
@@ -37,7 +38,8 @@ Usage: kazeta-creator [command]
   library [store...]            List the games you own
       --new                       Only those without a recipe
       --json
-  files <id or file>            List the files in a package that was built, or in any package or runtime, with their sizes
+  files <id or file>            List the files in a package that was built, or in any package, runtime,
+                                installer or archive, with their sizes
   media [--json]                List the packages on your SD cards and other drives, as far as known
   login <store> [answer]        Sign in to a store: gog, itch, epic, amazon, or steam with your user name
   status [--json]               Show which stores you're signed in to
@@ -132,11 +134,21 @@ fn latest_recipes(creator: &Path) -> Result<Vec<Recipe>, String> {
     if let Err(e) = recipes::update(creator) {
         eprintln!("WARNING: {e}");
     }
-    recipes::load(creator)
+    load_recipes(creator)
 }
 
-/// The recipe an id stands for, `id[:store[:platform]]`. `any`: which of several to choose if it's only one
+fn load_recipes(creator: &Path) -> Result<Vec<Recipe>, String> {
+    let loaded = recipes::load(creator, &local::dir())?;
+    loaded.problems.iter().for_each(|p| eprintln!("WARNING: {p}"));
+    Ok(loaded.recipes)
+}
+
+/// The recipe an id stands for, `id[:store[:platform[:local]]]`. `any`: which of several to choose if it's only one
 fn find<'a>(id: &str, recipes: &'a [Recipe], prefer: impl Fn(&Recipe) -> bool) -> Result<&'a Recipe, String> {
+    // (without `:local`, a full id is also the start of the one of the user's own recipe)
+    if let Some(recipe) = recipes.iter().find(|r| r.full_id() == id) {
+        return Ok(recipe);
+    }
     let parts: Vec<&str> = id.split(':').collect();
     let mut found: Vec<&Recipe> = recipes.iter()
         .filter(|r| r.id == parts[0] && parts.get(1).is_none_or(|p| r.provider == *p) && parts.get(2).is_none_or(|p| r.platform == *p) && parts.len() <= 3)
@@ -235,7 +247,7 @@ fn build_one(args: &[String]) -> Result<bool, String> {
     let [id, outcome] = &args.rest[..] else { return Err(usage()) };
     system::catch_interrupts();
     let creator = std::env::current_dir().map_err(|e| e.to_string())?;
-    let recipes = recipes::load(&creator)?;
+    let recipes = load_recipes(&creator)?;
     let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
     let places = Places { output: absolute(args.values.get("--output"))?, ..Places::new(creator) };
     let owned: Vec<(String, String)> = args.values.get("--owned").map_or(Ok(Vec::new()), |o| serde_json::from_str(o)).map_err(|e| e.to_string())?;
@@ -314,7 +326,7 @@ fn files(args: &[String]) -> Result<bool, String> {
     let [cart] = &args.rest[..] else { return Err(usage()) };
     let is_file = Path::new(cart).is_file() || [".kzp", ".kzr"].iter().any(|e| cart.ends_with(e));
     let image = if is_file { cart.into() } else { made_cart(cart)? };
-    let entries = contents::read(&image)?;
+    let entries = contents::list(&image)?;
     end_with_the_pipe();
     if !is_file {
         println!("{}", image.display());
@@ -444,6 +456,11 @@ mod tests {
 - {name: B, id: b, provider: steam, platform: windows}
 - {name: R, id: r-1.0, kind: runtime}
 ").unwrap();
+        let own = Recipe { local: Some("b.yaml".into()), ..db[2].clone() };
+        let both = [db[2].clone(), own];
+        let g = |id: &str| find(id, &both, |_| false).map(Recipe::full_id);
+        assert_eq!((g("b:steam:windows").unwrap(), g("b:steam:windows:local").unwrap()), ("b:steam:windows".into(), "b:steam:windows:local".into()));
+        assert!(g("b").unwrap_err().contains("b:steam:windows:local"));
         let f = |id: &str| find(id, &db, |_| false).map(Recipe::full_id);
         assert_eq!(f("b").unwrap(), "b:steam:windows");
         assert_eq!(f("a:gog").unwrap(), "a:gog:linux");

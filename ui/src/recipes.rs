@@ -1,4 +1,4 @@
-//! The recipes of contentdb.yaml, and where the games' files they need are.
+//! The recipes of contentdb.yaml and the user's own, and where the games' files they need are.
 
 use std::fmt;
 use std::fs;
@@ -9,7 +9,9 @@ use std::time::Duration;
 use serde::Deserialize;
 use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
+use crate::build::is_safe_id;
 use crate::host::{VERSION, packaged_recipes};
+use crate::local;
 use crate::places::cache_dir;
 use crate::sources::WEB;
 use crate::store::incomplete;
@@ -226,6 +228,8 @@ pub struct Recipe {
     pub free_dlc: Vec<String>,
     /// DLC made for each game with DLC to unlock (see `personal_dlc`), not a recipe of contentdb.yaml
     pub personal: bool,
+    /// The file of one of the user's own recipes, None for those of contentdb.yaml
+    pub local: Option<PathBuf>,
     pub timestamp: Option<String>,
     pub ini: Pairs<Pairs<Pairs<String>>>,
     pub patches: Pairs<Vec<String>>,
@@ -237,9 +241,18 @@ pub struct Recipe {
 }
 
 impl Recipe {
-    /// The id as the command line takes it, unambiguous between stores and platforms
+    /// The id as the command line takes it, unambiguous between stores and platforms, and between the user's
+    /// own recipes and the others
     pub fn full_id(&self) -> String {
-        if self.is_runtime { self.id.clone() } else { format!("{}:{}:{}", self.id, self.provider, self.platform) }
+        if self.is_runtime {
+            return self.id.clone();
+        }
+        format!("{}:{}:{}{}", self.id, self.provider, self.platform, if self.local.is_some() { ":local" } else { "" })
+    }
+
+    /// Whether what starts the game is still to be written
+    pub fn lacks_exec(&self) -> bool {
+        self.exec.is_none() && self.extends.is_none() && !self.is_runtime
     }
 
     /// Whether each user makes a different cart, so there's no hash to verify it with
@@ -316,23 +329,82 @@ fn update_from(url: &str, file: &Path) -> Result<(), String> {
     result.map_err(|e| format!("{}: {e}", file.display()))
 }
 
-pub fn load(creator: &Path) -> Result<Vec<Recipe>, String> {
+pub struct Loaded {
+    pub recipes: Vec<Recipe>,
+    /// Why files of the user's own recipes can't be used
+    pub problems: Vec<String>,
+}
+
+/// The recipes, and the user's own in the directory `own`. A mistake in one of those files only leaves that
+/// file out
+pub fn load(creator: &Path, own: &Path) -> Result<Loaded, String> {
     let read = |path: &Path| {
         let text = fs::read_to_string(path).map_err(|e| format!("{}: {}", path.display(), e))?;
-        parse(&text).map_err(|e| format!("{}: {}", path.display(), e))
+        parse_raw(&text).map_err(|e| format!("{}: {}", path.display(), e))
     };
-    match packaged(creator) {
+    let raw = match packaged(creator) {
         Some(packaged) => read(&downloaded()).or_else(|_| read(&packaged)),
         None => read(&creator.join("contentdb.yaml")),
+    }?;
+    let mut recipes = with_bases(&raw, &[]);
+    let mut problems = Vec::new();
+    for file in local::files(own) {
+        match read(&file).and_then(|own| own_recipes(&file, &own, &raw, &recipes).map_err(|e| format!("{}: {e}", file.display()))) {
+            Ok(own) => recipes.extend(own),
+            Err(e) => problems.push(e),
+        }
     }
+    Ok(Loaded { recipes: with_personal_dlc(recipes), problems })
+}
+
+/// The recipes of one of the user's files. `known`: those there are already
+fn own_recipes(file: &Path, own: &[RawRecipe], others: &[RawRecipe], known: &[Recipe]) -> Result<Vec<Recipe>, String> {
+    let mut out: Vec<Recipe> = Vec::new();
+    for (raw, mut recipe) in own.iter().zip(with_bases(own, others)) {
+        recipe.local = Some(file.into());
+        let (id, name) = (&recipe.id, &recipe.name);
+        // ids name files and directories
+        if !is_safe_id(id, if recipe.is_runtime { "._" } else { "" }) {
+            return Err(format!("the id of {name} may only have lower case letters, digits and -"));
+        }
+        if let Some(base) = raw.base.as_ref().filter(|b| !own.iter().chain(others).any(|o| o.id == **b && !std::ptr::eq(o, raw))) {
+            return Err(format!("the base of {name}, {base}, isn't the id of another recipe"));
+        }
+        if !recipe.is_runtime {
+            if !is_safe_id(&recipe.provider, "") {
+                return Err(format!("{name} needs a provider, such as steam, gog, epic, amazon or itch"));
+            }
+            if !["windows", "linux"].contains(&recipe.platform.as_str()) {
+                return Err(format!("{name} needs a platform, windows or linux"));
+            }
+        }
+        if known.iter().chain(&out).any(|r| r.full_id() == recipe.full_id()) {
+            return Err(format!("there's already a recipe {}", recipe.full_id()));
+        }
+        out.push(recipe);
+    }
+    Ok(out)
 }
 
 pub fn parse(text: &str) -> Result<Vec<Recipe>, String> {
-    let raw: Vec<RawRecipe> = serde_yaml_ng::from_str(text).map_err(|e| e.to_string())?;
-    let mut all: Vec<Recipe> = raw.iter().map(|r| with_base(r, &raw, 0)).collect();
+    Ok(with_personal_dlc(with_bases(&parse_raw(text)?, &[])))
+}
+
+fn parse_raw(text: &str) -> Result<Vec<RawRecipe>, String> {
+    // (a file with only comments has none)
+    Ok(serde_yaml_ng::from_str::<Option<_>>(text).map_err(|e| e.to_string())?.unwrap_or_default())
+}
+
+/// The recipes with their `base`, which can also be one of `others`
+fn with_bases(raw: &[RawRecipe], others: &[RawRecipe]) -> Vec<Recipe> {
+    let all: Vec<&RawRecipe> = raw.iter().chain(others).collect();
+    raw.iter().map(|r| with_base(r, &all, 0)).collect()
+}
+
+fn with_personal_dlc(mut all: Vec<Recipe>) -> Vec<Recipe> {
     let personal: Vec<Recipe> = all.iter().filter_map(|r| personal_dlc(r, &all)).collect();
     all.extend(personal);
-    Ok(all)
+    all
 }
 
 /// The DLC that unlocks what the user owns of a game's DLC. It isn't in the game's own cart, which is the
@@ -359,15 +431,16 @@ fn personal_dlc(game: &Recipe, all: &[Recipe]) -> Option<Recipe> {
         extends: Some(game.full_id()),
         steam_dlc,
         personal: true,
+        local: game.local.clone(),
         ..Recipe::default()
     })
 }
 
 /// Applies `base`: the recipe's own keys replace the base's, its sources
 /// come after the base's
-fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
+fn with_base(r: &RawRecipe, all: &[&RawRecipe], depth: usize) -> Recipe {
     let base = r.base.as_ref().filter(|_| depth < 8)
-        .and_then(|id| all.iter().find(|b| b.id == *id))
+        .and_then(|id| all.iter().find(|b| b.id == *id && !std::ptr::eq(**b, r)))
         .map(|b| with_base(b, all, depth + 1));
     let b = base.as_ref();
     let mut sources = b.map(|b| b.sources.clone()).unwrap_or_default();
@@ -399,6 +472,7 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
         steam_dlc: r.steam_dlc.as_ref().map(|l| l.to_vec()).or_else(|| b.map(|b| b.steam_dlc.clone())).unwrap_or_default(),
         free_dlc: r.free_dlc.as_ref().map(|l| l.to_vec()).or_else(|| b.map(|b| b.free_dlc.clone())).unwrap_or_default(),
         personal: false,
+        local: None,
         timestamp: key!(timestamp),
         ini: key!(ini or default),
         patches: key!(patches or default),
@@ -408,16 +482,21 @@ fn with_base(r: &RawRecipe, all: &[RawRecipe], depth: usize) -> Recipe {
     }
 }
 
-/// The game a DLC recipe extends (`id[:provider[:platform]]`)
+/// The game a DLC recipe extends (`id[:provider[:platform[:local]]]`). Only the user's own DLC can extend a
+/// game of the user's own, which it prefers: such a game doesn't get in the way of other DLC
 pub fn base_game<'a>(dlc: &Recipe, all: &'a [Recipe]) -> Option<&'a Recipe> {
     let mut parts = dlc.extends.as_deref()?.split(':');
-    let (id, provider, platform) = (parts.next()?, parts.next(), parts.next());
+    let (id, provider, platform, local) = (parts.next()?, parts.next(), parts.next(), parts.next());
     let mut found: Vec<&Recipe> = all.iter()
         .filter(|r| r.id == id && !r.is_runtime && r.extends.is_none())
         .filter(|r| provider.is_none_or(|p| r.provider == p) && platform.is_none_or(|p| r.platform == p))
+        .filter(|r| if r.local.is_some() { dlc.local.is_some() } else { local.is_none() })
         .collect();
     if found.len() > 1 {
         found.retain(|r| r.provider == dlc.provider && r.platform == dlc.platform);
+    }
+    if found.len() > 1 && found.iter().any(|r| r.local.is_some()) {
+        found.retain(|r| r.local.is_some());
     }
     if found.len() == 1 { found.pop() } else { None }
 }
@@ -774,8 +853,45 @@ mod tests {
     }
 
     #[test]
+    fn adds_the_users_recipes() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-own", std::process::id()));
+        let own = dir.join("recipes");
+        fs::create_dir_all(&own).unwrap();
+        fs::write(dir.join("contentdb.yaml"), "
+- {name: G, id: g, provider: gog, platform: linux, exec: a, steam_dlc: [1]}
+- {name: D, id: d, provider: gog, platform: linux, extends: g}
+- {name: R, id: r-1.0, kind: runtime}
+").unwrap();
+        for (file, text) in [
+            // the same game, based on the other recipe
+            ("a.yaml", "- {name: G, id: g, base: g, provider: gog, platform: linux, exec: b}\n- {name: E, id: e, provider: gog, platform: linux, extends: g}"),
+            ("b.yaml", "# nothing yet\n"),
+            ("c.yaml", "- {name: C"),
+            ("d.yaml", "- {name: X, id: ../x, provider: gog, platform: linux}"),
+            ("e.yaml", "- {name: N, id: n, provider: gog}"),
+            ("f.yaml", "- {name: E, id: e, provider: gog, platform: linux}"),
+            ("g.yaml", "- {name: R, id: r-1.0, kind: runtime}"),
+            ("h.yaml", "- {name: B, id: b, base: b}"),
+            ("notes.txt", "x"),
+        ] {
+            fs::write(own.join(file), text).unwrap();
+        }
+        let Loaded { recipes: db, problems } = load(&dir, &own).unwrap();
+        let ids: Vec<String> = db.iter().map(Recipe::full_id).collect();
+        assert_eq!(ids, ["g:gog:linux", "d:gog:linux", "r-1.0", "g:gog:linux:local", "e:gog:linux:local", "zz-g-dlc:gog:linux", "zz-g-dlc:gog:linux:local"]);
+        assert_eq!((db[3].exec.as_deref(), db[3].steam_dlc.len(), db[3].local.clone()), (Some("b"), 1, Some(own.join("a.yaml"))));
+        let base = |i: usize| base_game(&db[i], &db).unwrap().full_id();
+        assert_eq!((base(1), base(4), base(5), base(6)), (ids[0].clone(), ids[3].clone(), ids[0].clone(), ids[3].clone()));
+        assert_eq!(problems.len(), 6);
+        for (problem, (file, why)) in problems.iter().zip([("c", ""), ("d", "may only have"), ("e", "a platform"), ("f", "already"), ("g", "already"), ("h", "another recipe")]) {
+            assert!(problem.contains(&format!("{file}.yaml: ")) && problem.contains(why), "{problem}");
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn reads_the_real_database() {
-        let db = load(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."))).unwrap();
+        let db = load(Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/..")), Path::new("/nonexistent")).unwrap().recipes;
         assert!(db.len() > 500);
         assert!(db.iter().all(|r| r.is_runtime || (!r.provider.is_empty() && !r.platform.is_empty())));
         assert!(db.iter().filter(|r| r.extends.is_some()).all(|r| base_game(r, &db).is_some()));

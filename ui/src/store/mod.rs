@@ -104,6 +104,18 @@ impl Stores {
         }
     }
 
+    /// The names of the files a game is installed from, for a new recipe. `key` is the library's. Only for the
+    /// stores with such files (see `SourceDirs::has_files`)
+    pub fn installers(&self, store: &str, key: &str, platform: &str) -> Result<Vec<String>, String> {
+        let _store = store_lock(store);
+        let names = match store {
+            "gog" => gog::Gog::new(self)?.installers(key, platform)?,
+            "itch" => itch::Itch::new(self)?.upload(key, platform)?.into_iter().collect(),
+            _ => return Err(format!("{} has no files to download", store_title(store))),
+        };
+        if names.is_empty() { Err(format!("it has none for {}", crate::catalog::platform_title(platform))) } else { Ok(names) }
+    }
+
     /// Which of this DLC the Steam account owns, with its names
     pub fn owned_dlc(&self, ids: &[String]) -> Result<Vec<(String, String)>, String> {
         let _store = store_lock("steam");

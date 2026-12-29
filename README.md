@@ -2,7 +2,7 @@
 
 Kazeta Creator is an application, with a window and a command line, that builds known good packages for Kazeta: a game in a single self-contained `.kzp` file. Written to an SD card or another drive, a package makes a Kazeta cart. It can source data from Steam game directories, or from files downloaded from Itch, Humble, GOG, and elsewhere.
 
-Kazeta Creator cannot build packages for arbitrary games. Each game must have its details specified in the `contentdb.yaml` file.
+Kazeta Creator cannot build packages for arbitrary games. Each game needs a recipe: those that come with it are in the `contentdb.yaml` file, and you can [create your own](#create-a-recipe).
 
 The goal of this software is to allow the Kazeta community to share packages without resorting to copyright infringement. The community can safely share recipes for building the packages instead.
 
@@ -41,8 +41,9 @@ The AppImage can also be used instead: started in a copy of the repository, or w
 Run the AppImage, or `./kazeta-creator` from this directory, which builds the program first when needed. It opens the window. With it you can:
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those (`Has recipe`)
+ - create recipes of your own for games without one (`Create recipe` in a game's details), and list only those (`Custom recipe`)
  - download a game's files and build its package; one that differs from the recipe's tested package, or whose recipe has no hash, is marked as not verified
- - play a package on this computer, if Kazeta is installed (`Play` in a game's details)
+ - play a package on this computer, if Kazeta is installed (`Play` in the `Packages` tab)
  - delete packages it built (`Packages` lists them), and the files downloaded to build them (`Files`)
  - copy packages to SD cards and other drives (with the runtime they need; in the top level, or in `kazeta/content` and `kazeta/runtimes` if the drive has a `kazeta/content` directory), or flash a package over a whole drive (only games that don't need a runtime, and no DLC)
  - list what was written to which card or drive (`Drives`), and which of those packages are outdated. Drives are known by their UUID, and `Check a drive…` adds those written before
@@ -58,9 +59,10 @@ With arguments, it does the same on the command line (`./kazeta-creator --help` 
 ./kazeta-creator build -o . balatro         # put the package in this directory
 ./kazeta-creator download sea-of-stars      # only download the files
 ./kazeta-creator files balatro              # list the files in a package that was built
+./kazeta-creator files setup_game.exe       # or in an installer or archive
 ```
 
-An id is `<game>:<store>:<platform>`. The store and platform can be left out if only one recipe has the id.
+An id is `<game>:<store>:<platform>`. The store and platform can be left out if only one recipe has the id. Recipes of your own end with `:local`.
 
 Packages are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `~/.local/share/kazeta/runtimes`. Packages and runtimes in this directory are found as well.
 
@@ -81,6 +83,58 @@ heroic_dir: ~/Games/Heroic
 ```
 
 
+### Create a recipe
+A recipe tells where a game's files come from and how to start it. Your own recipes are files in `~/.config/kazeta-creator/recipes`, and are used in addition to those in `contentdb.yaml`.
+
+1. Select a game without a recipe in the window and click `Create recipe`. This writes a file with what's known of the game, and opens it in your text editor.
+2. For GOG and itch.io, check `uri`: it has the name of the file to download. If the store offers several, such as other languages or versions, one was chosen. If the store couldn't be asked, it's a placeholder such as `placeholder-installer.exe`. `Fetch files` fails with a wrong name, and tells which files there are.
+3. Get the game's files, with `Fetch files`, and look for the program that starts the game. `Show files` shows them in your file manager. For installers and archives, `Installer contents…` or `Archive contents…` lists what's in them.
+4. Fill in `exec`, save the file and go back to the window, which reads it again. A mistake in the file is shown at the top. `Delete recipe…` deletes the file, and if you want, what was downloaded for it and the packages built with it.
+5. Build the package and play it. Without a hash in the recipe, it's shown as not verified.
+
+This is a complete recipe:
+
+```yaml
+ - name: "My Game"
+   id: my-game
+   provider: steam
+   platform: windows
+   runtime: windows
+   exec: '"My Game.exe" -fullscreen'
+   sources:
+     - uri: "https://example.com/my-game.ico"
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://My Game"
+       exclude:
+         - _CommonRedist
+         - "*.pdb"
+```
+
+ - `id`: only lower case letters, digits and `-`. Kazeta names the game's save data by it, so don't change it later
+ - `provider`: the store, such as `steam`, `gog`, `epic`, `amazon`, `itch` or `humble`
+ - `platform`: `windows` or `linux`, for the version of the game to use
+ - `runtime`: `windows` for Windows games, `none` for Linux games
+ - `exec`: the command that starts the game, from the top directory of its files. Names with spaces need quotes of their own, as above
+ - `path`: the directory to start it in, if it isn't the top one
+ - `env`: environment variables, such as `{LD_LIBRARY_PATH: lib}`
+ - `steam_app_id`: writes the game's Steam id to `steam_appid.txt`, which some games need to start without Steam
+ - `post`: a shell script that changes the files before the package is made
+ - `xxh3sum`: the start of the package's hash is in its name, and the window shows all of it. Add it once the game works, to tell whether a later build is the same
+
+Each of the `sources` adds files:
+ - `uri`: `steam://`, `epic://` or `amazon://` with the name of the game's directory; `file://` with the name of a file that's downloaded from GOG or itch.io, or that you put in `Downloads`; or a web address
+ - `xxh3sum`: the hash of a file, to notice when it's another version
+ - `include`, `exclude`: which files to take, all without them. For an icon (`.ico`), `include` is the number of the image in it
+ - `destination`: where to put them: a directory if it ends with `/`, else the file's new name
+
+`base: <id>` starts from another recipe, for example to change one in `contentdb.yaml`: only what differs has to be written, and `sources` are added to its own. There are many examples of all of this in [`contentdb.yaml`](contentdb.yaml).
+
+Games that need a store's program to run, or have other copy protection, can't be made into packages. A recipe's `post` runs commands on your computer, so read recipes from others before you use them.
+
+If your recipe works, share it: open a pull request that adds it to `contentdb.yaml`, or an [issue](https://github.com/kazetaos/kazeta-creator/issues) with the file.
+
+
 ### Create a DLC package
 DLC is built the same way, with `./kazeta-creator build <dlc id>`. It goes on top of its base game's package, which is built first if it isn't there (this mounts the base game, so the system asks for your password). Put the DLC package on the same media as the base game, or any other inserted media, and Kazeta plays the two together.
 
@@ -94,7 +148,7 @@ Packages are built reproducibly across machines since commit d300ea5, which chan
 
 
 ## Future work
- - Documenting the package definition format
+ - Documenting all of the recipe format
  - Add the ability to burn packages to CD/DVDs
  - Create a static webpage to list details of all available packages on the Kazeta website
  - Add support for running Kazeta Creator on Windows (the program already compiles for it) for those that do not use Linux

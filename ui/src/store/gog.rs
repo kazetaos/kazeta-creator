@@ -109,6 +109,7 @@ impl Gog {
             platforms: p["worksOn"].as_object().into_iter().flatten()
                 .filter(|(_, on)| on.as_bool() == Some(true)).map(|(os, _)| os.to_lowercase()).collect(),
             recipes: used.remove(&key).unwrap_or_default(),
+            folder: None,
             key,
         }).collect())
     }
@@ -141,6 +142,18 @@ impl Gog {
         Ok(found)
     }
 
+    /// The names of the files of a game's installer
+    pub fn installers(&self, id: &str, platform: &str) -> Result<Vec<String>, String> {
+        let product = self.get(&format!("https://api.gog.com/products/{id}?expand=downloads"))?;
+        let names = installer(&product, platform).into_iter().map(|link| self.name(link)).collect();
+        self.keep_names();
+        names
+    }
+
+    fn keep_names(&self) {
+        let _ = write_private(&self.names_file, &serde_json::to_string_pretty(&*self.names.borrow()).unwrap_or_default());
+    }
+
     /// Adds the installers of a product for the recipe's platform to `found`
     fn add_installers(&self, product: &Value, recipe: &Recipe, task: &Task, found: &mut HashMap<String, String>) -> Result<(), String> {
         let installers = product["downloads"]["installers"].as_array().into_iter().flatten()
@@ -152,7 +165,7 @@ impl Gog {
             let link = text(file, "downlink");
             found.entry(self.name(link)?).or_insert(link.to_string());
         }
-        let _ = write_private(&self.names_file, &serde_json::to_string_pretty(&*self.names.borrow()).unwrap_or_default());
+        self.keep_names();
         Ok(())
     }
 
@@ -173,8 +186,27 @@ impl Gog {
     }
 }
 
+/// The links of the files of a product's installer, the English one if there are several
+fn installer<'a>(product: &'a Value, platform: &str) -> Vec<&'a str> {
+    let all: Vec<&Value> = product["downloads"]["installers"].as_array().into_iter().flatten().filter(|i| text(i, "os") == platform).collect();
+    let chosen = all.iter().find(|i| text(i, "language") == "en").or(all.first());
+    chosen.and_then(|i| i["files"].as_array()).into_iter().flatten().map(|f| text(f, "downlink")).filter(|l| !l.is_empty()).collect()
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn chooses_an_installer() {
+        let product = serde_json::json!({"downloads": {"installers": [
+            {"os": "windows", "language": "de", "files": [{"downlink": "de"}]},
+            {"os": "windows", "language": "en", "files": [{"downlink": "en0"}, {"downlink": "en1"}]},
+            {"os": "linux", "language": "fr", "files": [{"downlink": "fr"}]},
+        ]}});
+        assert_eq!(super::installer(&product, "windows"), ["en0", "en1"]);
+        assert_eq!(super::installer(&product, "linux"), ["fr"]);
+        assert!(super::installer(&product, "mac").is_empty() && super::installer(&serde_json::json!({}), "linux").is_empty());
+    }
+
     #[test]
     fn finds_the_code() {
         assert_eq!(super::code("https://embed.gog.com/on_login_success?origin=client&code=aB%2D1"), "aB-1");

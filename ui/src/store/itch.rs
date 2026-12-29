@@ -75,6 +75,7 @@ impl Itch {
             title,
             platforms: games.remove(&key).map(platforms).unwrap_or_default(),
             recipes: used.get(&key).cloned().unwrap_or_default(),
+            folder: None,
             key,
         }).collect())
     }
@@ -106,6 +107,17 @@ impl Itch {
         Ok(found)
     }
 
+    /// The name of the file to download for a game
+    pub fn upload(&self, id: &str, platform: &str) -> Result<Option<String>, String> {
+        let mut uploads = Vec::new();
+        // (a game can be owned through several keys)
+        for key in self.owned()?.iter().filter(|k| id_text(&k["game"]["id"]) == id) {
+            let url = format!("{API}/games/{id}/uploads?download_key_id={}", id_text(&key["id"]));
+            uploads.extend(get_json(&url, Some(&self.key))?["uploads"].as_array().into_iter().flatten().cloned());
+        }
+        Ok(choose(&uploads, platform))
+    }
+
     /// The address to download an upload from: the API answers with a redirect to it, to be followed
     /// without the API key
     pub fn link(&self, url: &str) -> Result<String, String> {
@@ -119,6 +131,14 @@ impl Itch {
     }
 }
 
+/// The upload for a platform: the full game, for 64 bits if there are several
+fn choose(uploads: &[Value], platform: &str) -> Option<String> {
+    let is_demo = |u: &Value| u["demo"].as_bool() == Some(true) || u["traits"].as_array().into_iter().flatten().any(|t| t == "demo");
+    let names: Vec<&str> = uploads.iter().filter(|u| platforms(u).iter().any(|p| p == platform) && !is_demo(u))
+        .map(|u| text(u, "filename")).filter(|n| !n.is_empty()).collect();
+    names.iter().find(|n| n.contains("64")).or(names.first()).map(|n| n.to_string())
+}
+
 /// Given as traits (p_windows) in newer answers, as booleans in older ones
 fn platforms(game: &Value) -> Vec<String> {
     let traits: Vec<String> = game["traits"].as_array().into_iter().flatten()
@@ -128,4 +148,20 @@ fn platforms(game: &Value) -> Vec<String> {
     }
     ["windows", "linux", "osx", "android"].iter()
         .filter(|o| game[format!("p_{o}")].as_bool() == Some(true)).map(|o| o.to_string()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn chooses_an_upload() {
+        let uploads = [
+            serde_json::json!({"filename": "demo-x64.zip", "traits": ["p_windows", "demo"]}),
+            serde_json::json!({"filename": "game-win32.zip", "traits": ["p_windows"]}),
+            serde_json::json!({"filename": "game-win64.zip", "p_windows": true}),
+            serde_json::json!({"filename": "game.tar.gz", "traits": ["p_linux"]}),
+            serde_json::json!({"filename": "soundtrack64.zip", "traits": []}),
+        ];
+        let name = |platform| super::choose(&uploads, platform);
+        assert_eq!((name("windows").as_deref(), name("linux").as_deref(), name("osx")), (Some("game-win64.zip"), Some("game.tar.gz"), None));
+    }
 }

@@ -3,11 +3,12 @@
 //! The format: https://docs.kernel.org/filesystems/erofs.html
 
 use std::cmp::Reverse;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
 
+use crate::archives;
 use crate::media::image_size;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -74,6 +75,63 @@ pub fn shown(entries: &[Entry], open: &HashSet<String>, search: &str) -> Vec<usi
         closed = (e.is_directory() && !open.contains(&e.path)).then_some(&e.path);
         out.push(i);
     }
+    out
+}
+
+/// What's in a cart or runtime, or in an installer or archive to make them from
+pub fn list(file: &Path) -> Result<Vec<Entry>, String> {
+    if archives::can_list(file) { archives::read(file) } else { read(file) }
+}
+
+/// Entries in the order `read` gives them, from paths with their size, in any order and without all directories.
+/// The last of several with the same path counts, as when unpacking
+pub fn tree(files: Vec<(String, u64, Kind)>) -> Vec<Entry> {
+    #[derive(Default)]
+    struct Node {
+        /// None for a directory
+        file: Option<(u64, Kind)>,
+        inside: HashMap<String, Node>,
+    }
+    fn add(node: Node, path: &str, out: &mut Vec<Entry>) -> (usize, u64) {
+        let mut found: Vec<(String, Node)> = node.inside.into_iter().collect();
+        found.sort_by_cached_key(|(name, n)| (Reverse(n.file.is_none()), name.to_lowercase(), name.clone()));
+        let (mut files, mut size) = (0, 0);
+        for (name, mut node) in found {
+            let path = format!("{path}{name}");
+            let (n, own) = if let Some((own, kind)) = node.file.take() {
+                out.push(Entry { path, size: own, kind });
+                (1, own)
+            } else {
+                let place = out.len();
+                out.push(Entry { path: path.clone(), size: 0, kind: Kind::Directory(0) });
+                let (n, inside) = add(node, &format!("{path}/"), out);
+                (out[place].kind, out[place].size) = (Kind::Directory(n), inside);
+                (n, inside)
+            };
+            files += n;
+            size += own;
+        }
+        (files, size)
+    }
+    /// No game has directories this deep
+    const DEEPEST: usize = 100;
+    let mut root = Node::default();
+    for (path, size, kind) in files {
+        let path = printable(path.as_bytes());
+        let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty() && *p != ".").collect();
+        if parts.is_empty() || parts.len() > DEEPEST {
+            continue;
+        }
+        let node = parts.iter().fold(&mut root, |node, part| {
+            node.file = None;
+            node.inside.entry(part.to_string()).or_default()
+        });
+        if !matches!(kind, Kind::Directory(_)) && node.inside.is_empty() {
+            node.file = Some((size, kind));
+        }
+    }
+    let mut out = Vec::new();
+    add(root, "", &mut out);
     out
 }
 

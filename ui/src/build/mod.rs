@@ -229,7 +229,7 @@ fn empty(dir: &Path) -> Result<(), String> {
 }
 
 /// Whether an id has only the characters allowed in one, and `extra`
-fn is_safe_id(id: &str, extra: &str) -> bool {
+pub fn is_safe_id(id: &str, extra: &str) -> bool {
     !id.is_empty() && !id.starts_with('.') && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || extra.contains(c))
 }
 
@@ -249,6 +249,9 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     }
     if let Some((name, _)) = recipe.ask.iter().find(|(name, _)| std::env::var_os(name).is_none()) {
         return Err(format!("no answer for {name}"));
+    }
+    if recipe.lacks_exec() {
+        return Err("the recipe has no `exec`".into());
     }
     system::set_umask();
     std::env::set_current_dir(&places.creator).map_err(failed(&places.creator))?;

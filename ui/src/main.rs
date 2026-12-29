@@ -2,6 +2,7 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod app;
+mod archives;
 mod build;
 mod builds;
 mod catalog;
@@ -13,6 +14,7 @@ mod discs;
 mod host;
 mod icons;
 mod jobs;
+mod local;
 mod media;
 mod places;
 mod play;

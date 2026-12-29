@@ -137,6 +137,7 @@ impl Steam<'_> {
                 title: if name.is_empty() { key.clone() } else { name.into() },
                 platforms: self.info(&key, "oslist").split(',').filter(|o| !o.is_empty()).map(str::to_string).collect(),
                 recipes: recipes.iter().filter(uses).map(|r| r.id.clone()).collect(),
+                folder: Some(self.info(&key, "installdir").to_string()).filter(|d| !d.is_empty()),
                 key,
             }
         }).collect())

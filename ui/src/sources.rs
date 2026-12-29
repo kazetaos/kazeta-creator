@@ -178,6 +178,11 @@ fn size_of(path: &Path) -> u64 {
     size
 }
 
+/// The files that only these recipes use
+pub fn only_used_by(files: Vec<SourceFile>, recipes: &[usize]) -> Vec<SourceFile> {
+    files.into_iter().filter(|f| !f.used_by.is_empty() && f.used_by.iter().all(|r| recipes.contains(r))).collect()
+}
+
 pub fn delete(file: &SourceFile) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("{}: {e}", file.path.display());
     let marker = incomplete(&file.path);
@@ -198,6 +203,16 @@ pub fn delete(file: &SourceFile) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_shared_files() {
+        let file = |name: &str, used_by: &[usize]| SourceFile {
+            path: name.into(), name: name.into(), size: 1, time: 0, complete: true, store: None, platform: None, url: None, is_icon: false,
+            used_by: used_by.to_vec(),
+        };
+        let files = vec![file("own", &[2]), file("shared", &[1, 2]), file("unused", &[]), file("other", &[1]), file("both", &[2, 3])];
+        assert_eq!(only_used_by(files, &[2, 3]).iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["own", "both"]);
+    }
 
     #[test]
     fn lists_and_deletes() {

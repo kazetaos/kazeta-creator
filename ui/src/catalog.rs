@@ -43,6 +43,9 @@ pub struct LibraryGame {
     pub platforms: Vec<String>,
     /// ids of the store's recipes using it
     pub recipes: Vec<String>,
+    /// The directory the store installs it in, which recipes name, if the store tells
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
@@ -92,6 +95,21 @@ pub fn norm(title: &str) -> String {
     let lower = title.to_lowercase();
     let lower = lower.strip_prefix("the ").unwrap_or(&lower).replace("goty", "game of the year");
     lower.chars().filter(|c| c.is_alphanumeric()).collect()
+}
+
+/// Adds the user's own recipes to the library games they use, as they can be newer than the library's list
+pub fn link_own_recipes(recipes: &[Recipe], libraries: &mut Libraries) {
+    for r in recipes.iter().filter(|r| r.local.is_some() && r.extends.is_none() && !r.is_runtime) {
+        let Some(library) = libraries.get_mut(&r.provider) else { continue };
+        let name = norm(&r.name);
+        let uses = |g: &LibraryGame| (!name.is_empty() && norm(&g.title) == name)
+            || g.folder.as_ref().is_some_and(|f| r.sources.iter().any(|s| s.uri.as_ref().is_some_and(|u| *u == format!("{}://{f}", r.provider))));
+        for game in library.games.iter_mut().filter(|g| uses(g)) {
+            if !game.recipes.contains(&r.id) {
+                game.recipes.push(r.id.clone());
+            }
+        }
+    }
 }
 
 pub fn build(recipes: &[Recipe], libraries: &Libraries) -> Vec<Game> {
@@ -160,8 +178,10 @@ pub enum Show {
 
 pub struct Filter {
     pub show: Show,
-    /// These two are only for `Show::Games`
+    /// These three are only for `Show::Games`
     pub with_recipe: bool,
+    /// Only games with a recipe of the user's own
+    pub own_recipe: bool,
     pub owned_only: bool,
     /// Store name, or empty for every store
     pub store: String,
@@ -176,12 +196,13 @@ impl Filter {
         }
         let of_store = |store: &String| self.store.is_empty() || *store == self.store;
         let recipe_of_store = |r: usize| of_store(&recipes[r].provider);
-        let mut own_recipes = game.recipes.iter().copied();
+        let mut game_recipes = game.recipes.iter().copied();
         let ok = match self.show {
             // owned where the recipe takes the game from
-            Show::Games if self.with_recipe => own_recipes.any(|r| recipe_of_store(r) && (!self.owned_only || game.owns(&recipes[r]))),
-            Show::Games => game.owned.iter().any(|o| of_store(&o.store)) || (!self.owned_only && own_recipes.any(recipe_of_store)),
-            Show::Carts => own_recipes.any(|r| recipe_of_store(r) && has_cart(r)),
+            Show::Games if self.with_recipe || self.own_recipe => game_recipes.any(|r| recipe_of_store(r)
+                && (!self.own_recipe || recipes[r].local.is_some()) && (!self.owned_only || game.owns(&recipes[r]))),
+            Show::Games => game.owned.iter().any(|o| of_store(&o.store)) || (!self.owned_only && game_recipes.any(recipe_of_store)),
+            Show::Carts => game_recipes.any(|r| recipe_of_store(r) && has_cart(r)),
             Show::Drives | Show::GameFiles => false,
             Show::Runtimes => true,
         };
@@ -203,7 +224,7 @@ mod tests {
 
     fn lib(games: &[(&str, &str, &[&str])]) -> Library {
         let games = games.iter().map(|(t, k, r)| LibraryGame {
-            title: t.to_string(), key: k.to_string(), platforms: vec![], recipes: r.iter().map(|s| s.to_string()).collect(),
+            title: t.to_string(), key: k.to_string(), platforms: vec![], recipes: r.iter().map(|s| s.to_string()).collect(), folder: None,
         }).collect();
         Library { games, ..Default::default() }
     }
@@ -238,10 +259,26 @@ mod tests {
     }
 
     #[test]
+    fn links_own_recipes() {
+        let (mut recipes, _) = setup();
+        let mut libraries = Libraries::from([("steam".into(), lib(&[("Other", "3", &[]), ("Renamed", "4", &[])]))]);
+        libraries.get_mut("steam").unwrap().games[1].folder = Some("Dir".into());
+        for (name, id, uri) in [("other", "other", "steam://x"), ("Mine", "mine", "steam://Dir")] {
+            let source = crate::recipes::Source { uri: Some(uri.into()), ..Default::default() };
+            recipes.push(Recipe { local: Some("x.yaml".into()), sources: vec![source], ..recipe(name, id, "steam") });
+        }
+        link_own_recipes(&recipes, &mut libraries);
+        link_own_recipes(&recipes, &mut libraries);
+        let games = &libraries["steam"].games;
+        assert_eq!((&games[0].recipes[..], &games[1].recipes[..]), (&["other".to_string()][..], &["mine".to_string()][..]));
+        assert!(build(&recipes, &libraries).iter().any(|g| g.title == "Mine" && g.owns(&recipes[5])));
+    }
+
+    #[test]
     fn filters() {
         let (recipes, games) = setup();
         let count = |show, with_recipe, owned_only, store: &str, search: &str| {
-            let f = Filter { show, with_recipe, owned_only, store: store.into(), search: search.into() };
+            let f = Filter { show, with_recipe, own_recipe: false, owned_only, store: store.into(), search: search.into() };
             games.iter().filter(|g| f.matches(g, &recipes, |r| r == 1)).count()
         };
         assert_eq!(count(Show::Games, false, false, "", ""), 7);
@@ -254,5 +291,14 @@ mod tests {
         assert_eq!(count(Show::Runtimes, false, false, "", ""), 1);
         assert_eq!(count(Show::Games, false, false, "", "the mess"), 0); // "the" isn't in the normalized title
         assert_eq!(count(Show::Games, false, false, "", "MESS"), 1);
+
+        // the user's own for a game that has another one, from the store it isn't owned in
+        let mut recipes = recipes;
+        recipes[1].local = Some("celeste.yaml".into());
+        let own = |show, owned_only, store: &str| {
+            let f = Filter { show, with_recipe: false, own_recipe: true, owned_only, store: store.into(), search: String::new() };
+            games.iter().filter(|g| f.matches(g, &recipes, |r| r == 1)).count()
+        };
+        assert_eq!((own(Show::Games, false, ""), own(Show::Games, true, ""), own(Show::Games, false, "steam"), own(Show::Runtimes, false, "")), (1, 0, 0, 1));
     }
 }

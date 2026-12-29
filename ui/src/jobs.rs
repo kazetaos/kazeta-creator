@@ -102,12 +102,13 @@ impl Job {
 pub struct Queue {
     pub jobs: Vec<Arc<Job>>,
     next: u64,
-    tx: mpsc::Sender<Arc<Job>>,
+    tx: mpsc::Sender<(Arc<Context>, Arc<Job>)>,
     ctx: Arc<Context>,
     changed: Arc<dyn Fn() + Send + Sync>,
 }
 
 /// What jobs work with
+#[derive(Clone)]
 pub struct Context {
     pub places: Places,
     pub recipes: Arc<Vec<Recipe>>,
@@ -129,12 +130,12 @@ struct Made {
 impl Queue {
     /// `changed` is called when a job starts or ends
     pub fn new(ctx: Context, changed: impl Fn() + Send + Sync + 'static) -> Queue {
-        let (tx, rx) = mpsc::channel::<Arc<Job>>();
+        let (tx, rx) = mpsc::channel::<(Arc<Context>, Arc<Job>)>();
         let (ctx, changed) = (Arc::new(ctx), Arc::new(changed));
-        let (c, done) = (ctx.clone(), changed.clone());
+        let done = changed.clone();
         thread::spawn(move || {
-            for job in rx {
-                run_job(&c, &job, &*done);
+            for (ctx, job) in rx {
+                run_job(&ctx, &job, &*done);
             }
         });
         Queue { jobs: Vec::new(), next: 0, tx, ctx, changed }
@@ -151,8 +152,13 @@ impl Queue {
 
     pub fn add(&mut self, title: String, action: Action) -> u64 {
         let job = self.job(title, action);
-        let _ = self.tx.send(job);
+        let _ = self.tx.send((self.ctx.clone(), job));
         self.next
+    }
+
+    /// For the jobs from now on
+    pub fn set_recipes(&mut self, recipes: Arc<Vec<Recipe>>) {
+        self.ctx = Arc::new(Context { recipes, ..(*self.ctx).clone() });
     }
 
     /// Why no game can be played now

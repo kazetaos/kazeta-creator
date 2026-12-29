@@ -17,12 +17,14 @@ mkdir -p "$dir/files/lib/i386-linux-gnu"
 i386=org.freedesktop.Platform.Compat.i386
 
 # - home, media: games of Steam and Heroic, carts for Kazeta, SD cards and drives
+# - FileManager1: selects files in the file manager
 # - Flatpak: runs the system's Kazeta (Play) and pkexec (DLC is mounted on its base game)
 options=(
     --command=kazeta-creator
     --share=network --share=ipc --socket=wayland --socket=fallback-x11 --device=dri
     --filesystem=home --filesystem=/run/media --filesystem=/media --filesystem=/mnt
     --system-talk-name=org.freedesktop.UDisks2 --talk-name=org.freedesktop.Flatpak
+    --talk-name=org.freedesktop.FileManager1
     --allow=multiarch
     "--extension=$i386=directory=lib/i386-linux-gnu" "--extension=$i386=version=$runtime"
 )

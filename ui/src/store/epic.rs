@@ -77,7 +77,7 @@ pub fn library(stores: &Stores, recipes: &[&Recipe]) -> Result<Vec<LibraryGame>,
         }
         LibraryGame {
             title: title.into(), key: text(g, "app_name").into(), platforms,
-            recipes: recipes.iter().filter(uses).map(|r| r.id.clone()).collect(),
+            recipes: recipes.iter().filter(uses).map(|r| r.id.clone()).collect(), folder: Some(folder(g).into()),
         }
     }).collect())
 }

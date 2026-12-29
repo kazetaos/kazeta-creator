@@ -73,11 +73,39 @@ impl Builds {
 
     /// The newest unverified file of each recipe, in the recipes' order
     pub fn unverified(&self, dirs: &[&Path], recipes: &[Recipe]) -> Vec<Option<Unverified>> {
+        let mut found: Vec<Option<(u64, Unverified)>> = vec![None; recipes.len()];
+        for (r, time, file) in self.all_unverified(dirs, recipes) {
+            if found[r].as_ref().is_none_or(|(t, _)| *t < time) {
+                found[r] = Some((time, file));
+            }
+        }
+        found.into_iter().map(|f| f.map(|(_, u)| u)).collect()
+    }
+
+    /// Every cart made with these recipes (their indexes), older ones too
+    pub fn carts_of(&self, dirs: &[&Path], recipes: &[Recipe], of: &[usize]) -> Vec<PathBuf> {
+        let mut carts: Vec<PathBuf> = self.all_unverified(dirs, recipes).into_iter()
+            .filter(|(r, ..)| of.contains(r) && !recipes[*r].is_runtime).map(|(_, _, u)| u.file).collect();
+        // the tested ones, unless another recipe makes the same
+        for r in of.iter().map(|r| &recipes[*r]).filter(|r| !r.is_runtime) {
+            let Some(name) = r.output_name() else { continue };
+            if (0..recipes.len()).any(|o| !of.contains(&o) && recipes[o].output_name().as_ref() == Some(&name)) {
+                continue;
+            }
+            carts.extend(dirs.iter().map(|d| d.join(&name)).filter(|p| p.is_file()));
+        }
+        carts.sort();
+        carts.dedup();
+        carts
+    }
+
+    /// The unverified files with the recipe each was made with and when
+    fn all_unverified(&self, dirs: &[&Path], recipes: &[Recipe]) -> Vec<(usize, u64, Unverified)> {
         let mut by_id: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
         for (i, r) in recipes.iter().enumerate() {
             by_id.entry(&r.id).or_default().push(i);
         }
-        let mut found: Vec<Option<(u64, Unverified)>> = vec![None; recipes.len()];
+        let mut found = Vec::new();
         for path in dirs.iter().flat_map(fs::read_dir).flatten().flatten().map(|e| e.path()) {
             let Some(name) = path.file_name().and_then(|n| n.to_str()) else { continue };
             let id = name.strip_suffix(".kzr")
@@ -91,12 +119,12 @@ impl Builds {
                 None if name.ends_with(".kzp") && same_id.len() == 1 && recipes[same_id[0]].output_name().as_deref() != Some(name) => Some(same_id[0]),
                 None => None,
             };
-            if let Some(r) = recipe && found[r].as_ref().is_none_or(|(t, _)| *t < time) {
+            if let Some(r) = recipe {
                 let hash = build.map(|b| b.hash.clone());
-                found[r] = Some((time, Unverified { file: path, hash }));
+                found.push((r, time, Unverified { file: path, hash }));
             }
         }
-        found.into_iter().map(|f| f.map(|(_, u)| u)).collect()
+        found
     }
 }
 
@@ -112,6 +140,31 @@ fn is_hash_start(text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn finds_all_carts_of_a_recipe() {
+        let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-carts-of", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let store = dir.join("state/builds.json");
+        let recipes = crate::recipes::parse("
+- {name: A, id: a, provider: gog, platform: linux, xxh3sum: aaaaa00000000000}
+- {name: A, id: a, provider: itch, platform: linux, xxh3sum: aaaaa00000000000}
+- {name: B, id: b, provider: gog, platform: linux, xxh3sum: bbbbb00000000000}
+").unwrap();
+        for f in ["a_aaaaa.kzp", "a_11111.kzp", "a_22222.kzp", "a_33333.kzp", "b_bbbbb.kzp", "b_12345.kzp", "b_54321.kzp"] {
+            fs::write(dir.join(f), "x").unwrap();
+        }
+        record(&store, &recipes[0], &dir.join("a_11111.kzp"), Some("1111100000000000")).unwrap();
+        record(&store, &recipes[1], &dir.join("a_22222.kzp"), Some("2222200000000000")).unwrap();
+        let of = |of: &[usize]| -> Vec<String> {
+            Builds::load(&store).carts_of(&[&dir], &recipes, of).iter().map(|p| p.file_name().unwrap().to_str().unwrap().to_string()).collect()
+        };
+        // not the tested cart of both recipes, nor one either could have made
+        assert_eq!(of(&[1]), ["a_22222.kzp"]);
+        assert_eq!(of(&[0, 1]), ["a_11111.kzp", "a_22222.kzp", "a_aaaaa.kzp"]);
+        assert_eq!(of(&[2]), ["b_12345.kzp", "b_54321.kzp", "b_bbbbb.kzp"]);
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn finds_unverified_carts() {

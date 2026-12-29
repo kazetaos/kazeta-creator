@@ -9,6 +9,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use eframe::egui::{self, Align, Align2, Color32, FontData, FontDefinitions, FontFamily, FontId, Frame, Layout, Margin, RichText, Sense, Stroke, TextStyle, Vec2, vec2};
 
+use crate::archives;
 use crate::build::tools;
 use crate::builds::{Builds, Unverified};
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
@@ -17,10 +18,11 @@ use crate::command::{Task, lock};
 use crate::contents::{self, Kind};
 use crate::icons::Icons;
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
+use crate::local;
 use crate::media::{self, Drive, Volume, size_text};
 use crate::places::{Places, cache_dir, config_dir, data_dir};
 use crate::play;
-use crate::recipes::{self, Recipe, SourceDirs};
+use crate::recipes::{self, Recipe, Source, SourceDirs};
 use crate::sources::{self, For, Group, SourceFile};
 use crate::store::{Status, Stores, sign_in_help};
 
@@ -41,6 +43,8 @@ const BORDER: Color32 = Color32::from_rgb(0x2b, 0x30, 0x40);
 const TEXT: Color32 = Color32::from_rgb(0xd5, 0xd9, 0xe3);
 const BRIGHT: Color32 = Color32::from_rgb(0xf4, 0xf6, 0xfa);
 const DIM: Color32 = Color32::from_rgb(0x8d, 0x94, 0xa6);
+/// What marks the user's own recipes; more orange than `WARN`
+const CUSTOM: Color32 = Color32::from_rgb(0xff, 0x8c, 0x42);
 const ROW: f32 = 60.0;
 const TABS: f32 = 52.0;
 const LOG_LINE: f32 = 19.0;
@@ -180,8 +184,15 @@ struct Local {
 enum Message {
     Library(String, Library),
     Drives(Result<Vec<Drive>, String>),
-    Files(Vec<SourceFile>),
+    /// With the recipes they were listed for, which they have the indexes of
+    Files(Arc<Vec<Recipe>>, Vec<SourceFile>),
     FilesDeleted(Result<(), String>),
+    /// With its files, if that was asked for
+    RecipeDeleted(Result<(), String>),
+    /// Whether a recipe could be created, and why it has a placeholder for the files to download
+    Created(Result<Option<String>, String>),
+    /// Whether a recipe or directory could be opened
+    Opened(Result<(), String>),
     JobChanged,
 }
 
@@ -249,6 +260,21 @@ struct Delete {
     error: Option<String>,
 }
 
+/// A file of the user's own recipes to delete, asked about first
+struct DeleteRecipe {
+    file: PathBuf,
+    /// Until they're listed
+    listing: Option<mpsc::Receiver<Vec<SourceFile>>>,
+    /// What Kazeta Creator downloaded only for it, and whether to delete that too
+    downloads: Vec<SourceFile>,
+    with_downloads: bool,
+    /// The carts made with it, with their sizes, and whether to delete them too
+    packages: Vec<(PathBuf, u64)>,
+    with_packages: bool,
+    deleting: bool,
+    error: Option<String>,
+}
+
 /// Source files to delete, asked about first
 struct DeleteFiles {
     files: Vec<SourceFile>,
@@ -256,7 +282,7 @@ struct DeleteFiles {
     error: Option<String>,
 }
 
-/// The files in a cart
+/// The files in a cart, installer or archive
 struct Contents {
     title: String,
     file: PathBuf,
@@ -275,6 +301,7 @@ enum Dialog {
     Write(WriteTo),
     Verify(Verify),
     Delete(Delete),
+    DeleteRecipe(DeleteRecipe),
     DeleteFiles(DeleteFiles),
     Quit,
 }
@@ -320,6 +347,15 @@ pub struct App {
     missing_tools: Vec<&'static str>,
     /// Why the recipes may not be the latest
     old_recipes: Option<String>,
+    /// The state of the user's recipe files when they were read (see `local::state`), and what's wrong in them
+    own_files: Vec<(PathBuf, Option<SystemTime>, u64)>,
+    recipe_problems: Vec<String>,
+    /// Whether they may have changed since
+    own_files_changed: bool,
+    /// The recipe file being created, which can wait for the store
+    creating: Option<PathBuf>,
+    /// Why a recipe or directory couldn't be created or opened
+    not_opened: Option<String>,
     /// Whether Kazeta is installed, to play carts with
     kazeta: bool,
     queue: Queue,
@@ -337,7 +373,9 @@ pub struct App {
 
 impl App {
     fn new(ctx: &egui::Context, creator: PathBuf, old_recipes: Option<String>) -> Result<App, String> {
-        let recipes = Arc::new(recipes::load(&creator)?);
+        let own_files = local::state(&local::dir());
+        let loaded = recipes::load(&creator, &local::dir())?;
+        let recipes = Arc::new(loaded.recipes);
         let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
         let places = Places::new(creator);
         let stores = Stores::new();
@@ -367,7 +405,7 @@ impl App {
             libraries,
             games: Vec::new(),
             shown: Vec::new(),
-            filter: Filter { show: Show::Games, with_recipe: false, owned_only: false, store: String::new(), search: String::new() },
+            filter: Filter { show: Show::Games, with_recipe: false, own_recipe: false, owned_only: false, store: String::new(), search: String::new() },
             selected: None,
             reveal: false,
             page: 1,
@@ -375,6 +413,11 @@ impl App {
             refreshing: HashSet::new(),
             missing_tools: tools::missing(),
             old_recipes,
+            own_files,
+            recipe_problems: loaded.problems,
+            own_files_changed: false,
+            creating: None,
+            not_opened: None,
             kazeta: false,
             queue,
             open_log: None,
@@ -459,8 +502,12 @@ impl App {
                         list.found = Some(drives);
                     }
                 }
-                Message::Files(files) => {
+                Message::Files(recipes, files) => {
                     self.listing_files = false;
+                    if !Arc::ptr_eq(&recipes, &self.recipes) {
+                        self.files_changed = true;
+                        continue;
+                    }
                     self.files = Some(files);
                     self.update_shown();
                 }
@@ -473,6 +520,23 @@ impl App {
                     self.check_files();
                     self.update_shown();
                 }
+                Message::RecipeDeleted(result) => {
+                    match (result, &mut self.dialog) {
+                        (Err(e), Some(Dialog::DeleteRecipe(d))) => (d.deleting, d.error) = (false, Some(e)),
+                        (Ok(()), Some(Dialog::DeleteRecipe(_))) => self.dialog = None,
+                        _ => {}
+                    }
+                    self.own_files_changed = true;
+                    self.check_files();
+                    self.update_shown();
+                }
+                Message::Created(result) => {
+                    self.creating = None;
+                    self.own_files_changed = true;
+                    self.not_opened = result.unwrap_or_else(Some);
+                }
+                Message::Opened(Ok(())) => {}
+                Message::Opened(Err(e)) => self.not_opened = Some(e),
                 Message::JobChanged => {
                     self.check_files();
                     self.update_shown();
@@ -488,7 +552,10 @@ impl App {
         }
         (self.files_changed, self.listing_files) = (false, true);
         let (dirs, recipes) = (self.dirs.clone(), self.recipes.clone());
-        self.background(ctx, move || Message::Files(sources::list(&dirs, &recipes)));
+        self.background(ctx, move || {
+            let files = sources::list(&dirs, &recipes);
+            Message::Files(recipes, files)
+        });
     }
 
     /// Whether a task may be using a source file
@@ -528,8 +595,75 @@ impl App {
         self.update_shown();
     }
 
+    /// Reads the recipes again if the user's own have changed
+    fn reload_recipes(&mut self) {
+        let own_files = local::state(&local::dir());
+        if own_files == self.own_files {
+            return;
+        }
+        let loaded = match recipes::load(&self.places.creator, &local::dir()) {
+            Ok(loaded) => loaded,
+            Err(e) => {
+                self.recipe_problems = vec![e];
+                return;
+            }
+        };
+        (self.own_files, self.recipe_problems, self.recipes) = (own_files, loaded.problems, Arc::new(loaded.recipes));
+        self.queue.set_recipes(self.recipes.clone());
+        // these have indexes of the recipes from before
+        self.files = None;
+        self.shown_files.clear();
+        self.file_groups.clear();
+        self.check_files();
+        self.rebuild();
+    }
+
+    /// Opens a file or directory with the system's program for it
+    fn open(&mut self, ctx: &egui::Context, path: PathBuf) {
+        self.not_opened = None;
+        self.background(ctx, move || Message::Opened(local::open(&path)));
+    }
+
+    /// Shows a file or a game's directory in the file manager
+    fn show_file(&mut self, ctx: &egui::Context, file: PathBuf) {
+        self.not_opened = None;
+        self.background(ctx, move || Message::Opened(local::show(&file)));
+    }
+
+    /// Starts a recipe for a game, with the names of the files its store has, and opens it in the text editor
+    fn create_recipe(&mut self, ctx: &egui::Context, owned: &catalog::Owned) {
+        let dir = local::dir();
+        (self.creating, self.not_opened) = (Some(local::file_for(&dir, owned)), None);
+        let (stores, owned, tx, ctx) = (self.stores.clone(), owned.clone(), self.tx.clone(), ctx.clone());
+        thread::spawn(move || {
+            let (downloads, note) = if SourceDirs::has_files(&owned.store) {
+                match stores.installers(&owned.store, &owned.game.key, local::platform(&owned)) {
+                    Ok(names) => (names, None),
+                    Err(e) => (Vec::new(), Some(format!("The recipe has a placeholder for the file to download, as {} didn't tell its name: {e}", store_title(&owned.store)))),
+                }
+            } else {
+                (Vec::new(), None)
+            };
+            let created = local::create(&dir, &owned, &downloads);
+            let _ = tx.send(Message::Created(created.as_ref().map(|_| note).map_err(String::clone)));
+            ctx.request_repaint();
+            if let Ok(file) = created {
+                let _ = tx.send(Message::Opened(local::open(&file)));
+                ctx.request_repaint();
+            }
+        });
+    }
+
     fn rebuild(&mut self) {
+        let before = self.selected.as_ref().and_then(|k| self.games.iter().find(|g| g.key == *k)).cloned();
+        catalog::link_own_recipes(&self.recipes, &mut self.libraries);
         self.games = catalog::build(&self.recipes, &self.libraries);
+        // a game's key changes with its first recipe
+        if let Some(before) = before.filter(|b| !self.games.iter().any(|g| g.key == b.key)) {
+            let owned = |g: &Game| g.owned.iter().any(|o| before.owned.iter().any(|b| b.store == o.store && b.game.key == o.game.key));
+            self.selected = self.games.iter().find(|g| owned(g)).or_else(|| self.games.iter().find(|g| g.norm == before.norm)).map(|g| g.key.clone());
+            self.reveal = self.selected.is_some();
+        }
         self.update_shown();
     }
 
@@ -578,6 +712,8 @@ impl App {
             ] {
                 if tab(ui, self.filter.show == show, label).on_hover_text(hint).clicked() && self.filter.show != show {
                     self.filter.show = show;
+                    // each tab starts without details
+                    (self.selected, self.selected_cart, self.selected_files, self.forget) = (None, None, None, None);
                     changed = true;
                 }
             }
@@ -599,7 +735,9 @@ impl App {
                 Show::Runtimes => "Search runtimes",
                 Show::GameFiles => "Search files",
             };
-            let search = egui::TextEdit::singleline(&mut self.filter.search).hint_text(hint).desired_width(220.0).id(search_id());
+            // leaves room for the filters in a small window
+            let width = (ui.available_width() - 740.0).clamp(120.0, 220.0);
+            let search = egui::TextEdit::singleline(&mut self.filter.search).hint_text(hint).desired_width(width).id(search_id());
             changed |= ui.add(search).changed();
             if !self.filter.search.is_empty() && ui.button("Clear").clicked() {
                 self.filter.search.clear();
@@ -627,6 +765,12 @@ impl App {
                 ui.add_space(6.0);
                 changed |= ui.checkbox(&mut self.filter.with_recipe, "Has recipe")
                     .on_hover_text("Only games Kazeta Creator can build a package for").changed();
+                // (it stays while it's on, to turn it off after deleting the last one)
+                if self.filter.own_recipe || self.recipes.iter().any(|r| r.local.is_some()) {
+                    ui.add_space(6.0);
+                    changed |= ui.checkbox(&mut self.filter.own_recipe, "Custom recipe")
+                        .on_hover_text("Only games with a recipe you added").changed();
+                }
                 ui.add_space(6.0);
                 changed |= ui.checkbox(&mut self.filter.owned_only, "Owned")
                     .on_hover_text("Only games in your store libraries. With “Has recipe”: owned in the store the recipe takes the game from").changed();
@@ -639,6 +783,7 @@ impl App {
                     }
                     Show::Games => if ui.button("Refresh").on_hover_text("List the games of your store libraries again").clicked() {
                         self.refresh_all(ui.ctx(), 0);
+                        self.own_files_changed = true;
                         self.check_files();
                         changed = true;
                     },
@@ -673,6 +818,10 @@ impl App {
         if let Some(why) = &self.old_recipes {
             ui.add_space(8.0);
             ui.colored_label(WARN, format!("⚠ {why}"));
+        }
+        for problem in self.recipe_problems.iter().chain(&self.not_opened) {
+            ui.add_space(8.0);
+            ui.add(egui::Label::new(RichText::new(format!("⚠ {problem}")).color(WARN)).wrap());
         }
         if !self.missing_tools.is_empty() {
             ui.add_space(8.0);
@@ -763,7 +912,8 @@ impl App {
         let game = &self.games[index];
         let selected = self.selected.as_ref() == Some(&game.key);
         let status = row_status(game, &self.recipes, &self.local, &self.on_media, &self.queue.jobs);
-        if draw_row(ui, selected, &game.title, icon_url(game, &self.recipes).as_deref(), &subtitle(game, &self.recipes), status, &mut self.icons).clicked() {
+        let custom = game.recipes.iter().any(|r| self.recipes[*r].local.is_some());
+        if draw_row(ui, selected, &game.title, icon_url(game, &self.recipes).as_deref(), (&subtitle(game, &self.recipes), custom), status, &mut self.icons).clicked() {
             self.selected = Some(game.key.clone());
         }
     }
@@ -802,7 +952,7 @@ impl App {
                         below += &format!("  ·  {}", medium_text(medium));
                     }
                     let icon = self.recipes.iter().filter(|r| entry.is_of(r)).find_map(Recipe::icon_url);
-                    let row = draw_row(ui, selected, &entry.name, icon.as_deref(), &below, cart_status(entry, &self.recipes), &mut self.icons);
+                    let row = draw_row(ui, selected, &entry.name, icon.as_deref(), (&below, false), cart_status(entry, &self.recipes), &mut self.icons);
                     if row.clicked() {
                         clicked = Some((uuid.clone(), path.clone()));
                     }
@@ -872,7 +1022,7 @@ impl App {
                     true => (size.as_str(), Color32::from_gray(0xb0)),
                     false => (&*format!("Unfinished  ·  {size}"), WARN),
                 };
-                if draw_row(ui, selected, group_title(&group.of), icon.as_deref(), &group_subtitle(group, files), status, &mut self.icons).clicked() {
+                if draw_row(ui, selected, group_title(&group.of), icon.as_deref(), (&group_subtitle(group, files), false), status, &mut self.icons).clicked() {
                     clicked = Some(group.of.clone());
                 }
             }
@@ -924,7 +1074,36 @@ impl App {
             if game.recipes.is_empty() {
                 ui.separator();
                 ui.label("There's no recipe for this game yet, so Kazeta Creator can't build a package for it.");
-                ui.hyperlink_to("How to create a cart by hand", "https://kazeta.org/docs/creating-carts.html");
+                ui.add_space(4.0);
+                let dir = local::dir();
+                // one that was started, but can't be read or is for another game now
+                let started = game.owned.iter().find(|o| local::file_for(&dir, o).exists());
+                let copies: Vec<&catalog::Owned> = started.map_or(game.owned.iter().collect(), |o| vec![o]);
+                wrapped_buttons(ui, |ui| for (i, o) in copies.iter().enumerate() {
+                    let text = match started {
+                        Some(_) => "Open recipe".into(),
+                        None if copies.len() > 1 => format!("Create recipe ({})", store_title(&o.store)),
+                        None => "Create recipe".to_string(),
+                    };
+                    let hint = "Opens the recipe in your text editor. Save it and come back here to build the package";
+                    if ui.add_enabled(self.creating.is_none(), if i == 0 { primary(&text) } else { plain(&text) }).on_hover_text(hint).clicked() {
+                        match started {
+                            Some(_) => self.open(ui.ctx(), local::file_for(&dir, o)),
+                            None => self.create_recipe(ui.ctx(), o),
+                        }
+                    }
+                    if started.is_some() && ui.button("Delete recipe…").clicked() {
+                        self.ask_to_delete_recipe(ui.ctx(), local::file_for(&dir, o));
+                    }
+                });
+                if copies.iter().any(|o| self.creating.as_ref() == Some(&local::file_for(&dir, o))) {
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.label("Creating the recipe…");
+                    });
+                }
+                ui.add_space(4.0);
+                ui.hyperlink_to("How to create a recipe", local::HELP);
             }
             for r in &game.recipes {
                 self.recipe(ui, &game, *r);
@@ -1083,10 +1262,27 @@ impl App {
             if !recipe.is_runtime {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new(format!("{}  ·  {}", store_title(&recipe.provider), platform_title(&recipe.platform))).strong().family(bold()).size(SUBTITLE));
+                    if recipe.local.is_some() {
+                        ui.colored_label(CUSTOM, CUSTOM_RECIPE);
+                    }
                     if let Some(url) = store_page(recipe) {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.hyperlink_to("Store page", url));
                     }
                 });
+            }
+            if let Some(file) = recipe.local.as_ref().filter(|_| !recipe.personal) {
+                wrapped_buttons(ui, |ui| {
+                    if ui.button("Edit recipe").on_hover_text(file.display().to_string()).clicked() {
+                        self.open(ui.ctx(), file.clone());
+                    }
+                    if ui.button("Delete recipe…").clicked() {
+                        self.ask_to_delete_recipe(ui.ctx(), file.clone());
+                    }
+                    ui.hyperlink_to("How to create a recipe", local::HELP);
+                });
+                if recipe.lacks_exec() {
+                    ui.add(egui::Label::new(RichText::new("The recipe isn't finished: “exec” has to name the program that starts the game").color(WARN)).wrap());
+                }
             }
             if let Some(base) = recipes::base_game(recipe, &recipes) {
                 if recipe.is_answer() {
@@ -1172,12 +1368,39 @@ impl App {
         } else {
             primary(if recipe.is_runtime { "Build runtime" } else { "Build package" })
         };
-        if ui.add_enabled(can_get, button).clicked() {
+        if ui.add_enabled(can_get && !recipe.lacks_exec(), button).clicked() {
             self.queue.add(format!("Build {}", describe(recipe)), Action::Make(recipe.clone()));
         }
-        let only = if on_disc.is_empty() { "Only download the files" } else { "Only read the disc" };
+        let only = if on_disc.is_empty() { "Fetch files" } else { "Only read the disc" };
         if !local.missing.is_empty() && can_get && ui.button(only).on_hover_text("Get the files now, to build the package later").clicked() {
             self.queue.add(format!("Download {}", describe(recipe)), Action::Download(recipe.clone()));
+        }
+        // the rest helps to write a recipe
+        if recipe.local.is_none() || self.filter.show == Show::Carts {
+            return;
+        }
+        // to find what `exec` can start. (what isn't processed goes with another file)
+        let archives: Vec<PathBuf> = recipe.sources.iter().filter(|s| s.process != Some(false)).filter_map(|s| self.dirs.path(recipe, s))
+            .filter(|p| p.is_file() && !local.missing.contains(p)).collect();
+        for file in archives {
+            if list_button(ui, &file) {
+                self.dialog = Some(Dialog::Contents(Contents::of(file_name(&file), file, ui.ctx())));
+            }
+        }
+        // a game's files are mostly in one place
+        let mut folders: Vec<(PathBuf, PathBuf)> = Vec::new();
+        // (an installer rather than its other parts)
+        let (parts, whole): (Vec<&Source>, Vec<&Source>) = recipe.sources.iter().partition(|s| s.process == Some(false));
+        for file in whole.into_iter().chain(parts).filter_map(|s| self.dirs.path(recipe, s)).filter(|p| p.exists()) {
+            let folder = local::folder(&file).to_path_buf();
+            if !folders.iter().any(|f| f.0 == folder) {
+                folders.push((folder, file));
+            }
+        }
+        for (folder, file) in folders {
+            if ui.button("Show files").on_hover_text(format!("Open {}", folder.display())).clicked() {
+                self.show_file(ui.ctx(), file);
+            }
         }
     }
 
@@ -1197,14 +1420,16 @@ impl App {
         if busy {
             return;
         }
+        // (the games' list is for building them)
+        let is_package = !recipe.is_runtime && self.filter.show == Show::Carts;
         wrapped_buttons(ui, |ui| {
-            if play::CAN_PLAY && !recipe.is_runtime && !recipe.is_answer() {
+            if play::CAN_PLAY && is_package && !recipe.is_answer() {
                 let refusal = self.cannot_play();
                 if ui.add_enabled(refusal.is_none(), plain("Play")).on_disabled_hover_text(refusal.unwrap_or_default()).clicked() {
                     self.play(index, cart.into());
                 }
             }
-            if !recipe.is_runtime {
+            if is_package {
                 let write = if unverified.is_some() { plain("Write to drive…") } else { primary("Write to drive…") };
                 if ui.add(write).clicked() {
                     self.dialog = Some(Dialog::Write(WriteTo {
@@ -1213,13 +1438,13 @@ impl App {
                     }));
                 }
             }
-            if ui.button("Contents…").on_hover_text("List the files in it").clicked() {
+            if matches!(self.filter.show, Show::Carts | Show::Runtimes) && ui.button("Contents…").on_hover_text("List the files in it").clicked() {
                 self.dialog = Some(Dialog::Contents(Contents::of(describe(recipe), cart.into(), ui.ctx())));
             }
             if rebuild {
                 self.build_buttons(ui, index);
             }
-            if !recipe.is_runtime && ui.button("Delete…").clicked() {
+            if is_package && ui.button("Delete…").clicked() {
                 let name = file_name(cart);
                 self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), files: self.places.carts(&name), name, error: None }));
             }
@@ -1369,7 +1594,7 @@ impl App {
             self.ask(ctx);
             return;
         };
-        let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_) | Dialog::DeleteFiles(_)) { 500.0 } else { 660.0 };
+        let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_) | Dialog::DeleteRecipe(_) | Dialog::DeleteFiles(_)) { 500.0 } else { 660.0 };
         let frame = egui::Frame::window(&ctx.global_style()).inner_margin(24.0);
         let modal = egui::Modal::new(egui::Id::unique("dialog")).frame(frame).show(ctx, |ui| {
             ui.set_width(width);
@@ -1378,6 +1603,7 @@ impl App {
                 Dialog::Write(w) => self.write_to(ui, w),
                 Dialog::Verify(v) => self.verify(ui, v),
                 Dialog::Delete(d) => self.delete(ui, d),
+                Dialog::DeleteRecipe(d) => self.delete_recipe(ui, d),
                 Dialog::Contents(c) => contents_dialog(ui, c),
                 Dialog::DeleteFiles(d) => self.delete_files(ui, d),
                 Dialog::Quit => self.quit(ui),
@@ -1753,6 +1979,91 @@ impl App {
         }).inner
     }
 
+    fn ask_to_delete_recipe(&mut self, ctx: &egui::Context, file: PathBuf) {
+        let inside: Vec<usize> = (0..self.recipes.len()).filter(|r| self.recipes[*r].local.as_ref() == Some(&file)).collect();
+        let packages = Builds::load(&self.places.builds).carts_of(&[&self.places.content, &self.places.creator], &self.recipes, &inside).into_iter()
+            .map(|p| (fs::metadata(&p).map_or(0, |m| m.len()), p)).map(|(size, p)| (p, size)).collect();
+        let (sender, listing) = mpsc::channel();
+        let (dirs, recipes, ctx) = (self.dirs.clone(), self.recipes.clone(), ctx.clone());
+        thread::spawn(move || {
+            let _ = sender.send(sources::only_used_by(sources::list(&dirs, &recipes), &inside));
+            ctx.request_repaint();
+        });
+        self.dialog = Some(Dialog::DeleteRecipe(DeleteRecipe {
+            file, listing: Some(listing), downloads: Vec::new(), with_downloads: false, packages, with_packages: false, deleting: false, error: None,
+        }));
+    }
+
+    fn delete_recipe(&mut self, ui: &mut egui::Ui, d: &mut DeleteRecipe) -> bool {
+        if let Some(files) = d.listing.as_ref().and_then(|l| l.try_recv().ok()) {
+            (d.downloads, d.listing) = (files, None);
+        }
+        let recipes = self.recipes.clone();
+        let inside: Vec<&Recipe> = recipes.iter().filter(|r| r.local.as_ref() == Some(&d.file)).collect();
+        ui.heading("Delete this custom recipe?");
+        ui.add(egui::Label::new(d.file.display().to_string()).wrap());
+        let names: Vec<String> = inside.iter().filter(|r| !r.personal).map(|r| describe(r)).collect();
+        if names.len() > 1 {
+            ui.add(egui::Label::new(RichText::new(format!("This file has {} recipes: {}", names.len(), names.join(", "))).color(WARN)).wrap());
+        }
+        if !d.packages.is_empty() {
+            let size = size_text(d.packages.iter().map(|p| p.1).sum());
+            let text = match d.packages.len() {
+                1 => format!("Also delete the package built with it ({size})"),
+                n => format!("Also delete the {n} packages built with it ({size})"),
+            };
+            let names: Vec<String> = d.packages.iter().map(|p| p.0.display().to_string()).collect();
+            ui.add_enabled(!d.deleting, egui::Checkbox::new(&mut d.with_packages, text))
+                .on_hover_text(format!("{}\n\nWithout the recipe, packages are no longer listed here. Saves and copies on drives are kept", names.join("\n")));
+        }
+        if d.listing.is_some() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.weak("Looking for its downloaded files");
+            });
+        } else if !d.downloads.is_empty() {
+            let names: Vec<String> = d.downloads.iter().map(|f| file_title(f, &recipes)).collect();
+            ui.add_enabled(!d.deleting, egui::Checkbox::new(&mut d.with_downloads, format!("Also delete its downloaded files ({})", files_text(&d.downloads))))
+                .on_hover_text(names.join("\n"));
+        }
+        let in_use = self.queue.jobs.iter().any(|j| j.is_active() && inside.iter().any(|r| j.needs_files_of(r, &recipes)));
+        let is_used = |p: &PathBuf| self.queue.jobs.iter().any(|j| j.is_active() && j.uses(&file_name(p), &recipes));
+        let package_in_use = d.with_packages && d.packages.iter().any(|p| is_used(&p.0));
+        if in_use {
+            ui.colored_label(WARN, "A task is using this recipe.");
+        } else if package_in_use {
+            ui.colored_label(WARN, "A task is using this package.");
+        }
+        if let Some(e) = &d.error {
+            ui.colored_label(BAD, e);
+        }
+        if d.deleting {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.label("Deleting…");
+            });
+            return false;
+        }
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            if ui.add_enabled(!in_use && !package_in_use, danger("Delete")).clicked() {
+                let packages: Vec<PathBuf> = d.packages.iter().filter(|_| d.with_packages).map(|p| p.0.clone()).collect();
+                let (file, downloads) = (d.file.clone(), if d.with_downloads { d.downloads.clone() } else { Vec::new() });
+                self.background(ui.ctx(), move || {
+                    // the others are deleted even if one can't be. The recipe stays then, to try again
+                    let remove = |file: &PathBuf| match fs::remove_file(file) {
+                        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("{}: {e}", file.display())),
+                        _ => Ok(()),
+                    };
+                    let mut errors: Vec<String> = downloads.iter().filter(|f| f.path.exists()).filter_map(|f| sources::delete(f).err()).collect();
+                    errors.extend(packages.iter().filter_map(|p| remove(p).err()));
+                    Message::RecipeDeleted(errors.into_iter().next().map_or(Ok(()), Err).and_then(|_| remove(&file)))
+                });
+                (d.deleting, d.error) = (true, None);
+            }
+            ui.button("Cancel").clicked()
+        }).inner
+    }
+
     fn delete_files(&mut self, ui: &mut egui::Ui, d: &mut DeleteFiles) -> bool {
         let (used, free): (Vec<&SourceFile>, Vec<&SourceFile>) = d.files.iter().partition(|f| self.in_use(f));
         match &d.files[..] {
@@ -1832,10 +2143,16 @@ impl eframe::App for App {
         // files may have been added or removed meanwhile
         let focused = ctx.input(|i| i.focused);
         if focused && !self.was_focused {
+            self.own_files_changed = true;
             self.check_files();
             self.update_shown();
         }
         self.was_focused = focused;
+        // (dialogs have indexes of the recipes)
+        if self.own_files_changed && self.dialog.is_none() {
+            self.own_files_changed = false;
+            self.reload_recipes();
+        }
         self.look_for_files(&ctx);
 
         if ctx.input(|i| i.viewport().close_requested()) && self.queue.is_active() {
@@ -1933,6 +2250,12 @@ fn button_row(ui: &mut egui::Ui, content: impl FnOnce(&mut egui::Ui)) {
     ui.allocate_ui_with_layout(vec2(ui.available_width(), height), Layout::left_to_right(Align::Center), content);
 }
 
+/// A button to list what's in an installer or archive, for files that are one
+fn list_button(ui: &mut egui::Ui, file: &Path) -> bool {
+    let text = if archives::is_installer(file) { "Installer contents…" } else { "Archive contents…" };
+    archives::can_list(file) && ui.button(text).on_hover_text(format!("List the files in {}", file_name(file))).clicked()
+}
+
 fn card() -> Frame {
     Frame::new().fill(CARD).stroke(Stroke::new(1.0, BORDER)).corner_radius(10.0).inner_margin(14.0)
 }
@@ -2006,11 +2329,11 @@ fn icon_url(game: &Game, recipes: &[Recipe]) -> Option<String> {
 
 impl Contents {
     fn of(title: String, file: PathBuf, ctx: &egui::Context) -> Contents {
-        // (it takes milliseconds, but the drive may have to start first)
+        // (it takes milliseconds for a cart, but large archives have to be read whole)
         let (sender, reading) = mpsc::channel();
         let (image, ctx) = (file.clone(), ctx.clone());
         thread::spawn(move || {
-            let _ = sender.send(contents::read(&image));
+            let _ = sender.send(contents::list(&image));
             ctx.request_repaint();
         });
         Contents { title, file, reading: Some(reading), entries: Ok(Vec::new()), open: HashSet::new(), search: String::new(), shown: Vec::new() }
@@ -2029,7 +2352,9 @@ fn contents_dialog(ui: &mut egui::Ui, c: &mut Contents) -> bool {
         c.update();
     }
     ui.heading(format!("Contents of {}", c.title));
-    ui.weak(file_name(&c.file)).on_hover_text(c.file.display().to_string());
+    if c.title != file_name(&c.file) {
+        ui.weak(file_name(&c.file)).on_hover_text(c.file.display().to_string());
+    }
     ui.add_space(4.0);
     match &c.entries {
         Err(e) => { ui.add(egui::Label::new(RichText::new(e).color(BAD)).wrap()); }
@@ -2101,10 +2426,16 @@ fn file_row(ui: &mut egui::Ui, height: f32, e: &contents::Entry, open: bool, who
     response.on_hover_text(more)
 }
 
-/// A row of a list: icon, title with a line below, and a status at the right
-fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, below: &str, (label, color): (&str, Color32), icons: &mut Icons) -> egui::Response {
+const CUSTOM_RECIPE: &str = "Custom recipe";
+
+/// A row of a list: icon, title with a line below, which can end with a mark for the user's own recipes, and a
+/// status at the right
+fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, (below, custom): (&str, bool), (label, color): (&str, Color32), icons: &mut Icons) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), ROW), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, selected, title));
+    response.widget_info(|| {
+        let label = if custom { format!("{title}, {CUSTOM_RECIPE}") } else { title.into() };
+        egui::WidgetInfo::selected(egui::Role::ListBoxOption, true, selected, label)
+    });
     let painter = ui.painter_at(rect);
     if selected {
         painter.rect(rect, 9.0, Color32::from_rgb(0x16, 0x34, 0x44), Stroke::new(1.0, Color32::from_rgb(0x1f, 0x6a, 0x86)), egui::StrokeKind::Inside);
@@ -2126,7 +2457,17 @@ fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, 
     let left = place.right() + 12.0;
     let painter = painter.with_clip_rect(egui::Rect::from_min_max(rect.min, egui::pos2(status.left() - 8.0, rect.max.y)));
     painter.text(egui::pos2(left, rect.center().y - 1.0), Align2::LEFT_BOTTOM, title, FontId::proportional(16.0), BRIGHT);
-    painter.text(egui::pos2(left, rect.center().y + 3.0), Align2::LEFT_TOP, below, FontId::proportional(13.5), if selected { TEXT } else { DIM });
+    let below = painter.layout_no_wrap(below.into(), FontId::proportional(13.5), if selected { TEXT } else { DIM });
+    let (at, right) = (egui::pos2(left, rect.center().y + 3.0), painter.clip_rect().right());
+    if custom {
+        // the text before it is cut off when there's no room for both
+        let mark = painter.layout_no_wrap(CUSTOM_RECIPE.into(), FontId::proportional(13.5), CUSTOM);
+        let x = (left + below.size().x + 10.0).min(right - mark.size().x).max(left);
+        painter.with_clip_rect(egui::Rect::from_min_max(rect.min, egui::pos2(x - 6.0, rect.max.y))).galley(at, below, DIM);
+        painter.galley(egui::pos2(x, at.y), mark, CUSTOM);
+    } else {
+        painter.galley(at, below, DIM);
+    }
     response
 }
 
@@ -2194,7 +2535,7 @@ fn medium_title(medium: &Medium) -> String {
 /// Which of its game's builds a cart is
 fn build_title(entry: &Entry) -> String {
     match entry.recipe.split(':').collect::<Vec<_>>()[..] {
-        [_, store, platform] => format!("{} ({})", store_title(store), platform_title(platform)),
+        [_, store, platform, ..] => format!("{} ({})", store_title(store), platform_title(platform)),
         _ => "Store not known".into(),
     }
 }
@@ -2202,7 +2543,7 @@ fn build_title(entry: &Entry) -> String {
 /// The store and platform in a recipe's full id
 fn origin(recipe: &str) -> String {
     match recipe.split(':').collect::<Vec<_>>()[..] {
-        [_, store, platform] => format!("{}, {}", store_title(store), platform_title(platform)),
+        [_, store, platform, ..] => format!("{}, {}", store_title(store), platform_title(platform)),
         _ => recipe.into(),
     }
 }
