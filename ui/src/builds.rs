@@ -82,6 +82,21 @@ impl Builds {
         found.into_iter().map(|f| f.map(|(_, u)| u)).collect()
     }
 
+    /// Each recipe's unverified carts besides those shown, the newest first. A cart in two directories is
+    /// listed once
+    pub fn others(&self, dirs: &[&Path], recipes: &[Recipe], shown: &[Vec<&Path>]) -> Vec<Vec<PathBuf>> {
+        let mut found: Vec<Vec<PathBuf>> = vec![Vec::new(); recipes.len()];
+        let mut all = self.all_unverified(dirs, recipes);
+        all.sort_by_key(|(_, time, _)| std::cmp::Reverse(*time));
+        for (r, _, cart) in all.into_iter().filter(|(r, ..)| !recipes[*r].is_runtime) {
+            let name = cart.file.file_name();
+            if !shown[r].iter().any(|s| s.file_name() == name) && !found[r].iter().any(|f| f.file_name() == name) {
+                found[r].push(cart.file);
+            }
+        }
+        found
+    }
+
     /// Every cart made with these recipes (their indexes), older ones too
     pub fn carts_of(&self, dirs: &[&Path], recipes: &[Recipe], of: &[usize]) -> Vec<PathBuf> {
         let mut carts: Vec<PathBuf> = self.all_unverified(dirs, recipes).into_iter()
@@ -163,6 +178,19 @@ mod tests {
         assert_eq!(of(&[1]), ["a_22222.kzp"]);
         assert_eq!(of(&[0, 1]), ["a_11111.kzp", "a_22222.kzp", "a_aaaaa.kzp"]);
         assert_eq!(of(&[2]), ["b_12345.kzp", "b_54321.kzp", "b_bbbbb.kzp"]);
+        // the ones that aren't shown: older than the tested cart or than another one
+        let others = |shown: &[&str]| -> Vec<String> {
+            let shown: Vec<PathBuf> = shown.iter().map(|f| dir.join(f)).collect();
+            let shown = [vec![], vec![], shown.iter().map(PathBuf::as_path).collect()];
+            let copies = dir.join("copies");
+            fs::create_dir_all(&copies).unwrap();
+            fs::write(copies.join("b_12345.kzp"), "x").unwrap();
+            Builds::load(&store).others(&[&dir, &copies], &recipes, &shown)[2].iter().map(|p| p.file_name().unwrap().to_str().unwrap().to_string()).collect()
+        };
+        let old = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1000);
+        fs::File::options().write(true).open(dir.join("b_54321.kzp")).unwrap().set_modified(old).unwrap();
+        assert_eq!(others(&["b_bbbbb.kzp"]), ["b_12345.kzp", "b_54321.kzp"]);
+        assert_eq!(others(&["b_bbbbb.kzp", "b_12345.kzp"]), ["b_54321.kzp"]);
         fs::remove_dir_all(dir).unwrap();
     }
 

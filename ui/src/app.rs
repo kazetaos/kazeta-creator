@@ -178,6 +178,8 @@ struct Local {
     cart: Option<PathBuf>,
     /// A cart that isn't, if it's newer
     unverified: Option<Unverified>,
+    /// Its other carts, older than these
+    older: Vec<PathBuf>,
     missing: Vec<PathBuf>,
 }
 
@@ -566,7 +568,9 @@ impl App {
     fn check_files(&mut self) {
         self.files_changed = true;
         self.kazeta = play::is_installed();
-        let unverified = Builds::load(&self.places.builds).unverified(&[&self.places.content, &self.places.creator], &self.recipes);
+        let builds = Builds::load(&self.places.builds);
+        let dirs: [&Path; 2] = [&self.places.content, &self.places.creator];
+        let unverified = builds.unverified(&dirs, &self.recipes);
         let time = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
         self.local = self.recipes.iter().zip(unverified).map(|(r, unverified)| {
             let cart = self.places.made(r)
@@ -574,11 +578,15 @@ impl App {
                 .filter(|p| unverified.as_ref().is_none_or(|u| u.file != *p));
             if r.is_own() {
                 // there's no hash to verify it with
-                return Local { cart: unverified.map(|u| u.file), unverified: None, missing: if r.personal { Vec::new() } else { self.dirs.missing(r) } };
+                return Local { cart: unverified.map(|u| u.file), unverified: None, older: Vec::new(), missing: if r.personal { Vec::new() } else { self.dirs.missing(r) } };
             }
             let unverified = unverified.filter(|u| cart.as_ref().is_none_or(|c| time(c) < time(&u.file)));
-            Local { cart, unverified, missing: self.dirs.missing(r) }
+            Local { cart, unverified, older: Vec::new(), missing: self.dirs.missing(r) }
         }).collect();
+        let shown: Vec<Vec<&Path>> = self.local.iter()
+            .map(|l| l.cart.iter().chain(l.unverified.iter().map(|u| &u.file)).map(PathBuf::as_path).collect()).collect();
+        let older = builds.others(&dirs, &self.recipes, &shown);
+        self.local.iter_mut().zip(older).for_each(|(l, older)| l.older = older);
         self.set_collection(Collection::load(&self.places.collection));
     }
 
@@ -1305,6 +1313,9 @@ impl App {
                 let last = i + 1 == made.len();
                 ui.push_id(cart, |ui| self.made(ui, index, cart, *unverified, active, last));
             }
+            if self.filter.show == Show::Carts && !local.older.is_empty() {
+                self.older(ui, recipe, &local.older);
+            }
             if !made.is_empty() {
                 // nothing to say about its files
             } else if recipe.personal && !self.signed_in(&recipe.provider) {
@@ -1449,6 +1460,27 @@ impl App {
                 self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), files: self.places.carts(&name), name, error: None }));
             }
         });
+    }
+
+    /// A recipe's older carts, which a newer one has replaced in the lists, to delete them
+    fn older(&mut self, ui: &mut egui::Ui, recipe: &Recipe, carts: &[PathBuf]) {
+        ui.add_space(6.0);
+        ui.label(RichText::new("Older builds").strong().family(bold()));
+        for cart in carts {
+            let Ok(about) = fs::metadata(cart) else { continue };
+            let time = about.modified().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map_or(0, |d| d.as_secs());
+            let name = file_name(cart);
+            ui.push_id(cart, |ui| ui.horizontal(|ui| {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui.button("Delete…").clicked() {
+                        self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), files: self.places.carts(&name), name: name.clone(), error: None }));
+                    }
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        ui.add(egui::Label::new(format!("{name} ({}), {}", size_text(about.len()), date(time))).truncate()).on_hover_text(cart.display().to_string());
+                    });
+                });
+            }));
+        }
     }
 
     // ---- jobs
