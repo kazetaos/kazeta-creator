@@ -2,6 +2,7 @@
 //! file system. A drive is known by the UUID of what's on it, so nothing extra is written to it: a file
 //! system's own, or a flashed cart's, which is its game's (see `build::image_uuid`).
 
+use std::cmp::Reverse;
 use std::collections::BTreeMap;
 use std::fs;
 use std::io::ErrorKind;
@@ -235,15 +236,17 @@ impl Collection {
         self.media.values().flat_map(|m| m.files.values().map(move |e| (m, e))).filter(|(_, e)| e.is_of(recipe)).collect()
     }
 
-    /// The carts on each drive, as (UUID, paths), both in the games' order. `shown` picks the carts;
+    /// The carts on each drive, as (UUID, paths): what was written last is first, a drive by the last of its
+    /// carts. Those not written here have no date, so they're at the end, by name. `shown` picks the carts;
     /// a drive with only runtimes is listed with those
     pub fn by_medium(&self, shown: impl Fn(&Medium, &Entry) -> bool) -> Vec<(String, Vec<String>)> {
         let mut all: Vec<_> = self.media.iter().filter_map(|(uuid, m)| {
             let only_runtimes = m.files.keys().all(|p| p.ends_with(".kzr"));
             let mut files: Vec<_> = m.files.iter().filter(|(p, e)| (only_runtimes || !p.ends_with(".kzr")) && shown(m, e)).collect();
-            files.sort_by_cached_key(|(p, e)| (norm(&e.name), p.to_string()));
-            let first = norm(&files.first()?.1.name);
-            Some((first, uuid.clone(), files.into_iter().map(|(p, _)| p.clone()).collect()))
+            // (without a date it's None, which is less than any)
+            files.sort_by_cached_key(|(p, e)| (Reverse(e.written), norm(&e.name), p.to_string()));
+            let first = files.first()?.1;
+            Some(((Reverse(first.written), norm(&first.name)), uuid.clone(), files.into_iter().map(|(p, _)| p.clone()).collect()))
         }).collect();
         all.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
         all.into_iter().map(|(_, uuid, files)| (uuid, files)).collect()
@@ -354,11 +357,23 @@ mod tests {
         c.add("1", "One", 1, vec![written("n.kzp", &r[3], "x"), written("b.kzp", &r[1], "x"), written("w.kzr", &r[0], "x")]);
         c.add("2", "Two", 1, vec![written(FLASHED, &r[0], "x")]);
         c.add("3", "Three", 1, vec![written("w.kzr", &r[3], "x")]);
-        let list = |shown: fn(&Medium, &Entry) -> bool| {
+        // written at the same time: by name
+        c.media.values_mut().flat_map(|m| m.files.values_mut()).for_each(|e| e.written = Some(1));
+        let list = |c: &Collection, shown: fn(&Medium, &Entry) -> bool| {
             c.by_medium(shown).into_iter().map(|(u, f)| format!("{u}:{}", f.join(","))).collect::<Vec<_>>().join(" ")
         };
-        assert_eq!(list(|_, _| true), "2: 1:b.kzp,n.kzp 3:w.kzr");
-        assert_eq!(list(|m, e| m.name == "One" && e.name == "N"), "1:n.kzp");
+        assert_eq!(list(&c, |_, _| true), "2: 1:b.kzp,n.kzp 3:w.kzr");
+        assert_eq!(list(&c, |m, e| m.name == "One" && e.name == "N"), "1:n.kzp");
+
+        // the last written first, and what wasn't written here at the end. (the runtime's date doesn't count)
+        let mut set = |uuid: &str, path: &str, time| c.media.get_mut(uuid).unwrap().files.get_mut(path).unwrap().written = time;
+        set("1", "b.kzp", Some(10));
+        set("1", "n.kzp", Some(30));
+        set("1", "w.kzr", Some(90));
+        set("2", FLASHED, None);
+        set("3", "w.kzr", Some(40));
+        assert_eq!(list(&c, |_, _| true), "3:w.kzr 1:n.kzp,b.kzp 2:");
+        assert_eq!(list(&c, |_, e| e.name != "N"), "1:b.kzp 2:");
     }
 
     #[test]
