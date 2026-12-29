@@ -12,8 +12,8 @@ use eframe::egui;
 
 use crate::command::lock;
 
-/// Twice the size shown, for high-density screens
-const SIZE: u32 = 72;
+/// The size of icons in carts. They're shown at a multiple of it, so that all their pixels are the same size
+pub const SIZE: u32 = 32;
 const MAX_BYTES: u64 = 8 << 20;
 
 pub struct Icons {
@@ -48,7 +48,9 @@ impl Icons {
     /// Takes in the icons loaded since the last frame
     pub fn update(&mut self, ctx: &egui::Context) {
         while let Ok((url, image)) = self.loaded.try_recv() {
-            let texture = ctx.load_texture(&url, image, egui::TextureOptions::LINEAR);
+            let sharp = image.size[0] <= SIZE as usize;
+            let options = if sharp { egui::TextureOptions::NEAREST } else { egui::TextureOptions::LINEAR };
+            let texture = ctx.load_texture(&url, image, options);
             self.textures.insert(url, Some(texture));
         }
     }
@@ -71,14 +73,20 @@ fn load(agent: &ureq::Agent, cache: &Path, url: &str) -> Option<egui::ColorImage
         let _ = fs::create_dir_all(cache).and_then(|_| fs::write(&file, &bytes));
         Some(bytes)
     })?;
+    // a number is the layer of an .ico that the cart has, else it's a path in a zip file
+    let layer = member.and_then(|m| m.parse().ok());
     let bytes = match member {
-        Some(member) => unzip(&bytes, member)?,
-        None => bytes,
+        Some(member) if layer.is_none() => unzip(&bytes, member)?,
+        _ => bytes,
     };
-    let image = decode_ico(&bytes).or_else(|| decode(&bytes))?;
-    // small icons are pixel art, or look like it: keep them sharp
-    let filter = if image.width() <= 32 { image::imageops::FilterType::Nearest } else { image::imageops::FilterType::Lanczos3 };
-    let image = image.resize(SIZE, SIZE, filter).into_rgba8();
+    let image = decode_ico(&bytes, layer).or_else(|| decode(&bytes))?;
+    // small icons are pixel art, or look like it: keep them sharp. Larger ones keep some of their detail
+    let (size, filter) = if image.width().max(image.height()) <= SIZE {
+        (SIZE, image::imageops::FilterType::Nearest)
+    } else {
+        (2 * SIZE, image::imageops::FilterType::Lanczos3)
+    };
+    let image = image.resize_exact(size, size, filter).into_rgba8();
     let size = [image.width() as usize, image.height() as usize];
     Some(egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw()))
 }
@@ -101,14 +109,15 @@ fn decode(bytes: &[u8]) -> Option<image::DynamicImage> {
     reader.decode().ok()
 }
 
-/// The largest layer of an .ico that can be read. The image crate only tries one, and refuses the
+/// The given layer of an .ico, else the largest that can be read. The image crate only tries one, and refuses the
 /// file if that one is a PNG without transparency or isn't as large as the file says, which is common
-fn decode_ico(bytes: &[u8]) -> Option<image::DynamicImage> {
+fn decode_ico(bytes: &[u8], layer: Option<usize>) -> Option<image::DynamicImage> {
     let count = u16::from_le_bytes(bytes.strip_prefix(&[0, 0, 1, 0])?.get(..2)?.try_into().ok()?);
     let mut entries: Vec<&[u8]> = bytes.get(6..)?.chunks_exact(16).take(count.into()).collect();
+    let wanted = layer.and_then(|l| entries.get(l).copied());
     // a width of 0 is 256; then the most colors
     entries.sort_by_key(|e| std::cmp::Reverse((e[0].wrapping_sub(1), u16::from_le_bytes([e[6], e[7]]))));
-    entries.iter().find_map(|entry| {
+    wanted.iter().chain(&entries).find_map(|entry| {
         let number = |at: usize| u32::from_le_bytes([entry[at], entry[at + 1], entry[at + 2], entry[at + 3]]) as usize;
         let start = number(12);
         let layer = bytes.get(start..start.checked_add(number(8))?)?;
@@ -153,10 +162,13 @@ mod tests {
     fn reads_icons_the_image_crate_refuses() {
         let (small, large) = (png(32), png(128));
         // without transparency, and not the 256 pixels the entry says
-        assert_eq!(decode_ico(&ico(&[(32, &small), (0, &large)])).unwrap().width(), 128);
+        assert_eq!(decode_ico(&ico(&[(32, &small), (0, &large)]), None).unwrap().width(), 128);
+        // the layer the recipe names, or the largest if there's no such layer
+        assert_eq!(decode_ico(&ico(&[(32, &small), (0, &large)]), Some(0)).unwrap().width(), 32);
+        assert_eq!(decode_ico(&ico(&[(32, &small), (0, &large)]), Some(2)).unwrap().width(), 128);
         // a damaged layer: the next one
-        assert_eq!(decode_ico(&ico(&[(0, b"\x89PNG"), (32, &small)])).unwrap().width(), 32);
-        assert!(decode_ico(&ico(&[(32, b"")])).is_none() && decode_ico(&small).is_none());
+        assert_eq!(decode_ico(&ico(&[(0, b"\x89PNG"), (32, &small)]), None).unwrap().width(), 32);
+        assert!(decode_ico(&ico(&[(32, b"")]), None).is_none() && decode_ico(&small, None).is_none());
     }
 
     #[test]

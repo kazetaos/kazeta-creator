@@ -16,7 +16,7 @@ use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_l
 use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
 use crate::command::{Task, lock};
 use crate::contents::{self, Kind};
-use crate::icons::Icons;
+use crate::icons::{self, Icons};
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
 use crate::local;
 use crate::media::{self, Drive, Volume, size_text};
@@ -1061,7 +1061,7 @@ impl App {
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
+                let (rect, _) = ui.allocate_exact_size(Vec2::splat(64.0), Sense::hover());
                 paint_icon(ui.painter(), rect, &game.title, icon_url(&game, &self.recipes).as_deref(), &mut self.icons);
                 ui.add_space(4.0);
                 ui.add(egui::Label::new(RichText::new(&game.title).size(TITLE).strong().family(bold())).wrap());
@@ -1124,7 +1124,7 @@ impl App {
             if let Some((uuid, medium, path, entry)) = found {
                 let recipe = self.recipes.iter().find(|r| entry.is_of(r));
                 ui.horizontal(|ui| {
-                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(56.0), Sense::hover());
+                    let (rect, _) = ui.allocate_exact_size(Vec2::splat(64.0), Sense::hover());
                     paint_icon(ui.painter(), rect, &entry.name, recipe.and_then(Recipe::icon_url).as_deref(), &mut self.icons);
                     ui.add_space(4.0);
                     ui.add(egui::Label::new(RichText::new(&entry.name).size(TITLE).strong().family(bold())).wrap());
@@ -2443,7 +2443,7 @@ fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, 
         painter.rect_filled(rect, 9.0, CARD);
     }
 
-    let place = egui::Rect::from_min_size(rect.min + vec2(9.0, 9.0), Vec2::splat(ROW - 18.0));
+    let place = egui::Rect::from_min_size(rect.min + Vec2::splat((ROW - 32.0) / 2.0), Vec2::splat(32.0));
     paint_icon(&painter, place, title, icon, icons);
 
     // what's worth noticing is colored, and stands out in a pill
@@ -2471,13 +2471,22 @@ fn draw_row(ui: &mut egui::Ui, selected: bool, title: &str, icon: Option<&str>, 
     response
 }
 
+/// Where an icon is drawn in the space for it: at the largest multiple of its size, in the screen's pixels, that fits
+fn icon_rect(space: egui::Rect, pixels_per_point: f32) -> egui::Rect {
+    let size = icons::SIZE as f32;
+    let size = size * (space.width() * pixels_per_point / size + 0.01).floor().max(1.0);
+    let min = (space.center() * pixels_per_point - Vec2::splat(size / 2.0)).round();
+    egui::Rect::from_min_size(min / pixels_per_point, Vec2::splat(size / pixels_per_point))
+}
+
 fn paint_icon(painter: &egui::Painter, rect: egui::Rect, title: &str, url: Option<&str>, icons: &mut Icons) {
     let texture = url.and_then(|url| icons.get(url));
     if let Some(texture) = texture {
         let uv = egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0));
-        painter.add(egui::epaint::RectShape::filled(rect, 7.0, Color32::WHITE).with_texture(texture, uv));
+        let rect = icon_rect(rect, painter.ctx().pixels_per_point());
+        painter.image(texture, rect, uv, Color32::WHITE);
         // black icons would be lost on the background
-        painter.rect_stroke(rect, 7.0, Stroke::new(1.0, Color32::from_white_alpha(20)), egui::StrokeKind::Inside);
+        painter.rect_stroke(rect, 0.0, Stroke::new(1.0, Color32::from_white_alpha(20)), egui::StrokeKind::Outside);
         return;
     }
     // no icon: the first letter, on a color of its own
@@ -2731,6 +2740,15 @@ mod tests {
         assert_eq!(steam_question("Steam Guard code:", None).unwrap(), "Steam Guard code:");
         assert_eq!(steam_question("Two-factor code:", None).unwrap(), "Steam Guard code:");
         assert_eq!(steam_question("Checking:", None), None);
+    }
+
+    #[test]
+    fn draws_icons_at_whole_multiples() {
+        for (space, scale, shown) in [(32.0, 1.0, 32.0), (32.0, 1.25, 32.0), (32.0, 1.5, 32.0), (32.0, 2.0, 64.0), (64.0, 1.0, 64.0), (64.0, 1.5, 96.0), (24.0, 1.0, 32.0)] {
+            let rect = icon_rect(egui::Rect::from_min_size(egui::pos2(10.3, 7.7), Vec2::splat(space)), scale) * scale;
+            assert!((rect.width() - shown).abs() < 0.01, "{space} at {scale}: {}", rect.width());
+            assert!((rect.min - rect.min.round()).length() < 0.01);
+        }
     }
 
     #[test]
