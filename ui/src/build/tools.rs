@@ -86,7 +86,7 @@ pub fn check(recipe: &Recipe) -> Result<(), String> {
     let missing: Vec<String> = TOOLS.iter().filter(|(t, _)| needed.contains(t) && !is_installed(t))
         .map(|(t, package)| if t == package { t.to_string() } else { format!("{t} (package {package})") }).collect();
     if missing.is_empty() { Ok(()) } else {
-        Err(format!("making this needs programs that aren't installed: {}", missing.join(", ")))
+        Err(format!("building this needs programs that aren't installed: {}", missing.join(", ")))
     }
 }
 

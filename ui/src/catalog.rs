@@ -145,20 +145,23 @@ pub fn build(recipes: &[Recipe], libraries: &Libraries) -> Vec<Game> {
     games
 }
 
+/// The tabs, in the order carts are made and used
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Show {
-    All,
-    WithRecipe,
+    Games,
+    /// Games whose cart has been made
     Carts,
     /// Carts written to drives, which the interface lists by drive instead of by game
-    OnMedia,
+    Drives,
     Runtimes,
     /// What was downloaded to make carts, which the interface lists by file
-    Files,
+    GameFiles,
 }
 
 pub struct Filter {
     pub show: Show,
+    /// These two are only for `Show::Games`
+    pub with_recipe: bool,
     pub owned_only: bool,
     /// Store name, or empty for every store
     pub store: String,
@@ -171,24 +174,19 @@ impl Filter {
         if game.is_runtime != (self.show == Show::Runtimes) {
             return false;
         }
-        let recipe_of_store = |r: &&usize| self.store.is_empty() || recipes[**r].provider == self.store;
+        let of_store = |store: &String| self.store.is_empty() || *store == self.store;
+        let recipe_of_store = |r: usize| of_store(&recipes[r].provider);
+        let mut own_recipes = game.recipes.iter().copied();
         let ok = match self.show {
-            Show::All => self.store.is_empty() || game.recipes.iter().any(|r| recipe_of_store(&r))
-                || game.owned.iter().any(|o| o.store == self.store),
-            Show::WithRecipe => game.recipes.iter().any(|r| recipe_of_store(&r)),
-            Show::Carts => game.recipes.iter().any(|r| recipe_of_store(&r) && has_cart(*r)),
-            Show::OnMedia | Show::Files => false,
+            // owned where the recipe takes the game from
+            Show::Games if self.with_recipe => own_recipes.any(|r| recipe_of_store(r) && (!self.owned_only || game.owns(&recipes[r]))),
+            Show::Games => game.owned.iter().any(|o| of_store(&o.store)) || (!self.owned_only && own_recipes.any(recipe_of_store)),
+            Show::Carts => own_recipes.any(|r| recipe_of_store(r) && has_cart(r)),
+            Show::Drives | Show::GameFiles => false,
             Show::Runtimes => true,
-        };
-        // of the games with recipes, those owned where the recipe takes the game from
-        let owned = match self.show {
-            _ if !self.owned_only => true,
-            Show::Runtimes => true,
-            Show::All => game.owned.iter().any(|o| self.store.is_empty() || o.store == self.store),
-            _ => game.recipes.iter().filter(recipe_of_store).any(|r| game.owns(&recipes[*r])),
         };
         let words = self.search.split_whitespace().map(norm);
-        ok && owned && words.filter(|w| !w.is_empty()).all(|w| game.norm.contains(&w))
+        ok && words.filter(|w| !w.is_empty()).all(|w| game.norm.contains(&w))
     }
 }
 
@@ -242,18 +240,19 @@ mod tests {
     #[test]
     fn filters() {
         let (recipes, games) = setup();
-        let count = |show, owned_only, store: &str, search: &str| {
-            let f = Filter { show, owned_only, store: store.into(), search: search.into() };
+        let count = |show, with_recipe, owned_only, store: &str, search: &str| {
+            let f = Filter { show, with_recipe, owned_only, store: store.into(), search: search.into() };
             games.iter().filter(|g| f.matches(g, &recipes, |r| r == 1)).count()
         };
-        assert_eq!(count(Show::All, false, "", ""), 7);
-        assert_eq!(count(Show::WithRecipe, false, "", ""), 2);
-        assert_eq!(count(Show::WithRecipe, true, "", ""), 1);
-        assert_eq!(count(Show::WithRecipe, true, "itch", ""), 0);
-        assert_eq!(count(Show::All, true, "steam", ""), 3);
-        assert_eq!(count(Show::Carts, false, "", ""), 1);
-        assert_eq!(count(Show::Runtimes, false, "", ""), 1);
-        assert_eq!(count(Show::All, false, "", "the mess"), 0); // "the" isn't in the normalized title
-        assert_eq!(count(Show::All, false, "", "MESS"), 1);
+        assert_eq!(count(Show::Games, false, false, "", ""), 7);
+        assert_eq!(count(Show::Games, true, false, "", ""), 2);
+        assert_eq!(count(Show::Games, true, true, "", ""), 1);
+        assert_eq!(count(Show::Games, true, true, "itch", ""), 0);
+        assert_eq!(count(Show::Games, false, true, "steam", ""), 3);
+        assert_eq!(count(Show::Carts, false, false, "", ""), 1);
+        assert_eq!(count(Show::Carts, true, true, "", ""), 1); // the filters of another tab
+        assert_eq!(count(Show::Runtimes, false, false, "", ""), 1);
+        assert_eq!(count(Show::Games, false, false, "", "the mess"), 0); // "the" isn't in the normalized title
+        assert_eq!(count(Show::Games, false, false, "", "MESS"), 1);
     }
 }

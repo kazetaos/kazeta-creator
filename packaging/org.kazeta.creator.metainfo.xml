@@ -9,8 +9,8 @@
     <name>Kazeta</name>
   </developer>
   <description>
-    <p>Kazeta Creator makes carts for the Kazeta operating system from games you own, using tested recipes.
-      It downloads the games from your Steam, GOG, Epic, Amazon and itch.io libraries, and writes the carts to
+    <p>Kazeta Creator builds game packages for the Kazeta operating system from games you own, using tested recipes.
+      It downloads the games from your Steam, GOG, Epic, Amazon and itch.io libraries, and writes the packages to
       SD cards and other drives.</p>
   </description>
   <launchable type="desktop-id">org.kazeta.creator.desktop</launchable>

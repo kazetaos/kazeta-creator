@@ -428,7 +428,7 @@ pub fn answers<'a>(recipe: &Recipe, all: &'a [Recipe]) -> Vec<&'a Recipe> {
     all.iter().filter(|r| r.is_answer() && base_game(r, all).is_some_and(|b| b.full_id() == game.full_id())).collect()
 }
 
-/// Where game files are looked for. What's downloaded goes in `games`, a directory of Kazeta Creator's
+/// Where files are looked for. What's downloaded goes in `games`, a directory of Kazeta Creator's
 /// own; the others are only read
 #[derive(Clone, Debug)]
 pub struct SourceDirs {

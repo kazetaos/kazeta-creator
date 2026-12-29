@@ -54,7 +54,7 @@ impl Checker<'_> {
     pub fn files(&self, root: &Path) -> Result<Vec<Checked>, String> {
         let files = media::carts_on(root).map_err(|e| format!("Can't read the drive: {e}"))?;
         if files.is_empty() {
-            return Err("There are no carts or runtimes on this drive".into());
+            return Err("There are no packages or runtimes on this drive".into());
         }
         let sizes: Vec<u64> = files.iter().map(|f| fs::metadata(f).map_or(0, |m| m.len())).collect();
         let total: u64 = sizes.iter().sum();
@@ -143,7 +143,7 @@ impl Checker<'_> {
             return Ok(Verdict::Intact(format!("{id}, the released version")));
         }
         if let Some(recipe) = self.builds.recipe_of(hash) {
-            return Ok(Verdict::Intact(format!("{recipe}, as made here, but not the recipe's verified one")));
+            return Ok(Verdict::Intact(format!("{recipe}, as built here, but not the recipe's verified one")));
         }
         let Some(name) = name else {
             return Ok(Verdict::Unknown(format!("matches no recipe: it's damaged, or was made from another version (hash {hash})")));
@@ -190,7 +190,7 @@ pub fn summary(results: &[Checked]) -> Result<State, String> {
     Ok(if unknown.is_empty() {
         State::Done(format!("{count} checked, no damage found"))
     } else {
-        State::Unverified(format!("{} of {count} can't be verified, see the log: {}", unknown.len(), unknown.join(", ")))
+        State::Unverified(format!("Can't tell whether {} of {count} is damaged, see the log: {}", unknown.len(), unknown.join(", ")))
     })
 }
 
@@ -249,7 +249,7 @@ mod tests {
         let good = image(3, 1);
         let recipes = crate::recipes::parse(&format!("- {{name: A, id: a, provider: gog, platform: linux, xxh3sum: '{}'}}", hash(&good))).unwrap();
         let check = || s.checker(&recipes).files(&drive);
-        assert!(check().unwrap_err().contains("no carts"));
+        assert!(check().unwrap_err().contains("no packages"));
 
         fs::write(drive.join("renamed.kzp"), &good).unwrap();
         let old = image(3, 2);

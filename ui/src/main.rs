@@ -38,8 +38,8 @@ fn main() -> eframe::Result {
             .with_title("Kazeta Creator")
             .with_app_id("org.kazeta.creator")
             .with_icon(icon)
-            .with_inner_size([1100.0, 740.0])
-            .with_min_inner_size([760.0, 480.0]),
+            .with_inner_size([1280.0, 840.0])
+            .with_min_inner_size([860.0, 540.0]),
         ..Default::default()
     };
     eframe::run_native("Kazeta Creator", options, Box::new(|cc| {

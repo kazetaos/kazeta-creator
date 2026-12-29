@@ -41,7 +41,7 @@ impl Root {
 
     pub fn mount(&self, base_cart: &Path) -> Result<(), String> {
         let cart = std::path::absolute(base_cart).map_err(failed(base_cart))?;
-        let cart = cart.to_str().filter(|c| !c.contains('\n')).ok_or("the base game cart's path can't be used")?;
+        let cart = cart.to_str().filter(|c| !c.contains('\n')).ok_or("the base game package's path can't be used")?;
         self.step(&format!("mount {cart}"), "Failed to mount the DLC on top of its base game")
     }
 
@@ -86,7 +86,7 @@ impl Helper {
         if helper.answer() == READY {
             return Ok(helper);
         }
-        Err(if system::interrupted() { "Cancelled" } else { "making DLC needs root to mount its base game, which wasn't allowed" }.into())
+        Err(if system::interrupted() { "Cancelled" } else { "building DLC needs root to mount its base game, which wasn't allowed" }.into())
     }
 
     /// Empty if it ended

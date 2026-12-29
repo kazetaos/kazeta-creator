@@ -172,7 +172,7 @@ fn check(expected: Option<&str>, written: u64, read: u64) -> Result<String, Stri
     }
     let written = format!("{written:016x}");
     match expected {
-        Some(e) if written != e => Err("The cart file is damaged (its hash changed): make it again".into()),
+        Some(e) if written != e => Err("The package file is damaged (its hash changed): rebuild it".into()),
         _ => Ok(written),
     }
 }
@@ -184,7 +184,7 @@ pub fn flash(cart: &Path, mut device: File, device_size: u64, expected: Option<&
     let mut src = File::open(cart).map_err(|e| format!("{}: {}", cart.display(), e))?;
     let size = src.metadata().map_err(|e| e.to_string())?.len();
     if size > device_size {
-        return Err(format!("The cart ({}) is larger than the drive ({})", size_text(size), size_text(device_size)));
+        return Err(format!("The package ({}) is larger than the drive ({})", size_text(size), size_text(device_size)));
     }
     let total = size.max(1) as f32;
     // a partition table's backup at the end of the drive would describe what's gone

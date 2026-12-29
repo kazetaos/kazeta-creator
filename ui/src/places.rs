@@ -76,7 +76,7 @@ impl Places {
     pub fn keep(&self, cart: &Path) -> Result<PathBuf, String> {
         let dir = self.output.as_ref().unwrap_or(&self.content);
         let to = dir.join(cart.file_name().unwrap_or_default());
-        let fail = |e: io::Error| format!("Can't move the cart to {}: {e}", dir.display());
+        let fail = |e: io::Error| format!("Can't move the package to {}: {e}", dir.display());
         fs::create_dir_all(dir).map_err(fail)?;
         if fs::rename(cart, &to).is_ok() {
             return Ok(to);

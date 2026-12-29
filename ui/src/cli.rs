@@ -18,27 +18,27 @@ use crate::jobs::{Action, BUILD, Context, State, builder};
 use crate::places::{Places, config_dir, data_dir};
 use crate::recipes::{self, Recipe, SourceDirs};
 use crate::sources::DISC;
-use crate::store::{Status, Stores};
+use crate::store::{Status, Stores, sign_in_help};
 
 const HELP: &str = "\
-Makes Kazeta carts from the recipes in contentdb.yaml.
+Builds Kazeta packages from the recipes in contentdb.yaml.
 
 Usage: kazeta-creator [command]
 
   (none)                        Open the window
-  make <id>...                  Make carts, downloading their games' files if needed. `make` can be left out
+  build <id>...                 Build packages, downloading their files if needed. `build` can be left out
       -o, --output DIR            Put them in DIR instead of ~/.local/share/kazeta/content
-      --dlc                       Make the cart that unlocks the DLC you own of these games, for DLC that is
-                                  in the game's own files. It goes on the same drive as the game's cart
-      --legacy                    Make the image as before carts were reproducible, to check old hashes
+      --dlc                       Build the package that unlocks the DLC you own of these games, for DLC that is
+                                  in the game's own files. It goes on the same drive as the game's package
+      --legacy                    Build the image as before packages were reproducible, to check old hashes
   recipes                       List the recipes, with their ids
-  download <id>...              Only download the games' files, or read them from their disc
+  download <id>...              Only download the files, or read them from their disc
       --dir DIR                   Put installers in DIR (not games of Steam, Epic and Amazon)
   library [store...]            List the games you own
       --new                       Only those without a recipe
       --json
-  files <id or file>            List the files in a cart that was made, or in any cart or runtime, with their sizes
-  media [--json]                List what was written to your SD cards and other drives
+  files <id or file>            List the files in a package that was built, or in any package or runtime, with their sizes
+  media [--json]                List the packages on your SD cards and other drives, as far as known
   login <store> [answer]        Sign in to a store: gog, itch, epic, amazon, or steam with your user name
   status [--json]               Show which stores you're signed in to
 
@@ -69,7 +69,8 @@ pub fn run(args: &[String]) -> i32 {
             println!("kazeta-creator {VERSION}");
             Ok(true)
         }
-        "make" => make(rest),
+        // (`make` is its earlier name)
+        "build" | "make" => make(rest),
         "recipes" => list_recipes(rest),
         "download" => download(rest),
         "library" => library(rest),
@@ -176,7 +177,7 @@ fn make(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &["--legacy", "--dlc"], &["-o", "--output"])?;
     let has = |f: &str| args.flags.iter().any(|g| g == f);
     if system::is_root() {
-        return Err("don't run kazeta-creator as root: carts built as root get different file modes and hashes".into());
+        return Err("don't run kazeta-creator as root: packages built as root get different file modes and hashes".into());
     }
     let ctx = context(absolute(args.values.get("-o").or(args.values.get("--output")))?, has("--legacy"))?;
     let chosen = args.rest.iter().map(|id| {
@@ -338,7 +339,7 @@ fn made_cart(id: &str) -> Result<PathBuf, String> {
         unverified[index].as_ref().map(|u| u.file.clone())
     });
     let recipe = find(id, &recipes, |r| cart(r).is_some())?;
-    cart(recipe).ok_or_else(|| format!("{} isn't made yet: `kazeta-creator make {id}`", recipe.name))
+    cart(recipe).ok_or_else(|| format!("{} isn't built yet: `kazeta-creator build {id}`", recipe.name))
 }
 
 fn media(args: &[String]) -> Result<bool, String> {
@@ -393,12 +394,7 @@ fn login(args: &[String]) -> Result<bool, String> {
     system::catch_interrupts();
     let task = Task::on_console();
     if answer.is_empty() {
-        println!("{}", match store.as_str() {
-            "gog" => "Sign in in the browser. You end up on a blank page: copy its address and paste it here.",
-            "itch" => "In the browser, sign in, click \"Generate new API key\", copy the key and paste it here.",
-            "epic" => "Sign in in the browser. It then shows a short text: copy the \"authorizationCode\" in it and paste it here.",
-            _ => "Sign in in the browser. Then copy the address of the page you end up on and paste it here.",
-        });
+        println!("{}", sign_in_help(store));
     }
     Stores::new().login(store, answer, &task, &open_page)?;
     task.say(&format!("Signed in to {}", store_title(store)));

@@ -239,7 +239,7 @@ fn is_safe_id(id: &str, extra: &str) -> bool {
 /// didn't change before the hash is updated. `owned`: the DLC (id, name) that `personal` DLC unlocks
 pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &SourceDirs, legacy: bool, owned: &[(String, String)]) -> Result<Built, String> {
     if system::is_root() {
-        return Err("don't run kazeta-creator as root: carts built as root get different file modes and hashes".into());
+        return Err("don't run kazeta-creator as root: packages built as root get different file modes and hashes".into());
     }
     let id = &recipe.id;
     // Kazeta names a game's save data directory by its Id, and only accepts these. Runtimes' ids are only
@@ -258,14 +258,14 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
         Some(extends) => {
             let base = base_game(recipe, recipes).ok_or_else(|| format!("extends: '{extends}' must match one game, add the provider and/or platform, e.g. game-name:steam:linux"))?;
             let hash = base.hash.as_deref()
-                .ok_or_else(|| format!("the base game {} has no xxh3sum; confirm its cart works and record its hash first", base.id))?;
+                .ok_or_else(|| format!("the base game {} has no xxh3sum; confirm its package works and record its hash first", base.id))?;
             if recipe.personal {
                 // only the game's list of DLC changes, which is known without its cart
                 Some((base, hash, None))
             } else {
-                let cart = places.made(base).ok_or_else(|| format!("base game cart not found: {}; make it first: kazeta-creator make {}",
+                let cart = places.made(base).ok_or_else(|| format!("base game package not found: {}; build it first: kazeta-creator build {}",
                     base.output_name().unwrap_or_default(), base.full_id()))?;
-                println!("Checking base game cart {}", cart.display());
+                println!("Checking base game package {}", cart.display());
                 check_hash(&cart, hash)?;
                 Some((base, hash, Some(cart)))
             }

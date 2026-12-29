@@ -82,7 +82,7 @@ pub fn read(image: &Path) -> Result<Vec<Entry>, String> {
     let failed = |e: String| format!("{}: {e}", image.display());
     let mut file = File::open(image).map_err(|e| failed(e.to_string()))?;
     if image_size(&mut file).map_err(|e| failed(e.to_string()))?.is_none() {
-        return Err(failed("not a cart or runtime".into()));
+        return Err(failed("not a package or runtime".into()));
     }
     let mut out = Vec::new();
     let mut image = Image { file, block: 0, inodes: 0 };
@@ -128,7 +128,7 @@ impl Image {
     fn superblock(&mut self) -> Result<u64, String> {
         let sb = self.at(1024, 128)?;
         if number(&sb, 80, 4) as u32 & !KNOWN_FEATURES != 0 || sb[90] != 0 {
-            return Err("it was made with a newer version of EROFS than Kazeta Creator can read".into());
+            return Err("It was made with a newer version of EROFS than Kazeta Creator can read".into());
         }
         self.block = 1 << sb[12];
         self.inodes = number(&sb, 40, 4) * self.block;
@@ -308,7 +308,7 @@ mod tests {
     fn refuses_other_files() {
         let dir = dir("contents-other");
         fs::write(dir.join("a.kzp"), "not a cart").unwrap();
-        assert!(read(&dir.join("a.kzp")).unwrap_err().ends_with("not a cart or runtime"));
+        assert!(read(&dir.join("a.kzp")).unwrap_err().ends_with("not a package or runtime"));
         assert!(read(&dir.join("b.kzp")).is_err());
         // no entries, names outside of the block, a slash in a name
         assert_eq!(names(&[]), None);

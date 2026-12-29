@@ -526,6 +526,17 @@ fn unique<T: Clone + Eq + std::hash::Hash>(items: impl IntoIterator<Item = T>) -
     items.into_iter().filter(|i| seen.insert(i.clone())).collect()
 }
 
+/// What to do in the browser, or for Steam in steamcmd, to sign in
+pub fn sign_in_help(store: &str) -> &'static str {
+    match store {
+        "gog" => "Sign in with your browser. You end up on a blank page: copy its address and paste it here.",
+        "itch" => "Sign in with your browser, click “Generate new API key”, copy the key and paste it here.",
+        "epic" => "Sign in with your browser. It then shows a short text: copy the “authorizationCode” in it and paste it here.",
+        "amazon" => "Sign in with your browser. Then copy the address of the page you end up on and paste it here.",
+        _ => "Answer what Steam asks for. If your account uses the Steam mobile app, it may ask you to confirm there.",
+    }
+}
+
 #[cfg(test)]
 pub mod tests {
     use super::*;

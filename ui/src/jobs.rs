@@ -219,31 +219,31 @@ impl Context {
         let done = match action {
             Action::Download(recipe) => {
                 self.download(task, recipe)?;
-                "Files downloaded".into()
+                "The files are ready".into()
             }
             Action::Make(recipe) => {
                 // first, as the rest can take long
                 let answers = ask(task, recipe)?;
                 if let Some(base) = base_game(recipe, &self.recipes).filter(|_| !recipe.personal) {
                     if self.places.made(base).is_none() {
-                        task.say(&format!("{} is DLC: making {} first", recipe.name, base.name));
+                        task.say(&format!("{} is DLC: building {} first", recipe.name, base.name));
                         if let Some(doubt) = self.make(task, base, &ask(task, base)?)?.doubt {
-                            return Err(format!("{} has to be verified before its DLC can be made: {doubt}", base.name));
+                            return Err(format!("{} has to be verified before its DLC can be built: {doubt}", base.name));
                         }
                     }
                 }
                 let made = self.make(task, recipe, &answers)?;
                 if let Some(doubt) = made.doubt {
-                    task.say(&format!("Made {}, not verified: {doubt}", made.file.display()));
-                    return Ok(State::Unverified(format!("Made, not verified: {doubt}")));
+                    task.say(&format!("Built {}, not verified: {doubt}", made.file.display()));
+                    return Ok(State::Unverified(format!("Built, not verified: {doubt}")));
                 }
-                format!("Made {}", made.file.display())
+                format!("Built {}", made.file.display())
             }
             Action::Copy { recipe, cart, hash, runtime, drive, volume, eject } => {
                 self.copy(task, recipe, cart, hash.as_deref(), runtime.as_deref(), drive, volume)?;
                 if *eject {
                     media::eject(drive).map_err(|e| format!("Copied, but the drive isn't safe to remove yet: {e}"))?;
-                    format!("Copied to {}, which can be removed", drive.name)
+                    format!("Copied to {}. You can remove it now", drive.name)
                 } else {
                     format!("Copied to {}", drive.name)
                 }
@@ -267,7 +267,7 @@ impl Context {
                         Written { path: FLASHED.into(), recipe: Some(recipe), name: String::new(), hash, runtime: None },
                     ]));
                 }
-                format!("Written to {}, which can be removed", drive.name)
+                format!("Flashed to {}. You can remove it now", drive.name)
             }
         };
         Ok(State::Done(done))
@@ -317,7 +317,7 @@ impl Context {
         task.say("Asking Steam which DLC you own");
         let owned = self.stores.owned_dlc(&recipe.steam_dlc)?;
         if owned.is_empty() {
-            return Err("your Steam account has none of the DLC this can unlock".into());
+            return Err("Your Steam account has none of the DLC this can unlock".into());
         }
         Ok(owned)
     }
@@ -343,7 +343,7 @@ impl Context {
         let built = fs::read(&outcome).ok().and_then(|b| serde_json::from_slice::<Built>(&b).ok());
         let _ = fs::remove_file(&outcome);
         result?;
-        let Built { mut file, hash, verified } = built.filter(|b| b.file.is_file()).ok_or("the builder didn't say what it made, see the log")?;
+        let Built { mut file, hash, verified } = built.filter(|b| b.file.is_file()).ok_or("The builder didn't say what it built, see the log")?;
         if !recipe.is_runtime || self.places.output.is_some() {
             match self.places.keep(&file) {
                 Ok(kept) => file = kept,
@@ -354,7 +354,7 @@ impl Context {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));
         }
         let doubt = (!verified && !recipe.is_own()).then(|| match recipe.hash {
-            Some(_) => "its hash differs from the recipe's, the game's files may be another version".into(),
+            Some(_) => "its hash differs from the recipe's, the files may be another version".into(),
             None => "the recipe has no hash".into(),
         });
         Ok(Made { file, doubt })

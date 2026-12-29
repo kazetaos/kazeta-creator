@@ -40,8 +40,8 @@ pub fn carts(cart: &Path, recipe: &Recipe, recipes: &[Recipe], places: &Places) 
     if recipe.extends.is_none() {
         return Ok([vec![cart.into()], keys].concat());
     }
-    let base = base_game(recipe, recipes).ok_or("the recipe of its base game wasn't found")?;
-    let base_cart = places.made(base).ok_or_else(|| format!("it's DLC: make the cart of {} first", base.name))?;
+    let base = base_game(recipe, recipes).ok_or("The recipe of its base game wasn't found")?;
+    let base_cart = places.made(base).ok_or_else(|| format!("This is DLC: build the package of {} first", base.name))?;
     // DLC that is a game of its own goes on top
     Ok([vec![base_cart], keys, vec![cart.into()]].concat())
 }
@@ -95,7 +95,7 @@ pub fn play(task: &Task, cart: &Path, recipe: &Recipe, recipes: &[Recipe], place
 /// with its output in a file: if this program is killed, the game goes on and Kazeta still cleans up after
 /// it. For the same reason stopping only asks it to end, however long it takes
 fn run(task: &Task, mut command: Command, log: &Path) -> Result<i32, String> {
-    let fail = |e: std::io::Error| format!("can't run Kazeta: {e}");
+    let fail = |e: std::io::Error| format!("Can't run Kazeta: {e}");
     fs::create_dir_all(log.parent().unwrap_or(Path::new("."))).map_err(fail)?;
     let out = File::create(log).map_err(fail)?;
     command.stdin(Stdio::null()).stdout(out.try_clone().map_err(fail)?).stderr(out);
@@ -179,7 +179,7 @@ mod tests {
 - {name: Own, id: own, provider: gog, platform: linux, runtime: none}
 ").unwrap();
         let dlc = places.content.join("more_ccccc.kzp");
-        assert!(carts(&dlc, &recipes[1], &recipes, &places).unwrap_err().contains("make the cart of Game"));
+        assert!(carts(&dlc, &recipes[1], &recipes, &places).unwrap_err().contains("build the package of Game"));
         let game = places.content.join("game_aaaaa.kzp");
         fs::write(&game, "").unwrap();
         let both = carts(&dlc, &recipes[1], &recipes, &places).unwrap();
