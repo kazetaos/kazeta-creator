@@ -164,6 +164,11 @@ fn patch_unityfs(d: &[u8], mut patches: Vec<Patch>) -> Result<Vec<u8>, String> {
     } else {
         (d.get(p..p + ci_size), p + ci_size)
     };
+    // newer versions of Unity (from 2020.3 and 2021.2) start the blocks at a multiple of 16
+    let padded = flags & 0x200 != 0;
+    if padded {
+        pos = pos.next_multiple_of(16);
+    }
     let info = info.ok_or_else(bad)?;
     let info = match flags & 0x3f {
         0 => info.to_vec(),
@@ -215,13 +220,16 @@ fn patch_unityfs(d: &[u8], mut patches: Vec<Patch>) -> Result<Vec<u8>, String> {
     new_info.extend(blocks);
     new_info.extend(&info[q..]);
     let before = align(header.len() + 20);
+    let info_end = before + new_info.len();
+    let body_start = if padded { info_end.next_multiple_of(16) } else { info_end };
     let mut out = header;
-    out.extend(((before + new_info.len() + body.len()) as u64).to_be_bytes());
+    out.extend(((body_start + body.len()) as u64).to_be_bytes());
     out.extend((new_info.len() as u32).to_be_bytes());
     out.extend((new_info.len() as u32).to_be_bytes());
     out.extend((flags & !0x3f & !0x80).to_be_bytes()); // uncompressed blocks info right after the header
     out.resize(before, 0);
     out.extend(new_info);
+    out.resize(body_start, 0);
     out.extend(body);
     Ok(out)
 }
@@ -251,5 +259,42 @@ mod tests {
         // 3 literals, then 9 bytes from 3 back
         assert_eq!(lz4_block(b"\x35abc\x03\x00\x10d", 13).unwrap(), b"abcabcabcabcd");
         assert!(lz4_block(b"\x35abc\x03\x00\x10d", 12).is_none() && lz4_block(b"\x30a", 1).is_none());
+    }
+
+    #[test]
+    fn patches_unityfs() {
+        // a bundle of an LZ4 block and an uncompressed one, with or without padding before the blocks
+        let bundle = |flags: u32| {
+            let mut info = vec![0; 16];
+            info.extend(2u32.to_be_bytes());
+            for (size, packed, block_flags) in [(13u32, 8u32, 3u16), (4, 4, 0)] {
+                info.extend(size.to_be_bytes());
+                info.extend(packed.to_be_bytes());
+                info.extend(block_flags.to_be_bytes());
+            }
+            info.extend(b"dirs!");
+            let mut d = b"UnityFS\0\0\0\0\x085.x.x\x002021.3.28f1\0".to_vec();
+            let size_at = d.len();
+            d.extend([0; 8]);
+            d.extend((info.len() as u32).to_be_bytes().repeat(2));
+            d.extend(flags.to_be_bytes());
+            d.resize(d.len().next_multiple_of(16), 0);
+            d.extend(info);
+            if flags & 0x200 != 0 {
+                d.resize(d.len().next_multiple_of(16), 0);
+            }
+            d.extend(b"\x35abc\x03\x00\x10dwxyz");
+            let size = (d.len() as u64).to_be_bytes();
+            d[size_at..size_at + 8].copy_from_slice(&size);
+            d
+        };
+        for flags in [0x40, 0x240] {
+            let patched = patch_unityfs(&bundle(flags), vec![parse("0x3 61 62").unwrap()]).unwrap();
+            assert!(patched.ends_with(b"abcbbcabcabcdwxyz"));
+            assert_eq!(patched.len() - 17, if flags == 0x240 { 112 } else { 109 });
+            // it can be read again
+            let again = patch_unityfs(&patched, vec![parse("0x3 62 61").unwrap(), parse("14 78 58").unwrap()]).unwrap();
+            assert!(again.ends_with(b"abcabcabcabcdwXyz") && again.len() == patched.len());
+        }
     }
 }
