@@ -3291,9 +3291,24 @@
    id: golf-with-your-friends
    provider: gog
    platform: windows
-   xxh3sum: aaf1cdf19f12c99f
+   xxh3sum: 68920f9ca38508ba
    exec: '"Golf With Your Friends.exe"'
+   path: game # GOG's library doesn't find the DLC (goggame-*.info) when the game is in the root of a drive
    runtime: windows
+   patches:
+     "game/Golf With Your Friends_Data/StreamingAssets/Bundles/WindowsGOG/frontendmenu":
+       # hide parts of the main menu, by making their objects inactive:
+       # the bar at the bottom (BannerBackground) and its links to social networks (HyperHolder)
+       - 0x4af7d60 000001 000000
+       - 0x49f1a50 000001 000000
+       # the window with DLC ads and the change log (upsellPanel)
+       - 0x4b1f77c 000001 000000
+       # Additional Content, and the "!" next to it (notificationIcon)
+       - 0x4ae66b0 000001 000000
+       - 0x49cdd1c 000001 000000
+       # the news popup of the first start: the reference to it (UpsellMenu) becomes one to the main menu, which is
+       # opened again instead. Without a menu there, others (Customise) don't open anymore
+       - 0x50d00b0 d9c10100 fe8b0100
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/431240/ddb9ee8cf316e018b3bb4d816e094128556d1f0b.ico"
        xxh3sum: ca9871590d287307
@@ -3307,12 +3322,62 @@
        process: false
      - uri: "file://setup_golf_with_your_friends_21.999952-production.1_dlcfix_(64bit)_(85595).exe"
        xxh3sum: f0e82456bd49ae16
+       destination: game/
        exclude:
          - app
          - commonappdata
          - goggame*
          - __redist
          - tmp
+
+ - name: "Golf With Your Friends: Bouncy Castle Course"
+   id: golf-with-your-friends-bouncy-castle
+   extends: golf-with-your-friends
+   provider: gog
+   platform: windows
+   xxh3sum: 9a6d3647212bcb72
+   # the courses are in the game's files: it opens those whose goggame-*.info is next to it
+   sources:
+     - uri: "file://setup_golf_with_your_friends_-_bouncy_castle_course_21.999952-production.1_dlcfix_(85595).exe"
+       xxh3sum: 789e25bceb8d35d1
+       include: goggame-1127885409.info
+       destination: game/
+
+ - name: "Golf With Your Friends: Corrupted Forest Course"
+   id: golf-with-your-friends-corrupted-forest
+   extends: golf-with-your-friends
+   provider: gog
+   platform: windows
+   xxh3sum: b36012548c003dc4
+   sources:
+     - uri: "file://setup_golf_with_your_friends_-_corrupted_forest_course_21.999952-production.1_dlcfix_(85595).exe"
+       xxh3sum: edc24e6e6eac531d
+       include: goggame-1239582455.info
+       destination: game/
+
+ - name: "Golf With Your Friends: Olympus Odyssey Course"
+   id: golf-with-your-friends-olympus-odyssey
+   extends: golf-with-your-friends
+   provider: gog
+   platform: windows
+   xxh3sum: be526fa6738b2936
+   sources:
+     - uri: "file://setup_golf_with_your_friends_-_olympus_odyssey_course_21.999952-production.1_dlcfix_(85595).exe"
+       xxh3sum: 70d5d6bdfbaada98
+       include: goggame-1215064814.info
+       destination: game/
+
+ - name: "Golf With Your Friends: Peaceful Pines Course"
+   id: golf-with-your-friends-peaceful-pines
+   extends: golf-with-your-friends
+   provider: gog
+   platform: windows
+   xxh3sum: e333fccc58793a8a
+   sources:
+     - uri: "file://setup_golf_with_your_friends_-_peaceful_pines_course_21.999952-production.1_dlcfix_(85595).exe"
+       xxh3sum: b55a084089fec52b
+       include: goggame-1767097165.info
+       destination: game/
 
  - name: "Graveyard Keeper"
    id: graveyard-keeper
