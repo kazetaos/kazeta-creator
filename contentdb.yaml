@@ -7956,11 +7956,13 @@
 
  - name: "Hades"
    id: hades
+   xxh3sum: e9cbfe8a32b08e9b
    provider: steam
    platform: windows
-   xxh3sum: ae693ee76d38b14b
    exec: x64Vk/Hades.exe
    runtime: windows
+   post: | # hide the links at the bottom of the main menu, also from gamepads: the others inherit from the Discord one (FeedbackButton)
+     sed -i '/^    FeedbackButton =/,/^    }/s/^\( *\)Scale = 0\.5/\1Scale = 0\r\n\1FreeFormSelectable = false/' Content/Game/GUI/MainMenuScreen.sjson
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1145360/c2af83dde08c0636a1cd511abd0f9290913e6249.ico"
        xxh3sum: 4a2c182785585d41
