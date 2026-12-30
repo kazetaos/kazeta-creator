@@ -8065,15 +8065,14 @@
 
  - name: "Heave Ho"
    id: heave-ho
-   xxh3sum: 80e74b9d9f306847
+   xxh3sum: 6c5665b86ef80cc3
    provider: gog
    platform: windows
    exec: HeaveHo.exe
    runtime: windows
    sources:
-     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/905340/6ebb7416843b5d5c5432a0f46580a5a5eedbce29.ico"
-       xxh3sum: 86a6e926d621a7f5
-       include: 1
+     - uri: "https://cdn2.steamgriddb.com/icon/18d52f8a4331512e362803475b81e819.png"
+       xxh3sum: e24242183a3d6323
        destination: org.kazeta.icon.png
      - uri: "file://setup_heave_ho_versus.1.01_(40814).exe"
        xxh3sum: d2071848b0368df1
