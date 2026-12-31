@@ -9092,9 +9092,6 @@
      - type: inline
        destination: steam_settings/force_account_name.txt
        content: Player
-     - type: inline # an empty DLC.txt makes Goldberg report no DLC as owned (it unlocks all by default)
-       destination: steam_settings/DLC.txt
-       content: ""
 
  - name: "Little Kitty, Big City"
    id: little-kitty-big-city
@@ -12507,11 +12504,6 @@
        content: |
          [user::general]
          account_name=Player
-     - type: inline # report no DLC as owned
-       destination: Vampire Crawlers_Data/Plugins/x86_64/steam_settings/configs.app.ini
-       content: |
-         [app::dlcs]
-         unlock_all=0
 
  - name: "Vane"
    id: vane
