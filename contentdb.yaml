@@ -5246,6 +5246,23 @@
        exclude:
          - OSFE_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Orcs Must Die! 3"
+   id: orcs-must-die-3
+   xxh3sum: 1333c633b36c2cf8
+   provider: epic
+   platform: windows
+   exec: 'OMD/Binaries/Win64/OMD-Win64-Shipping.exe -AUTH_LOGIN=unused -AUTH_PASSWORD= -AUTH_TYPE=exchangecode -epicapp=3047a2d268da49588bbd22c806cde4de -epicenv=Prod -EpicPortal -epicusername=Kazeta -epicuserid=00000000000000000000000000000000 -epiclocale=en -epicsandboxid=a1a52b1a570e4ee3ab3b2a8ca930753e'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1522820/7fb60e2c181693c2cc1bd70ef325c41b6e885a9d.ico"
+       xxh3sum: 9ae7319808aa07c9
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://OrcsMustDie3"
+       exclude:
+         - Engine/Extras
+         - 'Manifest_*.txt'
+
  - name: "Organ Trail: Director's Cut"
    id: organ-trail
    xxh3sum: 6bae7443fee7d433
