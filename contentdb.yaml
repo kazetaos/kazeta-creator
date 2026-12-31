@@ -6088,6 +6088,24 @@
          - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
        destination: lib/
 
+ - name: "Songs of Conquest"
+   id: songs-of-conquest
+   xxh3sum: 8a2feb3bfd9998c5
+   provider: epic
+   platform: windows
+   exec: SongsOfConquest.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/867210/6dd4ec9b572884165658be23cf3e93a8c47227e8.ico"
+       xxh3sum: d040f6d4109ef030
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://SongsOfConquest"
+       exclude:
+         - '*_DoNotShip'
+         - UnityCrashHandler64.exe
+         - MicrosoftGame.Config
+
  - name: "SpeedRunners"
    id: speedrunners
    xxh3sum: 2d64547a2f996ab7
