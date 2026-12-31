@@ -6055,6 +6055,43 @@
            "PROFILE_NAME": "Player"
          }
 
+ - name: "Sleeping Dogs: Definitive Edition"
+   id: sleeping-dogs-definitive-edition
+   xxh3sum: 7c13650c000e9e28
+   provider: gog
+   platform: windows
+   exec: sdhdship.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/307690/d79834555ff43d713a95857a6589f223c194f495.ico"
+       xxh3sum: d5e63737f8d897df
+       include: 20
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_sleeping_dogs_definitive_edition_1.0_(45681)-1.bin"
+       xxh3sum: 176f00c7860eaf72
+       process: false
+     - uri: "file://setup_sleeping_dogs_definitive_edition_1.0_(45681)-2.bin"
+       xxh3sum: 60cd79e1aaca32b7
+       process: false
+     - uri: "file://setup_sleeping_dogs_definitive_edition_1.0_(45681)-3.bin"
+       xxh3sum: 0d4a5df8e63f5d99
+       process: false
+     - uri: "file://setup_sleeping_dogs_definitive_edition_1.0_(45681)-4.bin"
+       xxh3sum: 413ad2e6b3523373
+       process: false
+     - uri: "file://setup_sleeping_dogs_definitive_edition_1.0_(45681).exe"
+       xxh3sum: f5d39f570f9870e4
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - redist
+         - installscript.vdf
+         - CL492282.txt
+
  - name: "Slime Rancher"
    id: slime-rancher
    xxh3sum: 98226596af4dbd15
