@@ -6548,6 +6548,22 @@
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
 
+ - name: "Surviving Mars"
+   id: surviving-mars
+   xxh3sum: 690511908073ab5d
+   provider: epic
+   platform: windows
+   exec: MarsEpic.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/464920/55f69363c4217703e01b5fc77e9d748ea26a0686.ico"
+       xxh3sum: 17c940e8ddfee111
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://SurvivingMars"
+       exclude:
+         - ModTools
+
  - name: "Syder Arcade"
    id: syder-arcade
    xxh3sum: dfd97f8bba4005c6
