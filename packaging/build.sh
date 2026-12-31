@@ -1,5 +1,6 @@
 #! /bin/bash
 # Makes the AppImage, in ui/target/packaging: packaging/build.sh [version]
+#   packaging/build.sh update-tools    lists Fedora's current packages in tools.lock, to build with those from then on
 # Needs podman or docker. The Flatpak is made from the same files: see flatpak.sh
 set -euo pipefail
 version=${1:-0.0.0-dev}
@@ -27,6 +28,11 @@ download() { # url, sha256, file
 }
 
 mkdir -p "$work"
+if [ "$version" = update-tools ]; then
+    run registry.fedoraproject.org/fedora:44 /src/packaging/tools.sh /target/tools /target/tools.lock
+    cp "$work/tools.lock" "$here/tools.lock"
+    exit
+fi
 run registry.fedoraproject.org/fedora:44 /src/packaging/tools.sh /target/tools &
 tools=$!
 run docker.io/library/almalinux:9 env "KAZETA_CREATOR_VERSION=$version" /src/packaging/program.sh /target/kazeta-creator
