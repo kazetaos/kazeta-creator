@@ -274,6 +274,38 @@
          - Goodies
          - AmidEvil.exe
 
+ - name: "Amnesia: The Dark Descent"
+   id: amnesia-the-dark-descent
+   xxh3sum: 6d6bd84f97182142
+   provider: gog
+   platform: linux
+   exec: ./Amnesia.bin.x86_64
+   env:
+     # the game has no mapping for the version InputPlumber's Xbox Series pad reports
+     SDL_GAMECONTROLLERCONFIG: '030000005e040000120b000001000000,Xbox Series Controller,a:b0,b:b1,x:b2,y:b3,back:b6,guide:b8,start:b7,leftstick:b9,rightstick:b10,leftshoulder:b4,rightshoulder:b5,dpup:h0.1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,leftx:a0,lefty:a1,rightx:a3,righty:a4,lefttrigger:a2,righttrigger:a5,platform:Linux'
+     LD_LIBRARY_PATH: lib64
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/57300/8d3b8a20155a7ec26f808997ad8faa5bfc3c0daf.ico"
+       xxh3sum: 4b5de269d017ca72
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "file://amnesia_the_dark_descent_1_41_a_40599.sh"
+       xxh3sum: a3e57309acfcf0ca
+       include: data/noarch/game/*
+       exclude:
+         - data/noarch/game/Amnesia.bin.x86
+         - data/noarch/game/lib
+         - 'data/noarch/game/Launcher.bin.*'
+         - 'data/noarch/game/*.pdf'
+     - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
+       xxh3sum: 694855d80edbaf99
+       include:
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libGLU.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libopenal.so.1*
+         - steam-runtime/usr/lib/x86_64-linux-gnu/libtheora.so.0*
+       destination: lib64/
+
  - name: "Among the Sleep"
    id: among-the-sleep
    xxh3sum: 628988c5620064b4
