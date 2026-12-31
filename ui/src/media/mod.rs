@@ -350,6 +350,11 @@ pub fn max_file_size(fs: &str) -> Option<u64> {
     matches!(fs.to_lowercase().as_str(), "vfat" | "fat32" | "fat").then_some(u32::MAX as u64)
 }
 
+/// Whether Kazeta can take a file with this name for `runtime`
+pub fn is_runtime(file: &str, runtime: &str) -> bool {
+    file.strip_suffix(".kzr").and_then(|n| n.strip_prefix(runtime)).is_some_and(|v| v.is_empty() || v.starts_with('-'))
+}
+
 /// The runtime files in `dir` that Kazeta takes for `runtime`: its exact name, or any version of it
 /// (Kazeta only uses that when there's one)
 pub fn runtimes_in(dir: &Path, runtime: &str) -> Vec<PathBuf> {
@@ -358,10 +363,9 @@ pub fn runtimes_in(dir: &Path, runtime: &str) -> Vec<PathBuf> {
             return vec![dir.join(name)];
         }
     }
-    let prefix = format!("{runtime}-");
     let mut found: Vec<PathBuf> = fs::read_dir(dir).into_iter().flatten().flatten().map(|e| e.path())
         .filter(|p| p.is_file() && p.file_name().and_then(|n| n.to_str())
-            .is_some_and(|n| n.starts_with(&prefix) && n.ends_with(".kzr")))
+            .is_some_and(|n| is_runtime(n, runtime)))
         .collect();
     found.sort_by_key(|p| version(p));
     found
@@ -475,5 +479,7 @@ mod tests {
         assert_eq!(found.len(), 2);
         assert_eq!(runtimes_in(&dir.0, "megadrive-1.1").len(), 1);
         assert!(runtimes_in(&dir.0, "nes").is_empty());
+        assert!(is_runtime("windows-3.9.kzr", "windows") && is_runtime("windows-3.9.kzr", "windows-3.9"));
+        assert!(!is_runtime("windowsx-9.kzr", "windows") && !is_runtime("windows-4.txt", "windows"));
     }
 }

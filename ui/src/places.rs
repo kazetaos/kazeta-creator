@@ -52,9 +52,9 @@ impl Places {
         Places { content: kazeta.join("content"), runtimes: kazeta.join("runtimes"), builds: cache_dir().join("ui-builds.json"), collection: data_dir().join("media.json"), output: None, creator }
     }
 
-    /// Every copy of a cart, the one to use first
+    /// Every copy of a cart or runtime, the one to use first
     pub fn carts(&self, name: &str) -> Vec<PathBuf> {
-        self.output.iter().chain([&self.content, &self.creator]).map(|d| d.join(name)).filter(|p| p.is_file()).collect()
+        self.output.iter().map(PathBuf::as_path).chain(self.all()).map(|d| d.join(name)).filter(|p| p.is_file()).collect()
     }
 
     /// A recipe's tested cart, or the runtime it makes, by name
@@ -124,6 +124,7 @@ mod tests {
         fs::write(p.creator.join("windows-3.0.kzr"), "").unwrap();
         assert_eq!(p.keep(&p.creator.join("windows-3.0.kzr")).unwrap(), p.runtimes.join("windows-3.0.kzr"));
         assert!(!p.creator.join("windows-3.0.kzr").exists());
+        assert_eq!(p.carts("windows-3.0.kzr"), [p.runtimes.join("windows-3.0.kzr")]);
         assert_eq!(p.runtime("windows"), Some(p.runtimes.join("windows-3.0.kzr")));
         fs::remove_dir_all(dir).unwrap();
     }

@@ -268,9 +268,10 @@ enum Way {
     Burn,
 }
 
-/// A cart to delete, asked about first
+/// A cart or runtime to delete, asked about first
 struct Delete {
     title: String,
+    is_runtime: bool,
     name: String,
     /// The same cart can be in both places carts are looked for
     files: Vec<PathBuf>,
@@ -1474,9 +1475,9 @@ impl App {
             if rebuild {
                 self.build_buttons(ui, index);
             }
-            if is_package && ui.button("Delete…").clicked() {
+            if (is_package || recipe.is_runtime) && ui.button("Delete…").clicked() {
                 let name = file_name(cart);
-                self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), files: self.places.carts(&name), name, error: None }));
+                self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), is_runtime: recipe.is_runtime, files: self.places.carts(&name), name, error: None }));
             }
         });
     }
@@ -1492,7 +1493,7 @@ impl App {
             ui.push_id(cart, |ui| ui.horizontal(|ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if ui.button("Delete…").clicked() {
-                        self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), files: self.places.carts(&name), name: name.clone(), error: None }));
+                        self.dialog = Some(Dialog::Delete(Delete { title: describe(recipe), is_runtime: false, files: self.places.carts(&name), name: name.clone(), error: None }));
                     }
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         ui.add(egui::Label::new(format!("{name} ({}), {}", size_text(about.len()), date(time))).truncate()).on_hover_text(cart.display().to_string());
@@ -2134,15 +2135,19 @@ impl App {
     }
 
     fn delete(&mut self, ui: &mut egui::Ui, d: &mut Delete) -> bool {
-        ui.heading(format!("Delete the package of {}?", d.title));
+        ui.heading(if d.is_runtime { format!("Delete {}?", d.title) } else { format!("Delete the package of {}?", d.title) });
         for file in &d.files {
             let size = fs::metadata(file).map(|m| size_text(m.len())).unwrap_or_default();
             ui.add(egui::Label::new(format!("{} ({size})", file.display())).wrap());
         }
-        ui.label("The files it was built from, the game's saves and copies on drives are kept.");
+        if d.is_runtime {
+            ui.add(egui::Label::new("Games that need it can't be played on this computer without it. The files it was built from, saves and copies on drives are kept.").wrap());
+        } else {
+            ui.label("The files it was built from, the game's saves and copies on drives are kept.");
+        }
         let in_use = self.queue.jobs.iter().any(|j| j.is_active() && j.uses(&d.name, &self.recipes));
         if in_use {
-            ui.colored_label(WARN, "A task is using this package.");
+            ui.colored_label(WARN, if d.is_runtime { "A task is using this runtime." } else { "A task is using this package." });
         }
         if let Some(e) = &d.error {
             ui.colored_label(BAD, e);

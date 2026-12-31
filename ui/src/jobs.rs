@@ -73,14 +73,16 @@ impl Job {
         matches!(&self.action, Action::Download(r) | Action::Make(r) if r.full_id() == recipe.full_id())
     }
 
-    /// Whether the job uses this cart, so it can't be deleted meanwhile
+    /// Whether the job uses this cart or runtime, so it can't be deleted meanwhile
     pub fn uses(&self, cart: &str, recipes: &[Recipe]) -> bool {
         match &self.action {
-            Action::Copy { cart: c, .. } | Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
+            Action::Copy { cart: c, runtime, .. } => [Some(c), runtime.as_ref()].into_iter().flatten().any(|f| f.file_name().is_some_and(|n| n == cart)),
+            Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
             Action::Burn { files, .. } => files.iter().any(|f| f.file.file_name().is_some_and(|n| n == cart)),
             Action::Make(r) => base_game(r, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
             Action::Play { cart: c, recipe } => c.file_name().is_some_and(|n| n == cart)
-                || base_game(recipe, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
+                || base_game(recipe, recipes).and_then(Recipe::output_name).as_deref() == Some(cart)
+                || [Some(recipe), base_game(recipe, recipes)].into_iter().flatten().filter_map(|r| r.runtime.as_deref()).any(|r| media::is_runtime(cart, r)),
             Action::Download(_) | Action::Verify { .. } => false,
         }
     }
@@ -596,6 +598,21 @@ made(id + '_' + hash[:5] + '.kzp', hash, True)
         assert_eq!(needs(Action::Make(db[1].clone())), [true, true, false]);
         assert_eq!(needs(Action::Download(db[1].clone())), [false, true, false]);
         assert_eq!(needs(Action::Make(db[0].clone())), [true, false, false]);
+    }
+
+    #[test]
+    fn knows_which_runtime_it_uses() {
+        let db = crate::recipes::parse("
+- {name: G, id: g, provider: gog, platform: windows, runtime: windows}
+- {name: D, id: d, provider: gog, platform: windows, extends: g}
+- {name: O, id: o, provider: gog, platform: linux, runtime: none}
+").unwrap();
+        let uses = |recipe: usize, runtime: &str| {
+            let action = Action::Play { cart: "x.kzp".into(), recipe: db[recipe].clone() };
+            Job { id: 1, title: String::new(), action, task: Arc::default(), state: Mutex::new(State::Queued) }.uses(runtime, &db)
+        };
+        assert!(uses(0, "windows-3.0.kzr") && uses(1, "windows-3.0.kzr"));
+        assert!(!uses(0, "xbox-1.0.kzr") && !uses(2, "windows-3.0.kzr"));
     }
 
     #[test]
