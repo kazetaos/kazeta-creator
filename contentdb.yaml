@@ -5714,6 +5714,43 @@
          - Rockets_Data/Plugins/x86
          - Rockets_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Saints Row IV: Re-Elected"
+   id: saints-row-iv-re-elected
+   xxh3sum: b45ef14afdadcc3b
+   provider: gog
+   platform: windows
+   exec: sr_hv.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/206420/7c5b6a28fea487525d41cea7a81d9594341a24db.ico"
+       xxh3sum: ebfabaca782fa75f
+       include: 4
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_saints_row_iv_re-elected_main_20230227_162925_(64bit)_(62751)-1.bin"
+       xxh3sum: c198ac1eb86f35de
+       process: false
+     - uri: "file://setup_saints_row_iv_re-elected_main_20230227_162925_(64bit)_(62751)-2.bin"
+       xxh3sum: 650282bddd9e3f57
+       process: false
+     - uri: "file://setup_saints_row_iv_re-elected_main_20230227_162925_(64bit)_(62751)-3.bin"
+       xxh3sum: e9bf77457aa3f5f3
+       process: false
+     - uri: "file://setup_saints_row_iv_re-elected_main_20230227_162925_(64bit)_(62751)-4.bin"
+       xxh3sum: 40ce96dd3e0c04a9
+       process: false
+     - uri: "file://setup_saints_row_iv_re-elected_main_20230227_162925_(64bit)_(62751).exe"
+       xxh3sum: d7119e6157463d09
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - redist
+         - eos_bootstrapper.exe
+         - eos_bootstrapper.ini
+
  - name: "Sanctum 2"
    id: sanctum-2
    xxh3sum: 066a53bd20df0339
