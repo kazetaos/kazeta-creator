@@ -11452,7 +11452,7 @@
 
  - name: "SpongeBob SquarePants: Battle for Bikini Bottom - Rehydrated"
    id: spongebob-battle-for-bikini-bottom-rehydrated
-   xxh3sum: fa82dc1d220d5449
+   xxh3sum: c8a9585a43bbdbb8
    provider: steam
    platform: windows
    exec: Pineapple/Binaries/Win64/Pineapple-Win64-Shipping.exe
@@ -11467,6 +11467,8 @@
      - uri: "steam://SpongeBob SquarePants Battle for Bikini Bottom - Rehydrated"
        exclude:
          - _CommonRedist
+         - SpongeBob_BFBB_R.exe
+         - "Manifest_*.txt"
 
  - name: "STAR WARS Episode I: Racer"
    id: star-wars-episode-i-racer
