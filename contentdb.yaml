@@ -6717,6 +6717,45 @@
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
 
+ - name: "Tomb Raider: Game of the Year Edition"
+   id: tomb-raider
+   xxh3sum: ba75ca84625458f1
+   provider: gog
+   platform: windows
+   exec: 'TombRaider.exe -nolauncher'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/203160/4e5d7f3492149b8f06343ce670a0432e4f8c108d.ico"
+       xxh3sum: aff416d57a2ae46d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_tomb_raider_1.0_(47026)-1.bin"
+       xxh3sum: 2afa6598e2a32ea4
+       process: false
+     - uri: "file://setup_tomb_raider_1.0_(47026)-2.bin"
+       xxh3sum: 59df49e405e3df1f
+       process: false
+     - uri: "file://setup_tomb_raider_1.0_(47026)-3.bin"
+       xxh3sum: 8473cfc420facada
+       process: false
+     - uri: "file://setup_tomb_raider_1.0_(47026)-4.bin"
+       xxh3sum: c0948a058439ba1d
+       process: false
+     - uri: "file://setup_tomb_raider_1.0_(47026)-5.bin"
+       xxh3sum: 318cf6af4875f535
+       process: false
+     - uri: "file://setup_tomb_raider_1.0_(47026).exe"
+       xxh3sum: 4b2751440f36edae
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - redist
+         - benchmark_mode.docx
+
  - name: "Tonight We Riot"
    id: tonight-we-riot
    xxh3sum: 5ecbaec44e2c9e46
