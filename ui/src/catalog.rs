@@ -30,6 +30,8 @@ pub fn platform_title(name: &str) -> &str {
     match name {
         "windows" => "Windows",
         "linux" => "Linux",
+        // Macs before Mac OS X; the stores' names below are for the current system
+        "classic-mac" => "Classic Mac",
         "osx" | "mac" | "macos" => "macOS",
         "android" => "Android",
         _ => name,

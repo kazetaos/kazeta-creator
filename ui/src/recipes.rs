@@ -377,8 +377,8 @@ fn own_recipes(file: &Path, own: &[RawRecipe], others: &[RawRecipe], known: &[Re
             if !is_safe_id(&recipe.provider, "") {
                 return Err(format!("{name} needs a provider, such as steam, gog, epic, amazon or itch"));
             }
-            if !["windows", "linux"].contains(&recipe.platform.as_str()) {
-                return Err(format!("{name} needs a platform, windows or linux"));
+            if !["windows", "linux", "classic-mac"].contains(&recipe.platform.as_str()) {
+                return Err(format!("{name} needs a platform: windows, linux or classic-mac"));
             }
         }
         if known.iter().chain(&out).any(|r| r.full_id() == recipe.full_id()) {
@@ -875,16 +875,17 @@ mod tests {
             ("f.yaml", "- {name: E, id: e, provider: gog, platform: linux}"),
             ("g.yaml", "- {name: R, id: r-1.0, kind: runtime}"),
             ("h.yaml", "- {name: B, id: b, base: b}"),
+            ("m.yaml", "- {name: M, id: m, provider: disc, platform: classic-mac}"),
             ("notes.txt", "x"),
         ] {
             fs::write(own.join(file), text).unwrap();
         }
         let Loaded { recipes: db, problems } = load(&dir, &own).unwrap();
         let ids: Vec<String> = db.iter().map(Recipe::full_id).collect();
-        assert_eq!(ids, ["g:gog:linux", "d:gog:linux", "r-1.0", "g:gog:linux:local", "e:gog:linux:local", "zz-g-dlc:gog:linux", "zz-g-dlc:gog:linux:local"]);
+        assert_eq!(ids, ["g:gog:linux", "d:gog:linux", "r-1.0", "g:gog:linux:local", "e:gog:linux:local", "m:disc:classic-mac:local", "zz-g-dlc:gog:linux", "zz-g-dlc:gog:linux:local"]);
         assert_eq!((db[3].exec.as_deref(), db[3].steam_dlc.len(), db[3].local.clone()), (Some("b"), 1, Some(own.join("a.yaml"))));
         let base = |i: usize| base_game(&db[i], &db).unwrap().full_id();
-        assert_eq!((base(1), base(4), base(5), base(6)), (ids[0].clone(), ids[3].clone(), ids[0].clone(), ids[3].clone()));
+        assert_eq!((base(1), base(4), base(6), base(7)), (ids[0].clone(), ids[3].clone(), ids[0].clone(), ids[3].clone()));
         assert_eq!(problems.len(), 6);
         for (problem, (file, why)) in problems.iter().zip([("c", ""), ("d", "may only have"), ("e", "a platform"), ("f", "already"), ("g", "already"), ("h", "another recipe")]) {
             assert!(problem.contains(&format!("{file}.yaml: ")) && problem.contains(why), "{problem}");

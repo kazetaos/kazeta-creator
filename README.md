@@ -113,7 +113,7 @@ This is a complete recipe:
 
  - `id`: only lower case letters, digits and `-`. Kazeta names the game's save data by it, so don't change it later
  - `provider`: the store, such as `steam`, `gog`, `epic`, `amazon`, `itch` or `humble`
- - `platform`: `windows` or `linux`, for the version of the game to use
+ - `platform`: `windows`, `linux` or `classic-mac` (Macs before Mac OS X, not macOS), for the version of the game to use
  - `runtime`: `windows` for Windows games, `none` for Linux games
  - `exec`: the command that starts the game, from the top directory of its files. Names with spaces need quotes of their own, as above
  - `path`: the directory to start it in, if it isn't the top one
