@@ -459,7 +459,7 @@
    id: axiom-verge
    provider: steam
    platform: linux
-   xxh3sum: d65428409c55fdde
+   xxh3sum: 7e55a221e9d9b425
    exec: ./AxiomVerge
    runtime: none
    gamescope: --filter pixel
@@ -966,7 +966,7 @@
 
  - name: "Blasphemous"
    id: blasphemous
-   xxh3sum: 434337fd1587ebf9
+   xxh3sum: 504de691c1707f00
    steam_app_id: 774361
    provider: steam
    platform: linux
@@ -1377,7 +1377,7 @@
 
  - name: "Braid, Anniversary Edition"
    id: braid-anniversary-edition
-   xxh3sum: 9a80af7cea07a9dc
+   xxh3sum: 70913376f63a5904
    provider: steam
    platform: windows
    exec: braid64_d3d11_final.exe
@@ -2305,7 +2305,7 @@
    id: dead-cells
    steam_app_id: 588650
    free_dlc: 1046440 # Rise of the Giant
-   xxh3sum: e0ef318ceb8d013d
+   xxh3sum: 233aaa3dcffdafce
    provider: steam
    platform: linux
    exec: ./deadcells.sh
@@ -7100,7 +7100,7 @@
    steam_app_id: 62000
    provider: steam
    platform: windows
-   xxh3sum: 4a796d4673b53137
+   xxh3sum: be3f0d724a0acc45
    exec: flightControl_win32.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
@@ -7775,7 +7775,7 @@
 
  - name: "Half-Life"
    id: half-life
-   xxh3sum: cb6b27dfe43caa74
+   xxh3sum: 033012c67882bcd5
    steam_app_id: 70
    provider: steam
    platform: linux
@@ -8271,7 +8271,7 @@
    steam_app_id: 395620
    provider: steam
    platform: linux
-   xxh3sum: 02d1e78665de9b6b
+   xxh3sum: c957b3d82c3ba51d
    exec: ./ID2.x86_64
    runtime: none
    post: |
@@ -8312,7 +8312,7 @@
 
  - name: "Just Shapes & Beats"
    id: just-shapes-and-beats
-   xxh3sum: 7dd8f06529549adb
+   xxh3sum: 073710dfe4f5d1c0
    steam_app_id: 531510
    provider: steam
    platform: linux
@@ -9408,7 +9408,7 @@
    id: mortal-kombat-komplete-edition
    provider: steam
    platform: windows
-   xxh3sum: 2ab5e8b249c7718a
+   xxh3sum: b878c4849defd472
    exec: MKKE.exe
    runtime: windows
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
@@ -10039,7 +10039,7 @@
    steam_app_id: 400
    provider: steam
    platform: linux
-   xxh3sum: f3a4c0095470b65e
+   xxh3sum: a1d2470af5f9465b
    exec: LD_LIBRARY_PATH=lib ./hl2.sh -game portal
    runtime: none
    post: | # Portal's depot lacks the soname files that Half-Life 2's has
@@ -10089,7 +10089,7 @@
    steam_app_id: 620
    provider: steam
    platform: linux
-   xxh3sum: a0724d7fde05f490
+   xxh3sum: 1d844f5f4a7ccd83
    exec: LD_LIBRARY_PATH=lib ./portal2.sh -game portal2
    runtime: none
    gamescope: --force-grab-cursor
@@ -10957,7 +10957,7 @@
    id: sonic-generations
    provider: steam
    platform: windows
-   xxh3sum: 73741c1d73434e1d
+   xxh3sum: 7576c1d58f1e5742
    exec: SonicGenerations.exe
    runtime: windows
    gamescope: -w 1920 -h 1080 # the resolution in GraphicsConfig.cfg must be one of the screen's modes
@@ -11995,7 +11995,7 @@
    steam_app_id: 1059990
    provider: steam
    platform: windows
-   xxh3sum: 6e211f48fdd90cb1
+   xxh3sum: b431af8a25993c0b
    exec: TromboneChamp.exe
    runtime: windows
    sources:
@@ -12062,7 +12062,7 @@
    steam_app_id: 45760
    provider: steam
    platform: windows
-   xxh3sum: 11fecf9827f0736c
+   xxh3sum: 6d4fc459ac2dfe98
    steam_dlc: # without the first one, the Digital Upgrade, the game is Super Street Fighter IV: Arcade Edition
      [301660, 45790, 45791, 45792, 45793, 45794, 45795, 45796, 45797, 45798, 306610, 308261,
       308262, 308263, 308264, 308265, 308266, 308267, 308268, 308269, 331350, 331351, 331352, 331353,
@@ -13452,7 +13452,7 @@
    id: vampire-survivors
    provider: steam
    platform: linux
-   xxh3sum: 4ffc0fe283723d6d
+   xxh3sum: ca854e6c94e95f3d
    exec: ./VampireSurvivors.exe
    runtime: none
    sources:
