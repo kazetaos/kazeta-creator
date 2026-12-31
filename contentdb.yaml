@@ -825,6 +825,41 @@
          - Support
          - MANUAL.pdf
 
+ - name: "BioShock 2 Remastered"
+   id: bioshock-2-remastered
+   xxh3sum: 786110c449d5a22c
+   provider: gog
+   platform: windows
+   exec: Bioshock2HD.exe
+   runtime: windows
+   path: Build/Final
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/409720/b5f128e9d55d35dd0c8f27dd7dded8a9b22e8087.ico"
+       xxh3sum: 3d8910ff27745d16
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_bioshock_2_remastered_1.0.122864_(25813)-1.bin"
+       xxh3sum: 04e1644be0e05a28
+       process: false
+     - uri: "file://setup_bioshock_2_remastered_1.0.122864_(25813)-2.bin"
+       xxh3sum: 1fdfb51f8179f356
+       process: false
+     - uri: "file://setup_bioshock_2_remastered_1.0.122864_(25813)-3.bin"
+       xxh3sum: 0f9502cef6bae6a9
+       process: false
+     - uri: "file://setup_bioshock_2_remastered_1.0.122864_(25813)-4.bin"
+       xxh3sum: afb45c6dff0708ae
+       process: false
+     - uri: "file://setup_bioshock_2_remastered_1.0.122864_(25813).exe"
+       xxh3sum: b6cee5997a04c77e
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+
  - name: "BioShock Remastered"
    id: bioshock-remastered
    xxh3sum: 372341daeed15e07
