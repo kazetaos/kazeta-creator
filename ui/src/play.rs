@@ -121,7 +121,8 @@ fn run(task: &Task, mut command: Command, log: &Path) -> Result<i32, String> {
     }
 }
 
-fn stop(child: &mut Child) {
+/// Asks a program to end
+pub fn stop(child: &mut Child) {
     #[cfg(unix)]
     unsafe { libc::kill(child.id() as libc::pid_t, libc::SIGTERM) };
     #[cfg(not(unix))]

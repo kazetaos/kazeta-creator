@@ -38,6 +38,9 @@ pub struct Medium {
     /// The file system's label, else the drive's name
     pub name: String,
     pub size: u64,
+    /// Whether it's a CD, DVD or Blu-ray disc, burned here
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_disc: bool,
     /// By path from the drive's root
     pub files: BTreeMap<String, Entry>,
 }
@@ -79,7 +82,7 @@ pub enum Outcome {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Event {
     pub time: u64,
-    /// "flashed", "copied" or "erased"
+    /// "flashed", "copied", "burned" or "erased"
     pub action: String,
     /// The drive's UUID and name
     pub uuid: String,
@@ -185,7 +188,14 @@ impl Collection {
         }
     }
 
+    /// Records a disc that was burned
+    pub fn add_disc(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>) {
+        self.medium(uuid, name, size).is_disc = true;
+        self.add(uuid, name, size, files);
+    }
+
     pub fn add(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>) {
+        let is_disc = self.media.get(uuid).is_some_and(|m| m.is_disc);
         for w in files {
             let entry = Entry {
                 name: w.recipe.map_or(w.name, |r| r.name.clone()),
@@ -193,7 +203,7 @@ impl Collection {
                 verified: w.recipe.is_some_and(|r| r.hash.as_ref() == Some(&w.hash)) || verify::is_released(&w.hash),
                 hash: w.hash, runtime: w.runtime, written: Some(now()), checked: None,
             };
-            self.log(if w.path == FLASHED { "flashed" } else { "copied" }, uuid, name, &entry);
+            self.log(if is_disc { "burned" } else if w.path == FLASHED { "flashed" } else { "copied" }, uuid, name, &entry);
             let medium = self.medium(uuid, name, size);
             medium.files.insert(w.path, entry);
         }
@@ -296,7 +306,7 @@ pub fn date(time: u64) -> String {
     utc_date(time)
 }
 
-fn utc_date(time: u64) -> String {
+pub fn utc_date(time: u64) -> String {
     // days since 0000-03-01, in eras of 400 years: February's last day is then the year's
     let days = time / 86400 + 719_468;
     let (era, day) = (days / 146_097, days % 146_097);
@@ -347,7 +357,9 @@ mod tests {
         // another game over the same card
         c.erase(["1", "other"].into_iter());
         assert!(!c.media.contains_key("1"));
-        assert_eq!(c.history.iter().map(|e| e.action.as_str()).collect::<Vec<_>>(), ["flashed", "flashed", "erased"]);
+        c.add_disc("3", "DVD-R", 1, vec![written("a.kzp", &old[0], "aaaaa00000000000")]);
+        assert!(c.media["3"].is_disc && !c.media["2"].is_disc);
+        assert_eq!(c.history.iter().map(|e| e.action.as_str()).collect::<Vec<_>>(), ["flashed", "flashed", "erased", "burned"]);
     }
 
     #[test]

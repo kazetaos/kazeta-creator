@@ -13,7 +13,7 @@ use xxhash_rust::xxh3::Xxh3Default;
 #[cfg_attr(not(target_os = "linux"), path = "other.rs")]
 mod platform;
 
-pub use platform::{discs, drives, eject, mount, mount_disc, open_disc, open_for_flash, open_for_read};
+pub use platform::{burners, discs, drives, eject, eject_disc, free_disc, mount, mount_disc, open_disc, open_for_flash, open_for_read};
 
 /// Whether this system can write a cart over a whole drive
 pub const CAN_FLASH: bool = cfg!(target_os = "linux");
@@ -64,6 +64,55 @@ pub struct Disc {
     /// Its file system, if it has one, and where that's mounted
     pub volume: Option<String>,
     pub mount: Option<PathBuf>,
+}
+
+/// A disc that can be burned: a blank one, or a rewritable one
+#[derive(Clone, Debug, PartialEq)]
+pub struct Burner {
+    /// Identifies the disc and the drive it's in
+    pub id: String,
+    /// The drive's name
+    pub name: String,
+    pub device: PathBuf,
+    pub kind: DiscKind,
+    pub blank: bool,
+    /// Of the file system on it, empty if there's none
+    pub label: String,
+    pub uuid: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DiscKind {
+    pub name: &'static str,
+    pub rewritable: bool,
+    pub size: u64,
+    /// Whether discs with more layers can be reported as this kind too
+    pub may_be_larger: bool,
+}
+
+/// A kind of disc that can be burned, by UDisks2's name for it
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+pub fn disc_kind(media: &str) -> Option<DiscKind> {
+    const CD: u64 = 737_000_000;
+    const DVD: u64 = 4_700_000_000;
+    const DVD_DL: u64 = 8_540_000_000;
+    const BD: u64 = 25_000_000_000;
+    let (name, rewritable, size, may_be_larger) = match media {
+        "optical_cd_r" => ("CD-R", false, CD, false),
+        "optical_cd_rw" => ("CD-RW", true, CD, false),
+        "optical_dvd_r" => ("DVD-R", false, DVD, true),
+        "optical_dvd_r_dl" => ("DVD-R DL", false, DVD_DL, false),
+        "optical_dvd_rw" => ("DVD-RW", true, DVD, false),
+        "optical_dvd_ram" => ("DVD-RAM", true, DVD, false),
+        "optical_dvd_plus_r" => ("DVD+R", false, DVD, false),
+        "optical_dvd_plus_r_dl" => ("DVD+R DL", false, DVD_DL, false),
+        "optical_dvd_plus_rw" => ("DVD+RW", true, DVD, false),
+        "optical_dvd_plus_rw_dl" => ("DVD+RW DL", true, DVD_DL, false),
+        "optical_bd_r" => ("BD-R", false, BD, true),
+        "optical_bd_re" => ("BD-RE", true, BD, true),
+        _ => return None,
+    };
+    Some(DiscKind { name, rewritable, size, may_be_larger })
 }
 
 /// A disc's files, unmounted afterwards if they were mounted for this (the drive stays locked meanwhile)

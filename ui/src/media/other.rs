@@ -5,7 +5,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use super::{Disc, Drive, MountedDisc, Volume};
+use super::{Burner, Disc, Drive, MountedDisc, Volume};
 
 pub fn drives() -> Result<Vec<Drive>, String> {
     let disks = sysinfo::Disks::new_with_refreshed_list();
@@ -62,6 +62,18 @@ pub fn unmount_disc(_volume: &str) {}
 
 pub fn open_disc(disc: &Disc) -> Result<File, String> {
     File::open(&disc.device).map_err(|e| format!("Can't read {}: {e}", disc.device.display()))
+}
+
+pub fn burners() -> Result<Option<Vec<Burner>>, String> {
+    Ok(None)
+}
+
+pub fn free_disc(_disc: &Burner) -> Result<(), String> {
+    Err("Burning discs isn't supported on this system yet".into())
+}
+
+pub fn eject_disc(_disc: &Burner) -> Result<(), String> {
+    Ok(())
 }
 
 pub fn drop_cache(_file: &File) {}

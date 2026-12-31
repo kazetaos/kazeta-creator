@@ -5,6 +5,7 @@ mod app;
 mod archives;
 mod build;
 mod builds;
+mod burn;
 mod catalog;
 mod cli;
 mod collection;

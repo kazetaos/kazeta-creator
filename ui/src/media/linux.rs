@@ -12,7 +12,7 @@ use std::time::Duration;
 use zbus::blocking::{Connection, Proxy, connection, fdo::ObjectManagerProxy};
 use zbus::zvariant::{OwnedValue, Value};
 
-use super::{Disc, Drive, MountedDisc, Volume};
+use super::{Burner, Disc, Drive, MountedDisc, Volume, disc_kind};
 
 const SERVICE: &str = "org.freedesktop.UDisks2";
 const ROOT: &str = "/org/freedesktop/UDisks2";
@@ -166,12 +166,15 @@ pub fn discs() -> Result<Option<Vec<Disc>>, String> {
     Ok(find_discs(&objects(&connect()?)?))
 }
 
-fn find_discs(objects: &Objects) -> Option<Vec<Disc>> {
-    let is_disc_drive = |d: &Props| flag(d, "Optical") || match d.get("MediaCompatibility").map(|v| &**v) {
-        Some(Value::Array(a)) => a.iter().any(|m| matches!(m, Value::Str(m) if m.starts_with("optical"))),
+fn has_drive_for(objects: &Objects, media: impl Fn(&str) -> bool) -> bool {
+    objects.values().filter_map(|i| i.get("Drive")).any(|d| match d.get("MediaCompatibility").map(|v| &**v) {
+        Some(Value::Array(a)) => a.iter().any(|m| matches!(m, Value::Str(m) if media(m.as_str()))),
         _ => false,
-    };
-    if !objects.values().filter_map(|i| i.get("Drive")).any(is_disc_drive) {
+    })
+}
+
+fn find_discs(objects: &Objects) -> Option<Vec<Disc>> {
+    if !objects.values().filter_map(|i| i.get("Drive")).any(|d| flag(d, "Optical")) && !has_drive_for(objects, |m| m.starts_with("optical")) {
         return None;
     }
     let mut out: Vec<Disc> = objects.iter().filter_map(|(path, interfaces)| {
@@ -194,6 +197,53 @@ fn find_discs(objects: &Objects) -> Option<Vec<Disc>> {
     }).collect();
     out.sort_by(|a, b| a.device.cmp(&b.device));
     Some(out)
+}
+
+/// The discs that can be burned, None if there's no drive that burns any
+pub fn burners() -> Result<Option<Vec<Burner>>, String> {
+    Ok(find_burners(&objects(&connect()?)?))
+}
+
+fn find_burners(objects: &Objects) -> Option<Vec<Burner>> {
+    let mut out: Vec<Burner> = objects.iter().filter_map(|(path, interfaces)| {
+        let block = interfaces.get("Block")?;
+        let drive_path = text(block, "Drive");
+        let drive = objects.get(&drive_path)?.get("Drive")?;
+        let kind = disc_kind(&text(drive, "Media"))?;
+        let blank = flag(drive, "OpticalBlank");
+        if interfaces.contains_key("Partition") || !(blank || kind.rewritable) {
+            return None;
+        }
+        Some(Burner {
+            id: format!("{path} {drive_path} {} {blank}", number(drive, "TimeMediaDetected")),
+            name: format!("{} {}", text(drive, "Vendor"), text(drive, "Model")).trim().into(),
+            device: block.get("Device").and_then(|v| path_of(v))?,
+            kind,
+            blank,
+            label: text(block, "IdLabel"),
+            uuid: text(block, "IdUUID"),
+        })
+    }).collect();
+    out.sort_by(|a, b| a.device.cmp(&b.device));
+    (!out.is_empty() || has_drive_for(objects, |m| disc_kind(m).is_some())).then_some(out)
+}
+
+/// Unmounts a disc to burn it, if it's still the one that was chosen
+pub fn free_disc(disc: &Burner) -> Result<(), String> {
+    let bus = connect()?;
+    let objects = objects(&bus)?;
+    if !find_burners(&objects).is_some_and(|b| b.iter().any(|b| b.id == disc.id)) {
+        return Err(format!("The disc in {} was removed or changed since it was chosen", disc.name));
+    }
+    let block = disc.id.split(' ').next().unwrap_or_default();
+    if objects.get(block).and_then(|i| i.get("Filesystem")).is_some_and(|f| !mounts(f).is_empty()) {
+        call(&bus, block, "Filesystem", "Unmount", &(Options::new(),)).map_err(|e| format!("Can't unmount the disc: {e}"))?;
+    }
+    Ok(())
+}
+
+pub fn eject_disc(disc: &Burner) -> Result<(), String> {
+    call(&connect()?, disc.id.split(' ').nth(1).unwrap_or_default(), "Drive", "Eject", &(Options::new(),)).map(drop)
 }
 
 /// The disc's files, None if it has no file system this computer can read
@@ -376,6 +426,33 @@ mod tests {
             ("GAME", Path::new("/dev/sr0"), Some(Path::new("/run/media/me/GAME"))));
         // it's never offered to write to
         assert_eq!(super::tests::found(&o), ["/dev/sdb"]);
+    }
+
+    #[test]
+    fn finds_discs_to_burn() {
+        let mut o = Objects::new();
+        add(&mut o, "sdb", "usb", false, None);
+        let mut put = |can: Vec<&'static str>, media: &'static str, blank| {
+            o.insert("/d/cd".into(), HashMap::from([("Drive".into(), props(&[
+                ("MediaCompatibility", Value::from(can)), ("Media", Value::from(media)), ("Optical", Value::Bool(!media.is_empty())),
+                ("OpticalBlank", Value::Bool(blank)), ("Model", Value::from("Burner")), ("TimeMediaDetected", Value::U64(5)),
+            ]))]));
+            o.insert("/b/sr0".into(), HashMap::from([("Block".into(), props(&[
+                ("Drive", Value::from("/d/cd")), ("Device", Value::from(bytes("/dev/sr0"))), ("IdUUID", Value::from("2026")),
+            ]))]));
+            find_burners(&o)
+        };
+        let can = || vec!["optical_cd", "optical_cd_r", "optical_dvd_plus_rw"];
+        // a drive that only reads, and one without a disc
+        assert_eq!(put(vec!["optical_cd", "optical_dvd"], "", false), None);
+        assert_eq!(put(can(), "", false), Some(Vec::new()));
+        // what can't be written any more, or never could
+        assert_eq!(put(can(), "optical_cd_r", false), Some(Vec::new()));
+        assert_eq!(put(can(), "optical_cd", false), Some(Vec::new()));
+        let found = put(can(), "optical_cd_r", true).unwrap();
+        assert_eq!((found[0].kind.name, found[0].blank, found[0].device.as_path(), found[0].id.as_str()), ("CD-R", true, Path::new("/dev/sr0"), "/b/sr0 /d/cd 5 true"));
+        let found = put(can(), "optical_dvd_plus_rw", false).unwrap();
+        assert_eq!((found[0].kind.name, found[0].blank, found[0].uuid.as_str()), ("DVD+RW", false, "2026"));
     }
 
     #[test]

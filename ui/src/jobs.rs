@@ -11,11 +11,12 @@ use portable_pty::CommandBuilder;
 
 use crate::build::Built;
 use crate::builds;
+use crate::burn;
 use crate::catalog::{has_library, store_title};
 use crate::discs;
 use crate::collection::{Collection, FLASHED, Written, volume_name};
 use crate::command::{Task, lock};
-use crate::media::{self, Drive, Volume};
+use crate::media::{self, Burner, Drive, Volume};
 use crate::places::Places;
 use crate::play;
 use crate::recipes::{Recipe, SourceDirs, base_game};
@@ -34,6 +35,8 @@ pub enum Action {
     Copy { recipe: Recipe, cart: PathBuf, hash: Option<String>, runtime: Option<PathBuf>, drive: Drive, volume: String, eject: bool },
     /// Write a cart over a whole drive
     Flash { recipe: Recipe, cart: PathBuf, hash: Option<String>, drive: Drive },
+    /// Burn a game's cart to a disc, with its runtime and DLC
+    Burn { recipe: Recipe, files: Vec<burn::Item>, disc: Burner },
     /// Check the carts on a drive's file system, or the cart flashed there
     Verify { drive: Drive, volume: String, eject: bool },
     /// Play a recipe's cart
@@ -74,6 +77,7 @@ impl Job {
     pub fn uses(&self, cart: &str, recipes: &[Recipe]) -> bool {
         match &self.action {
             Action::Copy { cart: c, .. } | Action::Flash { cart: c, .. } => c.file_name().is_some_and(|n| n == cart),
+            Action::Burn { files, .. } => files.iter().any(|f| f.file.file_name().is_some_and(|n| n == cart)),
             Action::Make(r) => base_game(r, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
             Action::Play { cart: c, recipe } => c.file_name().is_some_and(|n| n == cart)
                 || base_game(recipe, recipes).and_then(Recipe::output_name).as_deref() == Some(cart),
@@ -89,6 +93,11 @@ impl Job {
 
     pub fn is_play(&self) -> bool {
         matches!(self.action, Action::Play { .. })
+    }
+
+    /// Whether it may be burning a disc, which stopping it can make unusable
+    pub fn is_burning(&self) -> bool {
+        matches!(self.action, Action::Burn { .. }) && *lock(&self.state) == State::Running
     }
 
     pub fn progress(&self) -> Option<f32> {
@@ -254,6 +263,7 @@ impl Context {
                     format!("Copied to {}", drive.name)
                 }
             }
+            Action::Burn { recipe, files, disc } => return self.burn(task, recipe, files, disc),
             Action::Verify { drive, volume, eject } => return self.verify(task, drive, volume, *eject),
             Action::Play { cart, recipe } => return play::play(task, cart, recipe, &self.recipes, &self.places),
             Action::Flash { recipe, cart, hash, drive } => {
@@ -446,6 +456,45 @@ impl Context {
             }
         });
         Ok(())
+    }
+
+    fn burn(&self, task: &Task, recipe: &Recipe, files: &[burn::Item], disc: &Burner) -> Result<State, String> {
+        task.say("Checking the files first");
+        let hashes = burn::hashes(task, &files.iter().map(|f| (f.file.as_path(), f.hash.as_deref())).collect::<Vec<_>>())?;
+        let paths: Vec<&Path> = files.iter().map(|f| f.file.as_path()).collect();
+        let size: u64 = paths.iter().map(|p| fs::metadata(p).map_or(0, |m| m.len())).sum();
+        if burn::space_for(size) > disc.kind.size && !disc.kind.may_be_larger {
+            return Err(burn::too_large(size, disc.kind.size));
+        }
+        media::free_disc(disc)?;
+        let (id, device) = (burn::DiscId::new(), disc.device.display().to_string());
+        if !disc.blank && !disc.uuid.is_empty() {
+            self.record(task, |c| c.erase([disc.uuid.as_str()].into_iter()));
+        }
+        *lock(&task.progress) = None;
+        task.say(&format!("Burning to the {} in {}", disc.kind.name, disc.name));
+        burn::write(task, &device, &paths, &burn::disc_label(&recipe.id), &id)?;
+        task.say("Burned. Checking the disc");
+        let checked = burn::check(task, &device, &paths.iter().copied().zip(hashes.iter().map(String::as_str)).collect::<Vec<_>>());
+        // the system sees what's on it once it's put in again
+        if let Err(e) = media::eject_disc(disc) {
+            task.say(&format!("Can't eject the disc: {e}"));
+        }
+        let checked = checked?;
+        let name = |p: &Path| p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let runtime = files.iter().find(|f| f.recipe.is_none()).map(|f| name(&f.file));
+        let written = files.iter().zip(hashes).map(|(f, hash)| {
+            let name = name(&f.file);
+            let recipe = f.recipe.as_ref().or_else(|| self.recipes.iter().find(|r| r.is_runtime && Some(r.id.as_str()) == name.strip_suffix(".kzr")));
+            Written { path: name.clone(), recipe, runtime: runtime.clone().filter(|_| f.recipe.is_some()), name, hash }
+        }).collect();
+        self.record(task, |c| c.add_disc(&id.uuid, disc.kind.name, disc.kind.size, written));
+        if checked {
+            task.say("Burned and checked");
+            Ok(State::Done(format!("Burned to a {}", disc.kind.name)))
+        } else {
+            Ok(State::Unverified(format!("Burned to a {}, but the check was cancelled", disc.kind.name)))
+        }
     }
 
     /// Records what a drive holds. The drive is fine if that fails, so it's only said

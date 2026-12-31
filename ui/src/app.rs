@@ -12,6 +12,7 @@ use eframe::egui::{self, Align, Align2, Color32, FontData, FontDefinitions, Font
 use crate::archives;
 use crate::build::tools;
 use crate::builds::{Builds, Unverified};
+use crate::burn;
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
 use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
 use crate::command::{Task, lock};
@@ -19,7 +20,7 @@ use crate::contents::{self, Kind};
 use crate::icons::{self, Icons};
 use crate::jobs::{Action, Context, Job, Queue, State, builder};
 use crate::local;
-use crate::media::{self, Drive, Volume, size_text};
+use crate::media::{self, Burner, Drive, Volume, size_text};
 use crate::places::{Places, cache_dir, config_dir, data_dir};
 use crate::play;
 use crate::recipes::{self, Recipe, Source, SourceDirs};
@@ -185,7 +186,8 @@ struct Local {
 
 enum Message {
     Library(String, Library),
-    Drives(Result<Vec<Drive>, String>),
+    /// And the discs that can be burned
+    Drives(Result<Vec<Drive>, String>, Result<Option<Vec<Burner>>, String>),
     /// With the recipes they were listed for, which they have the indexes of
     Files(Arc<Vec<Recipe>>, Vec<SourceFile>),
     FilesDeleted(Result<(), String>),
@@ -245,12 +247,25 @@ struct WriteTo {
     cart: PathBuf,
     unverified: Option<Unverified>,
     drives: DriveList,
-    whole_drive: bool,
+    /// The discs that can be burned, None if there's no drive for them
+    burners: Option<Vec<Burner>>,
+    way: Way,
     drive: Option<String>,
     volume: Option<String>,
     with_runtime: bool,
     eject: bool,
     confirmed: bool,
+    /// The DLC (by recipe) not to burn with the game
+    without: HashSet<usize>,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Way {
+    Copy,
+    /// Over the whole drive
+    Flash,
+    /// To a CD, DVD or Blu-ray disc
+    Burn,
 }
 
 /// A cart to delete, asked about first
@@ -305,6 +320,7 @@ enum Dialog {
     Delete(Delete),
     DeleteRecipe(DeleteRecipe),
     DeleteFiles(DeleteFiles),
+    StopBurning(Arc<Job>),
     Quit,
 }
 
@@ -498,7 +514,10 @@ impl App {
                         .and_then(|_| fs::write(library_cache(), serde_json::to_vec(&self.libraries).unwrap_or_default()));
                     self.rebuild();
                 }
-                Message::Drives(drives) => {
+                Message::Drives(drives, burners) => {
+                    if let Some(Dialog::Write(w)) = &mut self.dialog {
+                        w.burners = burners.unwrap_or_default();
+                    }
                     if let Some(Dialog::Write(WriteTo { drives: list, .. }) | Dialog::Verify(Verify { drives: list, .. })) = &mut self.dialog {
                         list.waiting = false;
                         list.found = Some(drives);
@@ -1349,7 +1368,7 @@ impl App {
             }
             if let Ok(collection) = &self.collection {
                 for (medium, entry) in collection.of(recipe) {
-                    let what = if medium.is_flashed() { "Flashed to" } else { "On" };
+                    let what = if medium.is_disc { "Burned to" } else if medium.is_flashed() { "Flashed to" } else { "On" };
                     ui.horizontal_wrapped(|ui| {
                         ui.label(format!("{what} {}{}", medium.name, entry.written.map_or(String::new(), |t| format!(", {}", date(t)))))
                             .on_hover_text(&entry.hash);
@@ -1444,7 +1463,7 @@ impl App {
                 let write = if unverified.is_some() { plain("Write to drive…") } else { primary("Write to drive…") };
                 if ui.add(write).clicked() {
                     self.dialog = Some(Dialog::Write(WriteTo {
-                        recipe: index, cart: cart.into(), unverified: unverified.cloned(), drives: DriveList::default(), whole_drive: false,
+                        recipe: index, cart: cart.into(), unverified: unverified.cloned(), drives: DriveList::default(), burners: None, way: Way::Copy, without: HashSet::new(),
                         drive: None, volume: None, with_runtime: true, eject: true, confirmed: false,
                     }));
                 }
@@ -1538,7 +1557,11 @@ impl App {
                     if job.task.is_cancelled() {
                         ui.weak("Stopping…");
                     } else if ui.button(if job.is_play() { "Stop" } else { "Cancel" }).clicked() {
-                        job.task.cancel();
+                        if job.is_burning() {
+                            self.dialog = Some(Dialog::StopBurning(job.clone()));
+                        } else {
+                            job.task.cancel();
+                        }
                     }
                 }
                 let open = self.open_log == Some(job.id);
@@ -1626,7 +1649,7 @@ impl App {
             self.ask(ctx);
             return;
         };
-        let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_) | Dialog::DeleteRecipe(_) | Dialog::DeleteFiles(_)) { 500.0 } else { 660.0 };
+        let width = if matches!(dialog, Dialog::Quit | Dialog::Delete(_) | Dialog::DeleteRecipe(_) | Dialog::DeleteFiles(_) | Dialog::StopBurning(_)) { 500.0 } else { 660.0 };
         let frame = egui::Frame::window(&ctx.global_style()).inner_margin(24.0);
         let modal = egui::Modal::new(egui::Id::unique("dialog")).frame(frame).show(ctx, |ui| {
             ui.set_width(width);
@@ -1638,6 +1661,7 @@ impl App {
                 Dialog::DeleteRecipe(d) => self.delete_recipe(ui, d),
                 Dialog::Contents(c) => contents_dialog(ui, c),
                 Dialog::DeleteFiles(d) => self.delete_files(ui, d),
+                Dialog::StopBurning(j) => self.stop_burning(ui, j),
                 Dialog::Quit => self.quit(ui),
             }
         });
@@ -1784,7 +1808,7 @@ impl App {
         if !list.waiting && list.asked.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
             list.asked = Some(Instant::now());
             list.waiting = true;
-            self.background(ctx, || Message::Drives(media::drives()));
+            self.background(ctx, || Message::Drives(media::drives(), media::burners()));
         }
         ctx.request_repaint_after(Duration::from_millis(500));
     }
@@ -1845,8 +1869,8 @@ impl App {
             doubt(ui, recipe, u);
         }
         if media::CAN_FLASH {
-            let before = w.whole_drive;
-            ui.radio_value(&mut w.whole_drive, false, "Copy: keeps what's on the drive, which can hold several games");
+            let before = w.way;
+            ui.radio_value(&mut w.way, Way::Copy, "Copy: keeps what's on the drive, which can hold several games");
             // a flashed drive only holds the one cart
             let refusal = if recipe.extends.is_some() {
                 Some("This is DLC, which needs its base game's package, and a flashed drive only holds the DLC. Copy the package instead: the base game can go on the same drive.".to_string())
@@ -1854,22 +1878,39 @@ impl App {
                 recipe.runtime.as_ref().map(|name| format!("This game needs the {name} runtime, and a flashed drive only holds the game. Copy the package instead: the runtime can go on the same drive."))
             };
             let flash = ui.add_enabled_ui(refusal.is_none(), |ui| {
-                ui.radio_value(&mut w.whole_drive, true, "Flash: erases the drive, which then holds only this game")
+                ui.radio_value(&mut w.way, Way::Flash, "Flash: erases the drive, which then holds only this game")
             }).inner;
             if let Some(refusal) = refusal {
                 flash.on_disabled_hover_text(refusal);
             }
-            if before != w.whole_drive {
+            // (it stays while the drive is busy with a new disc)
+            if w.burners.is_some() || w.way == Way::Burn {
+                let refusal = if let Some(base) = recipes::base_game(recipe, &recipes) {
+                    Some(format!("This goes with {}, and nothing can be added to a disc later. Burn that game instead: this can go on the same disc.", base.name))
+                } else {
+                    (!tools::is_installed(burn::TOOL)).then(|| format!("Burning needs the program {}, which isn't installed", burn::TOOL))
+                };
+                let burn = ui.add_enabled_ui(refusal.is_none(), |ui| {
+                    ui.radio_value(&mut w.way, Way::Burn, "Burn: makes a CD, DVD or Blu-ray disc with this game")
+                }).inner;
+                if let Some(refusal) = refusal {
+                    burn.on_disabled_hover_text(refusal);
+                }
+            }
+            if before != w.way {
                 w.confirmed = false;
             }
         }
         ui.separator();
+        if w.way == Way::Burn {
+            return self.burn(ui, w, recipe, size);
+        }
 
         let drives = w.drives.show(ui);
         let was = (w.drive.clone(), w.volume.clone());
         let mut chosen: Option<(&Drive, Option<&Volume>)> = None;
         for d in drives {
-            if w.whole_drive {
+            if w.way == Way::Flash {
                 let on = w.drive.as_ref() == Some(&d.id);
                 let labels: Vec<&str> = d.volumes.iter().map(|v| v.label.as_str()).filter(|l| !l.is_empty()).collect();
                 let labels = if labels.is_empty() { String::new() } else { format!("  “{}”", labels.join("”, “")) };
@@ -1926,7 +1967,7 @@ impl App {
             }
         }
         if let Some((d, v)) = chosen {
-            if w.whole_drive {
+            if w.way == Way::Flash {
                 for m in d.volumes.iter().filter_map(|v| self.collection.as_ref().ok()?.media.get(&v.uuid)) {
                     ui.colored_label(WARN, if m.is_flashed() {
                         format!("⚠ This is your {} cart", medium_title(m))
@@ -1956,10 +1997,10 @@ impl App {
             ui.colored_label(BAD, p);
         }
 
-        let ready = problem.is_none() && chosen.is_some() && (!w.whole_drive || w.confirmed);
+        let ready = problem.is_none() && chosen.is_some() && (w.way != Way::Flash || w.confirmed);
         let mut close = false;
         ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-            let button = if w.whole_drive {
+            let button = if w.way == Way::Flash {
                 danger("Erase and flash")
             } else {
                 primary("Copy")
@@ -1982,6 +2023,114 @@ impl App {
             close |= ui.button("Cancel").clicked();
         });
         close
+    }
+
+    /// The part of `write_to` about discs. `size` is the cart's
+    fn burn(&mut self, ui: &mut egui::Ui, w: &mut WriteTo, recipe: &Recipe, size: u64) -> bool {
+        let recipes = self.recipes.clone();
+        let mut chosen = None;
+        for b in w.burners.iter().flatten() {
+            let state = if b.blank { "blank".into() } else if b.label.is_empty() { "used, can be erased".into() } else { format!("“{}”, can be erased", b.label) };
+            // the only one doesn't have to be chosen
+            if w.drive.is_none() && w.burners.as_ref().is_some_and(|b| b.len() == 1) {
+                w.drive = Some(b.id.clone());
+            }
+            if ui.radio(w.drive.as_ref() == Some(&b.id), format!("{}  ·  {state}  ·  {}", b.kind.name, b.name)).on_hover_text(b.device.display().to_string()).clicked() {
+                w.drive = Some(b.id.clone());
+                w.confirmed = false;
+            }
+            if w.drive.as_ref() == Some(&b.id) {
+                chosen = Some(b.clone());
+            }
+        }
+        if chosen.is_none() {
+            // it was taken out, or was a drive to copy to
+            (w.drive, w.confirmed) = (None, false);
+        }
+        if w.burners.as_ref().is_none_or(Vec::is_empty) {
+            ui.label("Insert a blank or rewritable disc.");
+        }
+        ui.separator();
+
+        let hash = |r: &Recipe, u: Option<&Unverified>| u.map_or(r.hash.clone(), |u| u.hash.clone());
+        let mut files = vec![burn::Item { recipe: Some(recipe.clone()), file: w.cart.clone(), hash: hash(recipe, w.unverified.as_ref()) }];
+        // nothing can be added to the disc later
+        for (i, r) in recipes.iter().enumerate() {
+            let (local, of) = (&self.local[i], recipes::base_game(r, &recipes));
+            let Some(file) = local.unverified.as_ref().map(|u| &u.file).or(local.cart.as_ref()).filter(|_| of.is_some_and(|b| b.full_id() == recipe.full_id())) else { continue };
+            let mut with = !w.without.contains(&i);
+            if ui.checkbox(&mut with, format!("Also burn {}{}", r.name, if local.unverified.is_some() { " (not verified)" } else { "" })).changed() {
+                if with { w.without.remove(&i); } else { w.without.insert(i); }
+            }
+            if with {
+                files.push(burn::Item { recipe: Some(r.clone()), file: file.clone(), hash: hash(r, local.unverified.as_ref()) });
+            }
+        }
+        if let Some(name) = &recipe.runtime {
+            if let Some(file) = self.places.runtime(name) {
+                if self.local.iter().any(|l| l.unverified.as_ref().is_some_and(|u| u.file == file)) {
+                    ui.colored_label(WARN, format!("⚠ {} is not verified", file_name(&file)));
+                }
+                ui.checkbox(&mut w.with_runtime, format!("Also burn the runtime it needs, {} (you can leave it out if the console has it)", file_name(&file)));
+                if w.with_runtime {
+                    files.push(burn::Item { recipe: None, file, hash: None });
+                }
+            } else {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(format!("This game needs the {name} runtime on the disc or the console."));
+                    ui.hyperlink_to("Get runtimes", RUNTIMES_PAGE);
+                });
+            }
+        }
+        let total = size + files[1..].iter().filter_map(|f| fs::metadata(&f.file).ok()).map(|m| m.len()).sum::<u64>();
+        let mut fits = true;
+        if let Some(b) = &chosen {
+            if burn::space_for(total) > b.kind.size {
+                fits = b.kind.may_be_larger;
+                if fits {
+                    ui.colored_label(WARN, format!("{} are needed: this only fits on a {} with more than one layer", size_text(total), b.kind.name));
+                } else {
+                    ui.colored_label(BAD, burn::too_large(total, b.kind.size));
+                }
+            } else {
+                ui.label(format!("{} of {} used", size_text(total), size_text(b.kind.size)));
+            }
+            if !b.kind.rewritable {
+                ui.weak(format!("A {} can be burned once: nothing can be added later, and cancelling makes it unusable.", b.kind.name));
+            } else if !b.blank {
+                if let Some(m) = self.collection.as_ref().ok().and_then(|c| c.media.get(&b.uuid)) {
+                    let carts: Vec<&str> = m.files.iter().filter(|(p, _)| !p.ends_with(".kzr")).map(|(_, e)| e.name.as_str()).collect();
+                    ui.colored_label(WARN, format!("⚠ This disc holds {}", carts.join(", ")));
+                }
+                if fits {
+                    ui.checkbox(&mut w.confirmed, RichText::new(format!("Erase everything on this {}", b.kind.name)).color(BAD));
+                }
+            }
+        }
+        let erases = chosen.as_ref().is_some_and(|b| !b.blank);
+        let mut close = false;
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            let button = if erases { danger("Erase and burn") } else { primary("Burn") };
+            if ui.add_enabled(chosen.is_some() && fits && (!erases || w.confirmed), button).clicked() && let Some(disc) = chosen {
+                self.queue.add(format!("Burn {} to a {}", recipe.name, disc.kind.name), Action::Burn { recipe: recipe.clone(), files, disc });
+                close = true;
+            }
+            close |= ui.button("Cancel").clicked();
+        });
+        close
+    }
+
+    /// Asks before stopping to burn a disc
+    fn stop_burning(&mut self, ui: &mut egui::Ui, job: &Job) -> bool {
+        ui.heading("Stop burning?");
+        ui.label("A disc that can only be burned once can't be used after that. A rewritable one can be burned again.");
+        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+            let stop = ui.add(danger("Stop burning")).clicked();
+            if stop {
+                job.task.cancel();
+            }
+            stop | ui.button("Keep burning").clicked() | !job.is_active()
+        }).inner
     }
 
     fn delete(&mut self, ui: &mut egui::Ui, d: &mut Delete) -> bool {
@@ -2150,6 +2299,9 @@ impl App {
         } else {
             "Quitting stops them. Unfinished downloads and packages have to be started again."
         });
+        if self.queue.jobs.iter().any(|j| j.is_burning()) {
+            ui.colored_label(WARN, "A disc is being burned. If it can only be burned once, it can't be used after stopping.");
+        }
         if self.quitting {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -2620,7 +2772,7 @@ fn is_damaged(entry: &Entry) -> bool {
 }
 
 fn medium_text(medium: &Medium) -> String {
-    format!("{} ({}, {})", medium.name, size_text(medium.size), if medium.is_flashed() { "flashed" } else { "copied" })
+    format!("{} ({}, {})", medium.name, size_text(medium.size), if medium.is_disc { "burned" } else if medium.is_flashed() { "flashed" } else { "copied" })
 }
 
 /// A name with its value

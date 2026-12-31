@@ -68,7 +68,7 @@ fn needed(recipe: &Recipe) -> Vec<&'static str> {
     names
 }
 
-fn is_installed(program: &str) -> bool {
+pub fn is_installed(program: &str) -> bool {
     if program == "pkexec" && crate::host::in_flatpak() {
         return true; // the system's, which tells itself if it's missing
     }

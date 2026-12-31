@@ -5,14 +5,14 @@
 set -euo pipefail
 out=$1
 
-packages=(ImageMagick erofs-utils innoextract cabextract 7zip-standalone-all unzip tar gzip bzip2 xz zstd)
+packages=(ImageMagick erofs-utils innoextract cabextract 7zip-standalone-all unzip tar gzip bzip2 xz zstd xorriso)
 dnf install -qy --setopt=install_weak_deps=False "${packages[@]}" file glibc-gconv-extra >&2
 
 rm -rf "$out"
 mkdir -p "$out"/{bin,libexec,lib,magick/coders,magick/config,licenses}
 
 declare -A programs=([magick]=magick [mkfs.erofs]=mkfs.erofs [innoextract]=innoextract [cabextract]=cabextract
-    [7z]=7zz [unzip]=unzip [tar]=tar [gzip]=gzip [bzip2]=bzip2 [xz]=xz [zstd]=zstd)
+    [7z]=7zz [unzip]=unzip [tar]=tar [gzip]=gzip [bzip2]=bzip2 [xz]=xz [zstd]=zstd [xorriso]=xorriso)
 for name in "${!programs[@]}"; do
     cp -L "$(command -v "${programs[$name]}")" "$out/libexec/$name"
 done
