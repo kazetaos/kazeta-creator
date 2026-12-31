@@ -34,7 +34,7 @@ pub fn carts(cart: &Path, recipe: &Recipe, recipes: &[Recipe], places: &Places) 
     let own: Vec<String> = answers(recipe, recipes).iter().map(|r| r.full_id()).filter(|id| *id != recipe.full_id()).collect();
     let mut keys: Vec<PathBuf> = Vec::new();
     if !own.is_empty() {
-        let made = Builds::load(&places.builds).unverified(&[&places.content, &places.creator], recipes);
+        let made = Builds::load(&places.builds).unverified(&places.all(), recipes);
         keys.extend(recipes.iter().zip(made).filter(|(r, _)| own.contains(&r.full_id())).filter_map(|(_, made)| Some(made?.file)));
     }
     if recipe.extends.is_none() {

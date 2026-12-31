@@ -588,7 +588,7 @@ impl App {
         self.files_changed = true;
         self.kazeta = play::is_installed();
         let builds = Builds::load(&self.places.builds);
-        let dirs: [&Path; 2] = [&self.places.content, &self.places.creator];
+        let dirs = self.places.all();
         let unverified = builds.unverified(&dirs, &self.recipes);
         let time = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
         self.local = self.recipes.iter().zip(unverified).map(|(r, unverified)| {
@@ -2162,7 +2162,7 @@ impl App {
 
     fn ask_to_delete_recipe(&mut self, ctx: &egui::Context, file: PathBuf) {
         let inside: Vec<usize> = (0..self.recipes.len()).filter(|r| self.recipes[*r].local.as_ref() == Some(&file)).collect();
-        let packages = Builds::load(&self.places.builds).carts_of(&[&self.places.content, &self.places.creator], &self.recipes, &inside).into_iter()
+        let packages = Builds::load(&self.places.builds).carts_of(&self.places.all(), &self.recipes, &inside).into_iter()
             .map(|p| (fs::metadata(&p).map_or(0, |m| m.len()), p)).map(|(size, p)| (p, size)).collect();
         let (sender, listing) = mpsc::channel();
         let (dirs, recipes, ctx) = (self.dirs.clone(), self.recipes.clone(), ctx.clone());

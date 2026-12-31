@@ -360,11 +360,9 @@ impl Context {
         let _ = fs::remove_file(&outcome);
         result?;
         let Built { mut file, hash, verified } = built.filter(|b| b.file.is_file()).ok_or("The builder didn't say what it built, see the log")?;
-        if !recipe.is_runtime || self.places.output.is_some() {
-            match self.places.keep(&file) {
-                Ok(kept) => file = kept,
-                Err(e) => task.say(&format!("{e}. It stays in {}", self.places.creator.display())),
-            }
+        match self.places.keep(&file) {
+            Ok(kept) => file = kept,
+            Err(e) => task.say(&format!("{e}. It stays in {}", self.places.creator.display())),
         }
         if let Err(e) = builds::record(&self.places.builds, recipe, &file, (!verified).then_some(&*hash)) {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));

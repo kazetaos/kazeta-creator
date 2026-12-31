@@ -72,11 +72,17 @@ impl Places {
         [&self.runtimes, &self.creator].iter().find_map(|d| media::runtimes_in(d, name).pop())
     }
 
-    /// Moves a cart just made to where carts are kept
+    /// The directories with what was made, the one to use first
+    pub fn all(&self) -> [&Path; 3] {
+        [&self.content, &self.runtimes, &self.creator]
+    }
+
+    /// Moves a cart or runtime just made to where Kazeta looks for them
     pub fn keep(&self, cart: &Path) -> Result<PathBuf, String> {
-        let dir = self.output.as_ref().unwrap_or(&self.content);
+        let kept = if cart.extension().is_some_and(|e| e == "kzr") { &self.runtimes } else { &self.content };
+        let dir = self.output.as_ref().unwrap_or(kept);
         let to = dir.join(cart.file_name().unwrap_or_default());
-        let fail = |e: io::Error| format!("Can't move the package to {}: {e}", dir.display());
+        let fail = |e: io::Error| format!("Can't move it to {}: {e}", dir.display());
         fs::create_dir_all(dir).map_err(fail)?;
         if fs::rename(cart, &to).is_ok() {
             return Ok(to);
@@ -115,7 +121,9 @@ mod tests {
         // Kazeta's runtimes before those made here, even newer ones
         fs::write(p.creator.join("windows-3.1.kzr"), "").unwrap();
         assert_eq!(p.runtime("windows"), Some(p.creator.join("windows-3.1.kzr")));
-        fs::write(p.runtimes.join("windows-3.0.kzr"), "").unwrap();
+        fs::write(p.creator.join("windows-3.0.kzr"), "").unwrap();
+        assert_eq!(p.keep(&p.creator.join("windows-3.0.kzr")).unwrap(), p.runtimes.join("windows-3.0.kzr"));
+        assert!(!p.creator.join("windows-3.0.kzr").exists());
         assert_eq!(p.runtime("windows"), Some(p.runtimes.join("windows-3.0.kzr")));
         fs::remove_dir_all(dir).unwrap();
     }

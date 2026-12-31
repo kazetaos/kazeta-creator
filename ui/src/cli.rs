@@ -28,7 +28,8 @@ Usage: kazeta-creator [command]
 
   (none)                        Open the window
   build <id>...                 Build packages, downloading their files if needed. `build` can be left out
-      -o, --output DIR            Put them in DIR instead of ~/.local/share/kazeta/content
+      -o, --output DIR            Put them in DIR instead of ~/.local/share/kazeta/content (runtimes:
+                                  ~/.local/share/kazeta/runtimes)
       --dlc                       Build the package that unlocks the DLC you own of these games, for DLC that is
                                   in the game's own files. It goes on the same drive as the game's package
       --legacy                    Build the image as before packages were reproducible, to check old hashes
@@ -345,7 +346,7 @@ fn made_cart(id: &str) -> Result<PathBuf, String> {
     let creator = creator_dir()?;
     let recipes = latest_recipes(&creator)?;
     let places = Places::new(creator);
-    let unverified = Builds::load(&places.builds).unverified(&[&places.content, &places.creator], &recipes);
+    let unverified = Builds::load(&places.builds).unverified(&places.all(), &recipes);
     let cart = |r: &Recipe| places.made(r).or_else(|| {
         let index = recipes.iter().position(|o| o.full_id() == r.full_id())?;
         unverified[index].as_ref().map(|u| u.file.clone())

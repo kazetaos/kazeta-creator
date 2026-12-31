@@ -65,7 +65,7 @@ With arguments, it does the same on the command line (`./kazeta-creator --help` 
 
 An id is `<game>:<store>:<platform>`. The store and platform can be left out if only one recipe has the id. Recipes of your own end with `:local`.
 
-Packages are kept in `~/.local/share/kazeta/content`, and runtimes are taken from `~/.local/share/kazeta/runtimes`. Packages and runtimes in this directory are found as well.
+Packages are kept in `~/.local/share/kazeta/content`, and runtimes in `~/.local/share/kazeta/runtimes`. Packages and runtimes in this directory are found as well.
 
 
 ### Files
