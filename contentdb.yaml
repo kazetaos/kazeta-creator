@@ -696,6 +696,22 @@
        exclude:
          - UnityCrashHandler64.exe
 
+ - name: "Bendy and the Ink Machine"
+   id: bendy-and-the-ink-machine
+   xxh3sum: c31c218772ea492d
+   provider: epic
+   platform: windows
+   exec: '"Bendy and the Ink Machine.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/622650/87c749fb9a00a5d641609639574c76f76850662c.ico"
+       xxh3sum: 0a165d0164104629
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://BendyandtheInkMachine"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Berserk Boy"
    id: berserk-boy
    provider: gog
