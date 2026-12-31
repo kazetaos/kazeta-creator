@@ -2806,7 +2806,7 @@ fn file_origin(file: &SourceFile) -> String {
 fn group_title(group: &For) -> &str {
     match group {
         For::Game(name) => name,
-        For::Several => "Used by multiple games",
+        For::Several => "Used by multiple recipes",
         For::Nothing => "Not used by any recipe",
     }
 }
