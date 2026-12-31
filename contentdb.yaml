@@ -12775,6 +12775,22 @@
        include: release/regular/x64/steam_api64.dll
        destination: Vampire Crawlers_Data/Plugins/x86_64/
 
+ - name: "Vampyr"
+   id: vampyr
+   xxh3sum: f6757213531fe16c
+   provider: epic
+   platform: windows
+   exec: AVGame/Binaries/Win64/AVGame-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/427290/fa45310a5ea720413b2cdbed7b7cef7a13814aea.ico"
+       xxh3sum: 2b5dad4e593e663d
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://Vampyr"
+       exclude:
+         - Engine/Extras
+
  - name: "Vane"
    id: vane
    xxh3sum: a819251cd029a211
