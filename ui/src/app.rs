@@ -2877,23 +2877,22 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
     line("Checksum", &entry.hash);
     if entry.standing(recipes) == Standing::Outdated {
         for r in recipes.iter().filter(|r| entry.is_of(r)) {
-            line("Expected", r.hash.as_deref().unwrap_or("none yet"));
+            line("Expected", r.hash.as_deref().unwrap_or("no checksum"));
         }
     }
 }
 
 /// Why a cart isn't verified, with the hashes
 fn doubt(ui: &mut egui::Ui, recipe: &Recipe, unverified: &Unverified) {
-    let why = match recipe.hash {
-        Some(_) => "Its checksum differs from the recipe's: the files may be another version.",
-        None => "The recipe has no checksum yet to check it with.",
-    };
-    ui.add(egui::Label::new(why).wrap());
-    let mut line = |name: &str, hash: &str| ui.label(RichText::new(format!("{name:<9}{hash}")).monospace().size(LOG));
-    if let Some(expected) = &recipe.hash {
-        line("Expected", expected);
+    if recipe.hash.is_some() {
+        ui.add(egui::Label::new("Its checksum differs from the recipe's: the files may be another version.").wrap());
     }
-    line("Actual", &unverified.hash_text());
+    let mut line = |name: &str, hash: &str| ui.horizontal(|ui| {
+        ui.label(RichText::new(format!("{name:<10}")).monospace().size(LOG).weak());
+        ui.label(RichText::new(hash).monospace().size(LOG));
+    });
+    line("Expected:", recipe.hash.as_deref().unwrap_or("no checksum"));
+    line("Actual:", &unverified.hash_text());
 }
 
 fn store_page(recipe: &Recipe) -> Option<String> {
