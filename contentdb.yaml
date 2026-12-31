@@ -11070,10 +11070,13 @@
 
  - name: "Shovel Knight: Treasure Trove"
    id: shovel-knight-treasure-trove
+   xxh3sum: 8489d21677e41ec0
    provider: humble
    platform: linux
-   xxh3sum: befd18e0432ce13f
-   exec: ./64/ShovelKnight
+   # FMOD Ex 4.44 only uses PulseAudio when `pulseaudio --check` succeeds, and PipeWire has no
+   # pulseaudio command; on ALSA it crashes (double free) while enumerating the full device list,
+   # so it only gets PipeWire's default device
+   exec: ALSA_CONFIG_PATH="$PWD/alsa.conf" exec ./64/ShovelKnight
    runtime: none
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/250760/ff0210a7bc3e76c3f3dc7c98010e91947dfdd7e2.zip"
@@ -11085,6 +11088,8 @@
        include:
          - shovelknight/64
          - shovelknight/data
+     - uri: "https://github.com/kazetaos/libs/raw/refs/heads/main/noarch/ittle-dew/alsa.conf"
+       xxh3sum: db8e1aebc0cf2c2e
 
  - name: "Sid Meier's Civilization VI"
    id: civilization-vi
