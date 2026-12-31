@@ -3098,6 +3098,46 @@
          - fw_Data/Plugins/x86_64/ScreenSelector.so
          - lib
 
+ - name: "FlatOut 2"
+   id: flatout-2
+   xxh3sum: 2986bc1dac0d729a
+   provider: gog
+   platform: windows
+   exec: FlatOut2.exe
+   runtime: windows
+   post: |
+     cabextract -q -F d3dx9_30.dll Apr2006_d3dx9_30_x86.cab
+     rm Apr2006_d3dx9_30_x86.cab
+     # the choices of the settings window (1920x1080, 16:9), which opens as long as there's no such file
+     mkdir -p Savegame
+     base64 -d > Savegame/device.cfg <<< FAgGIAIAAAAAAAAAUHJpbWFyeSBTb3VuZCBEcml2ZXIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAACwAAAAAAAAAAAAAAgAcAADgEAAAgAAAAAAAAAAIAAAAAAAAAAQAAAAIAAAABAAAAAQAAAAAAAAAAAAAAAAAAAA==
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/2990/09e1ba7b9e7b11bf9281b6d74398ef72f2d9eaa1.ico"
+       xxh3sum: 29f45e89225c6607
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_flatout_2_1.0_(26697)-1.bin"
+       xxh3sum: 2e5fb35e55b7d0c5
+       process: false
+     - uri: "file://setup_flatout_2_1.0_(26697).exe"
+       xxh3sum: 2eedf17b298f806f
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - 'FlatOut 2 - Manual*.pdf'
+         - readme.htm
+         - SFI.ico
+         - FlatOut2.ico
+     # Microsoft's d3dx9: Wine's builtin one fails on the game's shaders
+     - uri: "https://download.microsoft.com/download/8/4/A/84A35BF1-DAFE-4AE8-82AF-AD2AE20B6B14/directx_Jun2010_redist.exe"
+       xxh3sum: dbe05aa8421b71b1
+       type: 7z
+       include: Apr2006_d3dx9_30_x86.cab
+
  - name: "Foul Play"
    id: foul-play
    xxh3sum: f109a0094277d8ed
