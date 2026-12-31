@@ -292,6 +292,7 @@ pub fn build(recipe: &Recipe, recipes: &[Recipe], places: &Places, dirs: &Source
     remove(&work.staging).map_err(failed(&work.staging))?;
 
     emulator::lock_dlc(recipe, &work.cart)?;
+    emulator::name_user(recipe, &work.cart)?;
     if let Some((game, _, _)) = &base {
         let own: Vec<(String, String)> = recipe.steam_dlc.iter().map(|id| (id.clone(), recipe.name.clone())).collect();
         let dlc = if recipe.personal { owned } else { &own };

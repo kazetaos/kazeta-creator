@@ -1,6 +1,7 @@
 //! Which DLC the Steam emulators (Goldberg and its fork, gbe_fork) report as owned. They report all of it
 //! unless a file next to them lists what's owned, and many games come with the content of DLC sold
 //! separately. So carts with an emulator get that file, with only the free DLC in it, and DLC carts replace it.
+//! They also get one with the user's name, which some games show: the emulators' own default is a joke.
 
 use std::path::Path;
 
@@ -17,6 +18,16 @@ pub struct DlcList {
 }
 
 impl DlcList {
+    /// The file with the user's name, next to the list, and what's in it
+    fn user_name(&self) -> (String, &'static str) {
+        let dir = self.file.rsplit_once('/').map_or("", |d| d.0);
+        if self.is_fork {
+            (format!("{dir}/configs.user.ini"), "[user::general]\naccount_name=Player\n")
+        } else {
+            (format!("{dir}/force_account_name.txt"), "Player")
+        }
+    }
+
     fn empty(&self) -> &'static str {
         if self.is_fork { "[app::dlcs]\nunlock_all=0\n" } else { "" }
     }
@@ -85,6 +96,17 @@ pub fn lock_dlc(recipe: &Recipe, cart: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// Names the user "Player" for the emulators the recipe has no name of its own for
+pub fn name_user(recipe: &Recipe, cart: &Path) -> Result<(), String> {
+    for (file, text) in dlc_lists(recipe).iter().map(DlcList::user_name) {
+        let path = cart.join(file);
+        if !path.exists() {
+            put(&path, text)?;
+        }
+    }
+    Ok(())
+}
+
 /// Adds DLC to the lists of the game `base`. They are read from `cart` if they're there (DLC is built
 /// on top of its base game), else they're the ones the game's cart gets
 pub fn unlock_dlc(base: &Recipe, cart: &Path, dlc: &[(String, String)]) -> Result<(), String> {
@@ -143,6 +165,11 @@ mod tests {
         let read = |f: &str| fs::read_to_string(dir.join(f)).unwrap();
         lock_dlc(&db[0], &dir).unwrap();
         assert_eq!((read(&files[0]), read(&files[1])), (String::new(), "[app::dlcs]\nunlock_all=0\n".into()));
+        name_user(&db[0], &dir).unwrap();
+        assert_eq!((read("a/b/steam_settings/force_account_name.txt"), read("steam_settings/configs.user.ini")), ("Player".into(), "[user::general]\naccount_name=Player\n".into()));
+        fs::write(dir.join("a/b/steam_settings/force_account_name.txt"), "Own").unwrap();
+        name_user(&db[0], &dir).unwrap();
+        assert_eq!(read("a/b/steam_settings/force_account_name.txt"), "Own");
         // a list that's there stays
         let dlc = [("5".to_string(), "Five".to_string()), ("6".into(), "Six".into())];
         unlock_dlc(&db[0], &dir, &dlc).unwrap();
