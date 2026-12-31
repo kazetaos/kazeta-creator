@@ -1386,12 +1386,12 @@ impl App {
         if !local.missing.is_empty() && can_get && ui.button(only).on_hover_text("Get the files now, to build the package later").clicked() {
             self.queue.add(format!("Download {}", describe(recipe)), Action::Download(recipe.clone()));
         }
-        // the rest helps to write a recipe
-        if recipe.local.is_none() || self.filter.show == Show::Carts {
+        // the rest is about the files
+        if self.filter.show == Show::Carts {
             return;
         }
-        // to find what `exec` can start. (what isn't processed goes with another file)
-        let archives: Vec<PathBuf> = recipe.sources.iter().filter(|s| s.process != Some(false)).filter_map(|s| self.dirs.path(recipe, s))
+        // to find what `exec` can start, when writing a recipe. (what isn't processed goes with another file)
+        let archives: Vec<PathBuf> = recipe.sources.iter().filter(|s| recipe.local.is_some() && s.process != Some(false)).filter_map(|s| self.dirs.path(recipe, s))
             .filter(|p| p.is_file() && !local.missing.contains(p)).collect();
         for file in archives {
             if list_button(ui, &file) {
