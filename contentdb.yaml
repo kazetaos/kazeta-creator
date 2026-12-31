@@ -3138,6 +3138,20 @@
        type: 7z
        include: Apr2006_d3dx9_30_x86.cab
 
+ - name: "For The King"
+   id: for-the-king
+   xxh3sum: ad865f85ebf40eaa
+   provider: epic
+   platform: windows
+   exec: FTK.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/527230/ab3e878c342fb316af64fc7b151243d015645154.ico"
+       xxh3sum: fcfefb4fb184864d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://ForTheKing"
+
  - name: "Foul Play"
    id: foul-play
    xxh3sum: f109a0094277d8ed
