@@ -12395,6 +12395,23 @@
        include: linux/x86/libsteam_api.so
        destination: ./
 
+ - name: "VVVVVV"
+   id: vvvvvv
+   xxh3sum: 9a875d1b7a12f3dc
+   provider: steam
+   platform: linux
+   exec: ./VVVVVV
+   runtime: none
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/70300/5b1b20331d37b6055cafb183903e3eb2b764c169.ico"
+       xxh3sum: 322e28c2bf7c8dbe
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://vvvvvv"
+       exclude:
+         - steam_appid.txt
+         - Linux.README
+
  - name: "Waking Mars"
    id: waking-mars
    xxh3sum: 6fda91bf797bc4e5
