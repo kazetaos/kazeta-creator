@@ -4792,6 +4792,25 @@
          - start_linux32.sh
          - start_osx32.sh
 
+ - name: "Myst"
+   id: myst
+   xxh3sum: b71cc63b5f7d3c40
+   provider: steam
+   platform: windows
+   exec: Myst/Binaries/Win64/Myst-Win64-Shipping.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1255560/5645487ad0e08ec52d6a60d4fef4e8e338ddfa40.ico"
+       xxh3sum: 88f3ff4cf6c6e733
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "steam://Myst"
+       exclude:
+         - '_CommonRedist'
+         - Engine/Extras
+         - 'Manifest_*.txt'
+         - Myst.exe
+
  - name: "Neon Drive"
    id: neon-drive
    xxh3sum: 2390fdbed6219e08
