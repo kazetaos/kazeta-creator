@@ -3086,6 +3086,20 @@
          - data/noarch/game/lib
          - 'data/noarch/game/uninstall*'
 
+ - name: "The Escapists 2"
+   id: the-escapists-2
+   xxh3sum: 818d0f5548abb652
+   provider: epic
+   platform: windows
+   exec: TheEscapists2.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/641990/c00f7cd6f1e98811a6f8e88e77526c67d8bab2d0.ico"
+       xxh3sum: 76d4ae9c03b439fc
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://TheEscapists2"
+
  - name: "Figment"
    id: figment
    xxh3sum: cdd36ce4f8788f5d
