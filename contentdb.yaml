@@ -3724,6 +3724,23 @@
        exclude:
          - Handshakes_BurstDebugInformation_DoNotShip
 
+ - name: "Hardspace: Shipbreaker"
+   id: hardspace-shipbreaker
+   xxh3sum: 097e4bf28bb04c2e
+   provider: epic
+   platform: windows
+   exec: Shipbreaker.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1161580/f1eea8246239af84706181002bd952abba9406f7.ico"
+       xxh3sum: e450ecab49220870
+       include: 6
+       destination: org.kazeta.icon.png
+     - uri: "epic://HardspaceShipbreaker"
+       exclude:
+         - UnityCrashHandler64.exe
+         - '*_DoNotShip'
+
  - name: "hexceed"
    id: hexceed
    xxh3sum: 360e3b988098e8d5
