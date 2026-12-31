@@ -5284,6 +5284,23 @@
          - UnityCrashHandler64.exe
          - 'EOSBootstrapper.*'
 
+ - name: "PlateUp!"
+   id: plateup
+   xxh3sum: 1048f8e0a998ce57
+   provider: epic
+   platform: windows
+   exec: PlateUp.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1599600/c13221a2369c16d90681faf7786265a709586efe.ico"
+       xxh3sum: 2a9917ac3fe7b602
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://PlateUpmPLXq"
+       exclude:
+         - UnityCrashHandler64.exe
+         - 'EOSBootstrapper.*'
+
  - name: "Portal Stories: Mel"
    id: portal-stories-mel
    xxh3sum: 3f547996ab209d16
