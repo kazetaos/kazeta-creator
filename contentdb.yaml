@@ -6369,6 +6369,20 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libXrender.so.1*
        destination: lib/
 
+ - name: "System Shock 2: 25th Anniversary Remaster"
+   id: system-shock-2-25th-anniversary-remaster
+   xxh3sum: 507dc8b53772cc25
+   provider: epic
+   platform: windows
+   exec: SystemShock2Remastered.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/866570/f74418eff72718680894378ffccb04f830348ba8.ico"
+       xxh3sum: 747fae690b85afac
+       include: 0
+       destination: org.kazeta.icon.png
+     - uri: "epic://SystemShock225thAnniT5DFq"
+
  - name: "Terminator 2D: NO FATE"
    id: terminator-2d-no-fate
    xxh3sum: f47167df64181ddc
