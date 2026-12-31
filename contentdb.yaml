@@ -757,6 +757,40 @@
          - __redist
          - tmp
 
+ - name: "BioShock 2"
+   id: bioshock-2
+   xxh3sum: d68a766bd624f2b3
+   provider: gog
+   platform: windows
+   exec: Bioshock2.exe
+   runtime: windows
+   path: SP/Builds/Binaries
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/8850/2899fa3be6858374ed1b5eabfcb84e9eb7d4ece1.ico"
+       xxh3sum: e7cc05826739697f
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_bioshock_2_1.5.0.019_(25143)-1.bin"
+       xxh3sum: 723fab0f52a71ed4
+       process: false
+     - uri: "file://setup_bioshock_2_1.5.0.019_(25143)-2.bin"
+       xxh3sum: 936f61b501425e2a
+       process: false
+     - uri: "file://setup_bioshock_2_1.5.0.019_(25143)-3.bin"
+       xxh3sum: dfe8aeed491246df
+       process: false
+     - uri: "file://setup_bioshock_2_1.5.0.019_(25143).exe"
+       xxh3sum: a3d3b5569d8e3d5f
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - Support
+         - MANUAL.pdf
+
  - name: "BioShock Remastered"
    id: bioshock-remastered
    xxh3sum: 372341daeed15e07
