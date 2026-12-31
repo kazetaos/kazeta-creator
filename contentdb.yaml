@@ -4353,6 +4353,29 @@
        exclude:
          - readme.txt
 
+ - name: "Machinarium"
+   id: machinarium
+   xxh3sum: 1dda32a3250c7e9c
+   provider: steam
+   platform: windows
+   exec: Machinarium.exe
+   runtime: windows
+   steam_app_id: 40700
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/40700/208102e9b8692a6b4c0e6c48e5022e9c65d37d00.ico"
+       xxh3sum: 34920b1e0f897d56
+       include: 7
+       destination: org.kazeta.icon.png
+     - uri: "steam://Machinarium"
+       exclude:
+         - Machinarium_old_32bit_DX9.exe
+         - 'steam_api*.dll'
+         - d3dx9_27.dll
+     - uri: "https://github.com/Detanup01/gbe_fork/releases/download/release-2026_09_16_2/emu-win-release-vs22.7z"
+       xxh3sum: 7edab7bb033e8e4f
+       include: release/regular/x64/steam_api64.dll
+       destination: ./
+
  - name: "Magicka 2"
    id: magicka-2
    xxh3sum: 43b4979a953a6107
