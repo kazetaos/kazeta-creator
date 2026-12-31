@@ -602,6 +602,24 @@
        include: steam_api.dll
        destination: win32/
 
+ - name: "Barony"
+   id: barony
+   xxh3sum: ef30cd1233060ae8
+   provider: epic
+   platform: windows
+   exec: barony.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/371970/7db7a7fb1f100fafabec17f021c3ead974886148.ico"
+       xxh3sum: bbceba5c95fe0ff9
+       include: 2
+       destination: org.kazeta.icon.png
+     - uri: "epic://Barony"
+       exclude:
+         - '_CommonRedist'
+         - editor.exe
+         - EDITING.txt
+
  - name: "Bastion"
    id: bastion
    provider: gog
