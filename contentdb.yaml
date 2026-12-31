@@ -4873,6 +4873,22 @@
        exclude:
          - MudRunner.pdb
 
+ - name: "My Time at Portia"
+   id: my-time-at-portia
+   xxh3sum: 28d293bbc773e545
+   provider: epic
+   platform: windows
+   exec: Portia.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/666140/125ad0914f1a0c6e11edc28c8b3c27a00b771da1.ico"
+       xxh3sum: b47cf4f0209c4f3d
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://MyTimeAtPortia"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Myst"
    id: myst
    xxh3sum: b71cc63b5f7d3c40
