@@ -4822,6 +4822,22 @@
          - start_linux32.sh
          - start_osx32.sh
 
+ - name: "MudRunner"
+   id: mudrunner
+   xxh3sum: 307f21ae0db83ff5
+   provider: epic
+   platform: windows
+   exec: MudRunner.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/675010/e3b5e1350d28b26d5801f2c1e81e49755371e0a0.ico"
+       xxh3sum: f537ee2a9f7d035a
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://MudRunner"
+       exclude:
+         - MudRunner.pdb
+
  - name: "Myst"
    id: myst
    xxh3sum: b71cc63b5f7d3c40
