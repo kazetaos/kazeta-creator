@@ -5130,6 +5130,23 @@
          - 'data/noarch/game/goggame*'
          - data/noarch/game/ThePed_Linux_64_Data/Plugins/x86_64/ScreenSelector.so
 
+ - name: "Pilgrims"
+   id: pilgrims
+   xxh3sum: b2d5ec7c6c08ed22
+   provider: epic
+   platform: windows
+   exec: Pilgrims.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1049280/07e6250a2b8892f1f1538ff2cc05d5276e3a9e1b.ico"
+       xxh3sum: ea318ffbe7d5c574
+       include: 3
+       destination: org.kazeta.icon.png
+     - uri: "epic://Pilgrims"
+       exclude:
+         - UnityCrashHandler64.exe
+         - 'EOSBootstrapper.*'
+
  - name: "Portal Stories: Mel"
    id: portal-stories-mel
    xxh3sum: 3f547996ab209d16
