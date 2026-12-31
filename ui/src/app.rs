@@ -335,7 +335,7 @@ pub struct App {
     collection: Result<Collection, String>,
     /// Of each recipe, how its carts on drives compare with it: the worst if there are several
     on_media: Vec<Option<Standing>>,
-    /// The carts to show in the "Drives" tab, by drive: its UUID and their paths
+    /// The packages to show in the "Carts" tab, by drive: its UUID and their paths
     shown_media: Vec<(String, Vec<String>)>,
     /// The one selected there
     selected_cart: Option<(String, String)>,
@@ -734,7 +734,7 @@ impl App {
             for (show, label, hint) in [
                 (Show::Games, "Games", "Your store libraries and every game with a recipe"),
                 (Show::Carts, "Packages", "The packages on this computer"),
-                (Show::Drives, "Drives", "What's on your SD cards and other drives"),
+                (Show::Drives, "Carts", "The SD cards, drives and discs you put packages on"),
                 (Show::Runtimes, "Runtimes", "What Windows and console games run on"),
                 (Show::GameFiles, "Files", "What was downloaded to build packages, which can be deleted"),
             ] {
@@ -815,7 +815,7 @@ impl App {
                         self.check_files();
                         changed = true;
                     },
-                    Show::Drives => if ui.button("Check a drive…").on_hover_text("Check the packages on an SD card or other drive for damage, and list them here").clicked() {
+                    Show::Drives => if ui.button("Check a cart…").on_hover_text("Check the packages on an SD card or other drive for damage, and list them here").clicked() {
                         self.dialog = Some(Dialog::Verify(Verify { drives: DriveList::default(), chosen: None, eject: true }));
                     },
                     Show::GameFiles if !self.shown_files.is_empty() => {
@@ -958,7 +958,7 @@ impl App {
         if self.shown_media.is_empty() {
             ui.add_space(60.0);
             ui.vertical_centered(|ui| ui.label(if collection.media.is_empty() {
-                "Packages you write to drives are listed here. Use “Check a drive…” to add the drives you already have."
+                "Packages you write to drives or burn to discs are listed here. Use “Check a cart…” to add the carts you already have."
             } else {
                 "No packages match."
             }));
@@ -1139,7 +1139,7 @@ impl App {
         });
     }
 
-    /// The cart selected in the "Drives" tab, and what was written to drives before
+    /// The package selected in the "Carts" tab, and what was written to drives before
     fn cart_details(&mut self, ui: &mut egui::Ui) {
         let Ok(collection) = &self.collection else { return };
         let mut forget = None;
@@ -1162,17 +1162,18 @@ impl App {
                     ui.set_width(ui.available_width());
                     cart_lines(ui, medium, path, entry, &self.recipes);
                     ui.add_space(4.0);
+                    let kind = if medium.is_disc { "disc" } else { "cart" };
                     if self.forget.as_ref() != Some(uuid) {
-                        if ui.button("Forget this drive…").on_hover_text("Takes it off the list, for a drive you no longer have or that was erased elsewhere").clicked() {
+                        if ui.button(format!("Forget this {kind}…")).on_hover_text(format!("Takes it off the list, for a {kind} you no longer have or that was erased elsewhere")).clicked() {
                             self.forget = Some(uuid.clone());
                         }
                         return;
                     }
                     let others = medium.files.keys().filter(|p| !p.ends_with(".kzr") && *p != path).count();
                     ui.label(match others {
-                        0 => "Forget this drive? The drive itself isn't changed.".to_string(),
-                        1 => "Forget this drive, with the other game on it? The drive itself isn't changed.".to_string(),
-                        n => format!("Forget this drive, with the {n} other games on it? The drive itself isn't changed."),
+                        0 => format!("Forget this {kind}? The {kind} itself isn't changed."),
+                        1 => format!("Forget this {kind}, with the other game on it? The {kind} itself isn't changed."),
+                        n => format!("Forget this {kind}, with the {n} other games on it? The {kind} itself isn't changed."),
                     });
                     ui.horizontal(|ui| {
                         if ui.add(danger("Forget")).clicked() {
@@ -1816,8 +1817,8 @@ impl App {
 
     fn verify(&mut self, ui: &mut egui::Ui, w: &mut Verify) -> bool {
         self.look_for_drives(ui.ctx(), &mut w.drives);
-        ui.heading("Check a drive");
-        ui.label("Reads the packages and runtimes on a drive and checks them for damage. Nothing on the drive is changed. What's on it is then listed under “Drives”.");
+        ui.heading("Check a cart");
+        ui.label("Reads the packages and runtimes on an SD card or other drive and checks them for damage. Nothing on it is changed. What's on it is then listed under “Carts”.");
         ui.separator();
         let mut chosen = None;
         for d in w.drives.show(ui) {
@@ -2847,7 +2848,7 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
         standing(ui, entry, recipes);
     });
     let mut line = |name: &str, value: &str| line(ui, name, value);
-    line("Drive", &medium_text(medium));
+    line(if medium.is_disc { "Disc" } else { "Drive" }, &medium_text(medium));
     if path != FLASHED {
         line("File", path);
     }
@@ -2858,7 +2859,7 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
             Some(e) if e.standing(recipes) == Standing::Outdated => ", outdated",
             _ => "",
         };
-        line("Runtime", &format!("{runtime}, on the drive{state}"));
+        line("Runtime", &format!("{runtime}, on the {}{state}", if medium.is_disc { "disc" } else { "drive" }));
     } else if let Some(name) = recipes.iter().find(|r| entry.is_of(r)).and_then(|r| r.runtime.as_ref()) {
         line("Runtime", &format!("{name}, needed on the console"));
     }

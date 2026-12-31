@@ -47,7 +47,7 @@ Run the AppImage, or `./kazeta-creator` from this directory, which builds the pr
  - delete packages and runtimes (`Packages` and `Runtimes` list them), and the files downloaded to build them (`Files`)
  - copy packages to SD cards and other drives (with the runtime they need; in the top level, or in `kazeta/content` and `kazeta/runtimes` if the drive has a `kazeta/content` directory), or flash a package over a whole drive (only games that don't need a runtime, and no DLC)
  - burn packages to CDs, DVDs and Blu-ray discs, with the runtime they need and the game's DLC (nothing can be added to a disc later). This needs `xorriso`, which the AppImage and Flatpak bring, and is only offered when a disc burner is connected
- - list what was written to which card or drive (`Drives`), and which of those packages are outdated. Drives are known by their UUID, and `Check a drive…` adds those written before
+ - list what was written to which card, drive or disc (`Carts`), and which of those packages are outdated. Carts are known by their UUID, and `Check a cart…` adds those written before
  - check the packages on a drive for damage
 
 With arguments, it does the same on the command line (`./kazeta-creator --help` lists everything):
