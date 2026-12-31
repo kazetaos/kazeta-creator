@@ -32,7 +32,7 @@ Usage: kazeta-creator [command]
                                   ~/.local/share/kazeta/runtimes)
       --dlc                       Build the package that unlocks the DLC you own of these games, for DLC that is
                                   in the game's own files. It goes on the same drive as the game's package
-      --legacy                    Build the image as before packages were reproducible, to check old hashes
+      --legacy                    Build the image as before packages were reproducible, to check old checksums
   recipes                       List the recipes, with their ids
   download <id>...              Only download the files, or read them from their disc
       --dir DIR                   Put installers in DIR (not games of Steam, Epic and Amazon)
@@ -190,7 +190,7 @@ fn make(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &["--legacy", "--dlc"], &["-o", "--output"])?;
     let has = |f: &str| args.flags.iter().any(|g| g == f);
     if system::is_root() {
-        return Err("don't run kazeta-creator as root: packages built as root get different file modes and hashes".into());
+        return Err("don't run kazeta-creator as root: packages built as root get different file modes and checksums".into());
     }
     let ctx = context(absolute(args.values.get("-o").or(args.values.get("--output")))?, has("--legacy"))?;
     let chosen = args.rest.iter().map(|id| {

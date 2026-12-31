@@ -1197,7 +1197,7 @@ impl App {
                     for e in history {
                         let of = if e.recipe.is_empty() { String::new() } else { format!(" ({})", origin(&e.recipe)) };
                         ui.add(egui::Label::new(format!("{}  {}{of} {} {} {}", date(e.time), e.name, e.action, if e.action == "erased" { "from" } else { "to" }, e.medium)).wrap())
-                            .on_hover_text(format!("Hash {}", e.hash));
+                            .on_hover_text(format!("Checksum {}", e.hash));
                     }
                 });
             }
@@ -2756,7 +2756,7 @@ fn standing(ui: &mut egui::Ui, entry: &Entry, recipes: &[Recipe]) {
     }
     match entry.standing(recipes) {
         Standing::Current | Standing::Unknown => {}
-        Standing::Unverified => { label.on_hover_text("It isn't the package the recipe was tested with, or the recipe has no hash yet"); }
+        Standing::Unverified => { label.on_hover_text("It isn't the package the recipe was tested with, or the recipe has no checksum yet"); }
         Standing::Outdated => { label.on_hover_text("The recipe has changed since and builds a different package now"); }
     }
 }
@@ -2874,7 +2874,7 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
         };
         line("Checked", &format!("{}, {outcome}", date(check.time)));
     }
-    line("Hash", &entry.hash);
+    line("Checksum", &entry.hash);
     if entry.standing(recipes) == Standing::Outdated {
         for r in recipes.iter().filter(|r| entry.is_of(r)) {
             line("Expected", r.hash.as_deref().unwrap_or("none yet"));
@@ -2885,8 +2885,8 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
 /// Why a cart isn't verified, with the hashes
 fn doubt(ui: &mut egui::Ui, recipe: &Recipe, unverified: &Unverified) {
     let why = match recipe.hash {
-        Some(_) => "Its hash differs from the recipe's: the files may be another version.",
-        None => "The recipe has no hash yet to check it with.",
+        Some(_) => "Its checksum differs from the recipe's: the files may be another version.",
+        None => "The recipe has no checksum yet to check it with.",
     };
     ui.add(egui::Label::new(why).wrap());
     let mut line = |name: &str, hash: &str| ui.label(RichText::new(format!("{name:<9}{hash}")).monospace().size(LOG));

@@ -287,7 +287,7 @@ fn fetch(url: &str, file: &Path, hash: Option<&str>, task: &Task) -> Result<(), 
     fs::create_dir_all(file.parent().unwrap_or(Path::new("."))).map_err(|e| e.to_string())?;
     let result = fetch_to(url, &part, task).and_then(|actual| match hash {
         Some(h) if h != actual => Err(format!(
-            "The store's {} isn't the version the recipe was made with (its hash is {actual} instead of {h})",
+            "The store's {} isn't the version the recipe was made with (its checksum is {actual} instead of {h})",
             file.file_name().unwrap_or_default().to_string_lossy())),
         _ => fs::rename(&part, file).map_err(|e| format!("{}: {e}", file.display())),
     });
@@ -467,7 +467,7 @@ impl HeroicTool {
         let part = file.with_extension("part");
         let result = fetch_to(url, &part, task).map_err(|e| format!("Can't download {name}: {e}")).and_then(|actual| {
             if actual != hash {
-                return Err(format!("Can't download {name}: {url} has the hash {actual} instead of {hash}"));
+                return Err(format!("Can't download {name}: {url} has the checksum {actual} instead of {hash}"));
             }
             make_executable(&part).and_then(|_| fs::rename(&part, &file)).map_err(fail)
         });

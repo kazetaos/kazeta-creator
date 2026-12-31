@@ -370,8 +370,8 @@ impl Context {
             task.say(&format!("Can't remember that this file isn't verified: {e}"));
         }
         let doubt = (!verified && !recipe.is_own()).then(|| match recipe.hash {
-            Some(_) => "its hash differs from the recipe's, the files may be another version".into(),
-            None => "the recipe has no hash".into(),
+            Some(_) => "its checksum differs from the recipe's, the files may be another version".into(),
+            None => "the recipe has no checksum".into(),
         });
         Ok(Made { file, doubt })
     }
@@ -672,7 +672,7 @@ made(id + '_' + hash[:5] + '.kzp', hash, True)
         let made = "made('new_12345.kzp', '1234500000000000', False)";
         let dir = creator("nohash", made, &[]);
         let db = "- {name: New, id: new, provider: gog, platform: linux}";
-        assert!(matches!(run(&dir, db, 0), State::Unverified(m) if m.contains("no hash")));
+        assert!(matches!(run(&dir, db, 0), State::Unverified(m) if m.contains("no checksum")));
         fs::remove_dir_all(dir).unwrap();
     }
 

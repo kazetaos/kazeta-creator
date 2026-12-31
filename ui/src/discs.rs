@@ -96,7 +96,7 @@ fn read_from(disc: &Disc, source: &Source, file: &Path, task: &Task) -> Result<b
     };
     let right = expected.is_none_or(|e| *e == hash);
     if !right {
-        task.say(&format!("It's another disc, or another edition: the hash is {hash} instead of {}", expected.map_or("", |e| e)));
+        task.say(&format!("It's another disc, or another edition: the checksum is {hash} instead of {}", expected.map_or("", |e| e)));
     }
     lock(&READ).insert(key, hash);
     Ok(right)

@@ -146,13 +146,13 @@ impl Checker<'_> {
             return Ok(Verdict::Intact(format!("{recipe}, as built here, but not the recipe's verified one")));
         }
         let Some(name) = name else {
-            return Ok(Verdict::Unknown(format!("matches no recipe: it's damaged, or was made from another version (hash {hash})")));
+            return Ok(Verdict::Unknown(format!("matches no recipe: it's damaged, or was made from another version (checksum {hash})")));
         };
         if let Some(start) = hash_in_name(name) {
             return Ok(if hash.starts_with(start) {
-                Verdict::Intact("matches the hash in its name, but no recipe".into())
+                Verdict::Intact("matches the checksum in its name, but no recipe".into())
             } else {
-                Verdict::Damaged(format!("its hash is {hash}, but its name says {start}…"))
+                Verdict::Damaged(format!("its checksum is {hash}, but its name says {start}…"))
             });
         }
         // runtimes have no hash in their name, and released ones can differ from the recipe's
@@ -171,9 +171,9 @@ impl Checker<'_> {
             differs = true;
         }
         Ok(Verdict::Unknown(if differs {
-            format!("differs from this computer's copy: it's damaged, or another build (hash {hash})")
+            format!("differs from this computer's copy: it's damaged, or another build (checksum {hash})")
         } else {
-            format!("there's nothing to compare it with (hash {hash})")
+            format!("there's nothing to compare it with (checksum {hash})")
         }))
     }
 }

@@ -70,7 +70,7 @@ pub fn hashes(task: &Task, files: &[(&Path, Option<&str>)]) -> Result<Vec<String
         })).map_err(|e| if task.is_cancelled() { "Cancelled".into() } else { format!("{}: {e}", file.display()) })?;
         let hash = format!("{hash:016x}");
         if expected.is_some_and(|e| e != hash) {
-            return Err(format!("{} is damaged (its hash changed): rebuild it. Nothing was burned", name(file)));
+            return Err(format!("{} is damaged (its checksum changed): rebuild it. Nothing was burned", name(file)));
         }
         before += size;
         out.push(hash);

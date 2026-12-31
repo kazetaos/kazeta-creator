@@ -221,7 +221,7 @@ fn check(expected: Option<&str>, written: u64, read: u64) -> Result<String, Stri
     }
     let written = format!("{written:016x}");
     match expected {
-        Some(e) if written != e => Err("The package file is damaged (its hash changed): rebuild it".into()),
+        Some(e) if written != e => Err("The package file is damaged (its checksum changed): rebuild it".into()),
         _ => Ok(written),
     }
 }

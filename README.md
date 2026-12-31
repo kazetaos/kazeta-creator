@@ -6,7 +6,7 @@ Kazeta Creator cannot build packages for arbitrary games. Each game needs a reci
 
 The goal of this software is to allow the Kazeta community to share packages without resorting to copyright infringement. The community can safely share recipes for building the packages instead.
 
-The built packages are checked against a known good hash, so everyone can play identical, well tested, packages. By extension, this also acts as a compatibility list and a way for the community to share their hard work and make it easier for others to get their favourite games working on Kazeta.
+The built packages are checked against a known good checksum, so everyone can play identical, well tested, packages. By extension, this also acts as a compatibility list and a way for the community to share their hard work and make it easier for others to get their favourite games working on Kazeta.
 
 NOTE: The self-contained `.kzp` package format is not supported in the current stable Kazeta release. You must upgrade to the in-development 2026.0 release.
 
@@ -42,7 +42,7 @@ Run the AppImage, or `./kazeta-creator` from this directory, which builds the pr
  - sign in to Steam, GOG, Epic, Amazon and itch.io, and list the games you own there
  - see which games have recipes, or list only those (`Has recipe`)
  - create recipes of your own for games without one (`Create recipe` in a game's details), and list only those (`Custom recipe`)
- - download a game's files and build its package; one that differs from the recipe's tested package, or whose recipe has no hash, is marked as not verified
+ - download a game's files and build its package; one that differs from the recipe's tested package, or whose recipe has no checksum, is marked as not verified
  - play a package on this computer, if Kazeta is installed (`Play` in the `Packages` tab)
  - delete packages and runtimes (`Packages` and `Runtimes` list them), and the files downloaded to build them (`Files`)
  - copy packages to SD cards and other drives (with the runtime they need; in the top level, or in `kazeta/content` and `kazeta/runtimes` if the drive has a `kazeta/content` directory), or flash a package over a whole drive (only games that don't need a runtime, and no DLC)
@@ -91,7 +91,7 @@ A recipe tells where a game's files come from and how to start it. Your own reci
 2. For GOG and itch.io, check `uri`: it has the name of the file to download. If the store offers several, such as other languages or versions, one was chosen. If the store couldn't be asked, it's a placeholder such as `placeholder-installer.exe`. `Fetch files` fails with a wrong name, and tells which files there are.
 3. Get the game's files, with `Fetch files`, and look for the program that starts the game. `Show files` shows them in your file manager. For installers and archives, `Installer contents…` or `Archive contents…` lists what's in them.
 4. Fill in `exec`, save the file and go back to the window, which reads it again. A mistake in the file is shown at the top. `Delete recipe…` deletes the file, and if you want, what was downloaded for it and the packages built with it.
-5. Build the package and play it. Without a hash in the recipe, it's shown as not verified.
+5. Build the package and play it. Without a checksum in the recipe, it's shown as not verified.
 
 This is a complete recipe:
 
@@ -121,11 +121,11 @@ This is a complete recipe:
  - `env`: environment variables, such as `{LD_LIBRARY_PATH: lib}`
  - `steam_app_id`: writes the game's Steam id to `steam_appid.txt`, which some games need to start without Steam
  - `post`: a shell script that changes the files before the package is made
- - `xxh3sum`: the start of the package's hash is in its name, and the window shows all of it. Add it once the game works, to tell whether a later build is the same
+ - `xxh3sum`: the start of the package's checksum is in its name, and the window shows all of it. Add it once the game works, to tell whether a later build is the same
 
 Each of the `sources` adds files:
  - `uri`: `steam://`, `epic://` or `amazon://` with the name of the game's directory; `file://` with the name of a file that's downloaded from GOG or itch.io, or that you put in `Downloads`; or a web address
- - `xxh3sum`: the hash of a file, to notice when it's another version
+ - `xxh3sum`: the checksum of a file, to notice when it's another version
  - `include`, `exclude`: which files to take, all without them. For an icon (`.ico`), `include` is the number of the image in it
  - `destination`: where to put them: a directory if it ends with `/`, else the file's new name
 
@@ -144,8 +144,8 @@ Warcraft III needs your own CD key. It goes in a small package of its own, "Warc
 Some Steam games already have the content of DLC in their own files. Their packages keep paid DLC locked, so a game can show less than you own: without its upgrade, Ultra Street Fighter IV is Super Street Fighter IV. DLC that is free for everyone is unlocked if the recipe lists it (`free_dlc`). For recipes that list paid DLC (`steam_dlc`), "My DLC" next to the game, or `./kazeta-creator build --dlc <game id>`, builds a small package that unlocks the DLC your Steam account owns. Rebuild it after buying more, and replace the old one on the drive.
 
 
-### Check a package against its old hash
-Packages are built reproducibly across machines since commit d300ea5, which changed every package's hash. `./kazeta-creator build --legacy <id>` builds the image the way it was built before (with extended attributes and the builder's owner), so it can be checked against the hash recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the hash of a normal build.
+### Compare a package with its old checksum
+Packages are built reproducibly across machines since commit d300ea5, which changed every package's checksum. `./kazeta-creator build --legacy <id>` builds the image the way it was built before (with extended attributes and the builder's owner), so it can be compared with the checksum recorded before that change. Once it matches, the game's content hasn't changed, and the recipe's `xxh3sum` can be updated to the checksum of a normal build.
 
 
 ## Future work
