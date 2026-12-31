@@ -19,9 +19,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "1 Screen Platformer"
    id: 1-screen-platformer
@@ -49,9 +46,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "140"
    id: "140"
@@ -86,9 +80,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: 140Linux_Data/Plugins/x86_64/
-     - type: inline
-       destination: 140Linux_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "9 Years of Shadows"
    id: 9-years-of-shadows
@@ -246,9 +237,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: AER_Data/Plugins/x86/
-     - type: inline
-       destination: AER_Data/Plugins/x86/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Alba: A Wildlife Adventure"
    id: alba-a-wildlife-adventure
@@ -539,9 +527,6 @@
        type: zip
        include: steam_api.dll
        destination: BadNorth_Data/Plugins/
-     - type: inline
-       destination: BadNorth_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Balatro"
    id: balatro
@@ -584,9 +569,6 @@
        type: zip
        include: steam_api.dll
        destination: win32/
-     - type: inline
-       destination: win32/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Bastion"
    id: bastion
@@ -951,9 +933,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Blade of Darkness"
    id: blade-of-darkness
@@ -1537,9 +1516,6 @@
        type: zip
        include: steam_api64.dll
        destination: CakeBash_Win64_Steam_Data/Plugins/x86_64/
-     - type: inline
-       destination: CakeBash_Win64_Steam_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Calico"
    id: calico
@@ -1591,9 +1567,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: lib/
-     - type: inline
-       destination: lib/steam_settings/force_account_name.txt
-       content: Player
      - type: inline # the full game is a "DLC" of its demo on Steam; other DLC isn't owned (without this file Goldberg unlocks all)
        destination: lib/steam_settings/DLC.txt
        content: "324920=Cannon Brawl - Main Game\n"
@@ -1787,9 +1760,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: ChildrenOfMorta_Data/Plugins/
-     - type: inline
-       destination: ChildrenOfMorta_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Closure"
    id: closure
@@ -1918,9 +1888,6 @@
        type: zip
        include: steam_api64.dll
        destination: circuit-superstars_Data/Plugins/x86_64/
-     - type: inline
-       destination: circuit-superstars_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "The Collage Atlas"
    id: the-collage-atlas
@@ -2047,9 +2014,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Crawl_Data/Plugins/x86_64/
-     - type: inline
-       destination: Crawl_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Creature in the Well"
    id: creature-in-the-well
@@ -2186,9 +2150,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: NecroDancer64/lib/
-     - type: inline
-       destination: NecroDancer64/lib/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Cthulhu Saves the World"
    id: cthulhu-saves-the-world
@@ -2433,9 +2394,6 @@
        type: zip
        include: steam_api.dll
        destination: DearEsther_Data/Plugins/
-     - type: inline
-       destination: DearEsther_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Death Road to Canada"
    id: death-road-to-canada
@@ -2727,9 +2685,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib/
-     - type: inline
-       destination: lib/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Disjunction"
    id: disjunction
@@ -2844,9 +2799,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: bin/lib32/
-     - type: inline
-       destination: bin/lib32/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Doom & Destiny"
    id: doom-and-destiny
@@ -2870,9 +2822,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Duet"
    id: duet
@@ -2963,9 +2912,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Electronic Super Joy"
    id: electronic-super-joy
@@ -3160,9 +3106,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "FRAMED Collection"
    id: framed-collection
@@ -3239,9 +3182,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: FuryUnleashed_Data/Plugins/x86_64/
-     - type: inline
-       destination: FuryUnleashed_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Gateways"
    id: gateways
@@ -3521,9 +3461,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x86/libsteam_api.so
        destination: bin/
-     - type: inline
-       destination: bin/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
      # the controller bindings of hl2/cfg/360controller.cfg (the engine loads this file on Linux, and the
      # game's own one has another game's incomplete bindings), with the menu on Start
      - type: inline
@@ -3600,9 +3537,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Hand of Fate_Data/Plugins/x86_64/
-     - type: inline
-       destination: Hand of Fate_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Handshakes"
    id: handshakes
@@ -3688,9 +3622,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Hitman GO: Definitive Edition"
    id: hitman-go
@@ -3721,9 +3652,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: HitmanGo_Data/Plugins/x86_64/
-     - type: inline
-       destination: HitmanGo_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Hotline Miami"
    id: hotline-miami
@@ -3752,9 +3680,6 @@
        type: zip
        include: steam_api.dll
        destination: "./"
-     - type: inline
-       destination: "steam_settings/force_account_name.txt"
-       content: Player
 
  - name: "Hue"
    id: hue
@@ -3789,9 +3714,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Hue_Data/Plugins/x86_64/
-     - type: inline
-       destination: Hue_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Huntdown"
    id: huntdown
@@ -3917,9 +3839,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: lib32/
-     - type: inline
-       destination: lib32/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Into the Breach"
    id: into-the-breach
@@ -4095,9 +4014,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: KingdomTwoCrowns_Data/Plugins/
-     - type: inline
-       destination: KingdomTwoCrowns_Data/Plugins/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Kingdom: Classic"
    id: kingdom-classic
@@ -4252,9 +4168,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: LLBlaze_Data/Plugins/x86_64/
-     - type: inline
-       destination: LLBlaze_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "LIMBO"
    id: limbo
@@ -4306,9 +4219,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Long Live The Queen"
    id: long-live-the-queen
@@ -4329,9 +4239,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: lib/py3-linux-x86_64/
-     - type: inline
-       destination: lib/py3-linux-x86_64/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Loop Hero"
    id: loop-hero
@@ -4447,9 +4354,6 @@
        include: linux/x86_64/libsteam_api.so
        destination: engine/
      - type: inline
-       destination: engine/steam_settings/force_account_name.txt
-       content: Player
-     - type: inline
        destination: engine/steam_appid.txt
        content: "238370"
 
@@ -4481,9 +4385,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: bin/lib32/
-     - type: inline
-       destination: bin/lib32/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Mark of the Ninja: Remastered"
    id: mark-of-the-ninja-remastered
@@ -4527,9 +4428,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: bin64/
-     - type: inline
-       destination: bin64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Megabyte Punch"
    id: megabyte-punch
@@ -4724,9 +4622,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Moonlighter_Data/Plugins/
-     - type: inline
-       destination: Moonlighter_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Move or Die"
    id: move-or-die
@@ -4814,9 +4709,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Never_Alone_Data/Plugins/x86_64/
-     - type: inline
-       destination: Never_Alone_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Night in the Woods"
    id: night-in-the-woods
@@ -4892,9 +4784,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: NimbleQuest-Linux_Data/Plugins/x86/
-     - type: inline
-       destination: NimbleQuest-Linux_Data/Plugins/x86/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Nuclear Throne"
    id: nuclear-throne
@@ -5049,9 +4938,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: OrganTrailLinux_Data/Plugins/x86/
-     - type: inline
-       destination: OrganTrailLinux_Data/Plugins/x86/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Outland"
    id: outland
@@ -5081,9 +4967,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: lib/
-     - type: inline
-       destination: lib/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Outlast"
    id: outlast
@@ -5256,9 +5139,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: bin/
-     - type: inline
-       destination: bin/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "POSTAL 2"
    id: postal-2
@@ -5380,9 +5260,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: RaceTheSun_Data/Plugins/AnyCPU/
-     - type: inline
-       destination: RaceTheSun_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Raining Blobs"
    id: raining-blobs
@@ -5494,9 +5371,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: Disco Dodgeball_Data/Plugins/AnyCPU/
-     - type: inline
-       destination: Disco Dodgeball_Data/Plugins/AnyCPU/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Rocketbirds: Hardboiled Chicken"
    id: rocketbirds
@@ -5537,9 +5411,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: lib/
-     - type: inline
-       destination: lib/steam_settings/force_account_name.txt
-       content: Player
      - uri: "https://repo.steampowered.com/steamrt-images-scout/snapshots/1.0.20260714.251828/steam-runtime.tar.xz"
        xxh3sum: 694855d80edbaf99
        include:
@@ -5600,9 +5471,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Binaries/linux-amd64/
-     - type: inline
-       destination: Binaries/linux-amd64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Shadow Tactics: Blades of the Shogun"
    id: shadow-tactics
@@ -5670,9 +5538,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: bin/
-     - type: inline
-       destination: bin/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Shelter 2"
    id: shelter-2
@@ -5716,9 +5581,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: Shelter2_Data/Plugins/x86/
-     - type: inline
-       destination: Shelter2_Data/Plugins/x86/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Shogun Showdown"
    id: shogun-showdown
@@ -5807,9 +5669,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib/x86_64-pc-linux-gnu/
-     - type: inline
-       destination: lib/x86_64-pc-linux-gnu/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Skulls of the Shogun"
    id: skulls-of-the-shogun
@@ -5862,9 +5721,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Sky Force Anniversary_Data/Plugins/x86_64/
-     - type: inline
-       destination: Sky Force Anniversary_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Sky Rogue"
    id: sky-rogue
@@ -5999,9 +5855,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "The Stanley Parable"
    id: the-stanley-parable
@@ -6062,9 +5915,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: bin/
-     - type: inline
-       destination: bin/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "SteamWorld Dig"
    id: steamworld-dig
@@ -6147,9 +5997,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Steredenn_Data/Plugins/
-     - type: inline
-       destination: Steredenn_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Sunblaze"
    id: sunblaze
@@ -6220,9 +6067,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Sundered_Data/Plugins/x86_64/
-     - type: inline
-       destination: Sundered_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Super Bit Blaster XL"
    id: super-bit-blaster-xl
@@ -6260,9 +6104,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Super Meat Boy"
    id: super-meat-boy
@@ -6321,9 +6162,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Syder Arcade"
    id: syder-arcade
@@ -6375,9 +6213,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: Terminator 2D NO FATE_Data/Plugins/
-     - type: inline
-       destination: Terminator 2D NO FATE_Data/Plugins/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Teslagrad"
    id: teslagrad
@@ -6420,9 +6255,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Teslagrad_Data/Plugins/x86_64/
-     - type: inline
-       destination: Teslagrad_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "They Bleed Pixels"
    id: they-bleed-pixels
@@ -6478,9 +6310,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Timberman_Data/Plugins/x86_64/
-     - type: inline
-       destination: Timberman_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "To the Moon"
    id: to-the-moon
@@ -6549,9 +6378,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Toki Tori 2+"
    id: toki-tori-2
@@ -6582,9 +6408,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Tonight We Riot"
    id: tonight-we-riot
@@ -6641,9 +6464,6 @@
        xxh3sum: c268a3bc325ca53b
        include: release/regular/x64/libsteam_api.so
        destination: lib64/
-     - type: inline
-       destination: lib64/steam_settings/configs.user.ini
-       content: "[user::general]\naccount_name=Player\n"
 
  - name: "Train Valley 2"
    id: train-valley-2
@@ -7038,9 +6858,6 @@
        type: zip
        include: steam_api64.dll
        destination: Etherborn/Etherborn_Data/Plugins/
-     - type: inline
-       destination: Etherborn/Etherborn_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Everdream Valley"
    id: everdream-valley
@@ -7332,9 +7149,6 @@
        type: zip
        include: steam_api64.dll
        destination: Fling to the Finish_Data/Plugins/x86_64/
-     - type: inline
-       destination: Fling to the Finish_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Flower"
    id: flower
@@ -7536,9 +7350,6 @@
        type: zip
        include: steam_api64.dll
        destination: F13_Data/Plugins/
-     - type: inline
-       destination: F13_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Frog Detective 1: The Haunted Island"
    id: frog-detective-1
@@ -7561,11 +7372,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll
        destination: The_Haunted_Island_Data/Plugins/x86_64/
-     - type: inline
-       destination: The_Haunted_Island_Data/Plugins/x86_64/steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "Frog Detective 2: The Case of the Invisible Wizard"
    id: frog-detective-2
@@ -7589,9 +7395,6 @@
        type: zip
        include: steam_api64.dll
        destination: Frog_Detective_2_Data/Plugins/x86_64/
-     - type: inline
-       destination: Frog_Detective_2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "FTL: Faster Than Light"
    id: ftl
@@ -7761,9 +7564,6 @@
        type: zip
        include: steam_api64.dll
        destination: Going Under_Data/Plugins/
-     - type: inline
-       destination: Going Under_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Grapple Dog"
    id: grapple-dog
@@ -8106,9 +7906,6 @@
        type: zip
        include: steam_api64.dll
        destination: HeaveHo2_Data/Plugins/x86_64/
-     - type: inline
-       destination: HeaveHo2_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Heaven's Vault"
    id: heavens-vault
@@ -8267,9 +8064,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "THE HOUSE OF THE DEAD: Remake"
    id: the-house-of-the-dead-remake
@@ -8320,11 +8114,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "Ikaruga"
    id: ikaruga
@@ -8353,9 +8142,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
      - type: inline # Ikaruga quits when steam_appid.txt is next to the exe; Goldberg also looks here
        destination: steam_settings/steam_appid.txt
        content: "253750"
@@ -8591,9 +8377,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Kill It With Fire"
    id: kill-it-with-fire
@@ -8701,9 +8484,6 @@
        type: zip
        include: steam_api64.dll
        destination: LateShift_Data/Plugins/x86_64/
-     - type: inline
-       destination: LateShift_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Legacy of Kain: Blood Omen 2"
    id: legacy-of-kain-blood-omen-2
@@ -8807,9 +8587,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "LEGO Batman: The Videogame"
    id: lego-batman
@@ -8868,9 +8645,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "The LEGO Movie - Videogame"
    id: the-lego-movie-videogame
@@ -8900,9 +8674,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "The LEGO Movie 2 - Videogame"
    id: the-lego-movie-2-videogame
@@ -8932,9 +8703,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "LEGO Party!"
    id: lego-party
@@ -8956,11 +8724,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll
        destination: LEGO Party_Data/Plugins/x86_64/
-     - type: inline
-       destination: LEGO Party_Data/Plugins/x86_64/steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "LEGO Star Wars: The Complete Saga"
    id: lego-star-wars-complete-saga
@@ -9025,9 +8788,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "LEGO Worlds"
    id: lego-worlds
@@ -9059,9 +8819,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "LEGO The Lord of the Rings"
    id: lego-the-lord-of-the-rings
@@ -9093,9 +8850,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Little Kitty, Big City"
    id: little-kitty-big-city
@@ -9220,9 +8974,6 @@
        type: zip
        include: steam_api64.dll
        destination: Lumines-remastered_Data/Plugins/
-     - type: inline
-       destination: Lumines-remastered_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Lunistice"
    id: lunistice
@@ -9297,11 +9048,6 @@
          SteamClientDll=goldberg_steamclient.dll
          SteamClient64Dll=goldberg_steamclient64.dll
      # override the default gbe_fork username
-     - type: inline
-       destination: steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/42910/0be25a4171a66e9fa7d6ee9ed4cd1664a6aa02e7.ico"
        xxh3sum: 9d790d9b17dff956
        include: 1
@@ -9632,11 +9378,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll # gbe_fork: the old Goldberg lacks SteamInternal_SteamAPI_Init
        destination: Monument Valley_Data/Plugins/x86_64/
-     - type: inline
-       destination: Monument Valley_Data/Plugins/x86_64/steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "Moonscars"
    id: moonscars
@@ -9711,11 +9452,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll
        destination: MovingOut_Data/Plugins/
-     - type: inline
-       destination: MovingOut_Data/Plugins/steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "Mr. DRILLER DrillLand"
    id: mr-driller-drillland
@@ -9739,9 +9475,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Murder by Numbers"
    id: murder-by-numbers
@@ -9851,9 +9584,6 @@
        type: zip
        include: steam_api64.dll
        destination: NeonAbyss_Data/Plugins/
-     - type: inline
-       destination: NeonAbyss_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "NEOVERSE"
    id: neoverse
@@ -10043,9 +9773,6 @@
        type: zip
        include: steam_api64.dll
        destination: OlliOlli World_Data/Plugins/x86_64/
-     - type: inline
-       destination: OlliOlli World_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Ooo"
    id: ooo
@@ -10221,9 +9948,6 @@
        type: zip
        include: steam_api64.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Pepper Grinder"
    id: pepper-grinder
@@ -10281,9 +10005,6 @@
        type: zip
        include: steam_api64.dll
        destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/
-     - type: inline
-       destination: Placid Plastic Duck Simulator_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Planet of Lana"
    id: planet-of-lana
@@ -10592,9 +10313,6 @@
        type: zip
        include: steam_api64.dll
        destination: Republique_Data/Plugins/
-     - type: inline
-       destination: Republique_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Resident Evil HD Remaster"
    id: resident-evil-hd-remaster
@@ -11034,9 +10752,6 @@
        type: zip
        include: steam_api64.dll
        destination: ShapeshiftingDetective_Data/Plugins/x86_64/
-     - type: inline
-       destination: ShapeshiftingDetective_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Shovel Knight Dig"
    id: shovel-knight-dig
@@ -11321,9 +11036,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Sonic Mania"
    id: sonic-mania
@@ -11787,9 +11499,6 @@
        type: zip
        include: steam_api64.dll
        destination: Struggling_Data/Plugins/
-     - type: inline
-       destination: Struggling_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Styx: Master of Shadows"
    id: styx-master-of-shadows
@@ -12244,9 +11953,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Transistor"
    id: transistor
@@ -12510,11 +12216,6 @@
        xxh3sum: 7edab7bb033e8e4f
        include: release/regular/x64/steam_api64.dll
        destination: Vampire Crawlers_Data/Plugins/x86_64/
-     - type: inline
-       destination: Vampire Crawlers_Data/Plugins/x86_64/steam_settings/configs.user.ini
-       content: |
-         [user::general]
-         account_name=Player
 
  - name: "Vane"
    id: vane
@@ -12582,9 +12283,6 @@
        type: zip
        include: steam_api64.dll
        destination: Void Bastards_Data/Plugins/
-     - type: inline
-       destination: Void Bastards_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Voidigo"
    id: voidigo
@@ -12607,9 +12305,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Volgarr the Viking"
    id: volgarr-the-viking
@@ -12644,9 +12339,6 @@
        type: zip
        include: linux/x86/libsteam_api.so
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Waking Mars"
    id: waking-mars
@@ -12809,9 +12501,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: WW1_Data/Plugins/
-     - type: inline
-       destination: WW1_Data/Plugins/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Wildfire"
    id: wildfire
@@ -12836,9 +12525,6 @@
        type: zip
        include: steam_api.dll
        destination: ./
-     - type: inline
-       destination: steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Windbound"
    id: windbound
@@ -13650,9 +13336,6 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: WizardOfLegend_Data/Plugins/x86_64/
-     - type: inline
-       destination: WizardOfLegend_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Warcraft III: Reign of Chaos"
    id: warcraft-iii
@@ -13929,9 +13612,6 @@
        type: zip
        include: steam_api64.dll
        destination: bin/
-     - type: inline
-       destination: bin/steam_settings/force_account_name.txt
-       content: Player
 
  - name: "Xbox Runtime 1.0"
    id: xbox-1.0
@@ -14104,6 +13784,3 @@
        type: zip
        include: linux/x86_64/libsteam_api.so
        destination: Ziggurat_Data/Plugins/x86_64/
-     - type: inline
-       destination: Ziggurat_Data/Plugins/x86_64/steam_settings/force_account_name.txt
-       content: Player
