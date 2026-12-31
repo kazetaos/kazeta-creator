@@ -7077,6 +7077,41 @@
          - steam-runtime/usr/lib/i386-linux-gnu/libvorbisfile.so.3*
        destination: lib/lib32/
 
+ - name: "Trine 4: The Nightmare Prince"
+   id: trine-4
+   xxh3sum: 32d23a645acbf23c
+   provider: gog
+   platform: windows
+   exec: trine4.exe
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/690640/6c6fe9b0ce40c8a7c766ca4faa91cc412bb293f0.ico"
+       xxh3sum: c0e3c9e4e8dfc9ca
+       include: 5
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_trine_4_the_nightmare_prince_1.0.0.8682_(64bit)_(45944)-1.bin"
+       xxh3sum: b72e17df285b72fa
+       process: false
+     - uri: "file://setup_trine_4_the_nightmare_prince_1.0.0.8682_(64bit)_(45944)-2.bin"
+       xxh3sum: c2ab8ab68250cbdf
+       process: false
+     - uri: "file://setup_trine_4_the_nightmare_prince_1.0.0.8682_(64bit)_(45944)-3.bin"
+       xxh3sum: 554e916a68892b7e
+       process: false
+     - uri: "file://setup_trine_4_the_nightmare_prince_1.0.0.8682_(64bit)_(45944)-4.bin"
+       xxh3sum: 424dcf8f40524665
+       process: false
+     - uri: "file://setup_trine_4_the_nightmare_prince_1.0.0.8682_(64bit)_(45944).exe"
+       xxh3sum: 39cc5dbefd96bf70
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - tools
+
  - name: "Trine Enchanted Edition"
    id: trine
    xxh3sum: 1ca2b3a3645bf84d
