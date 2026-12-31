@@ -13896,6 +13896,34 @@
 
    # original Xbox games on xbased, which needs no BIOS, MCPX ROM or hard disk image. A cart's Exec is
    # its disc image (ISO, XISO, CHD or CCI), quoted if its name has spaces, after any xbased options
+ - name: "Worms W.M.D"
+   id: worms-wmd
+   xxh3sum: f85721cb56dca2b3
+   provider: gog
+   platform: windows
+   exec: '"Worms W.M.D.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/327030/8768399e337d799ef754c4c7f716987c79339a99.ico"
+       xxh3sum: 98b4bd3b1473c855
+       include: 8
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_worms_w.m.d_45.1171595_(93224)-1.bin"
+       xxh3sum: bda0b8b9c126865a
+       process: false
+     - uri: "file://setup_worms_w.m.d_45.1171595_(93224).exe"
+       xxh3sum: 16a4224b3bd66fdb
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - dxgi.dll
+         - ChromaAppInfo.xml
+         - GogGalaxyHooks.dll
+
  - name: "X-Morph: Defense"
    id: x-morph-defense
    xxh3sum: 08228121df81cc9a
