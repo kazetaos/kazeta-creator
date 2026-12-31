@@ -2677,6 +2677,59 @@
          - __redist
          - tmp
 
+ - name: "Deus Ex: Human Revolution - Director's Cut"
+   id: deus-ex-human-revolution-directors-cut
+   xxh3sum: 17ffb2dc54c879aa
+   provider: gog
+   platform: windows
+   exec: 'DXHRDC.exe -nolauncher'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/238010/528f8a65817e2d8b0a3f19006f6b055218acb056.ico"
+       xxh3sum: 7b00907384654670
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "file://setup_deus_ex_human_revolution_-_directors_cut_2.0_(37758)-1.bin"
+       xxh3sum: e365ec5654605cf3
+       process: false
+     - uri: "file://setup_deus_ex_human_revolution_-_directors_cut_2.0_(37758)-2.bin"
+       xxh3sum: 1c53e38fdc2a7eff
+       process: false
+     - uri: "file://setup_deus_ex_human_revolution_-_directors_cut_2.0_(37758)-3.bin"
+       xxh3sum: 7b4aed80cd95c0bf
+       process: false
+     - uri: "file://setup_deus_ex_human_revolution_-_directors_cut_2.0_(37758)-4.bin"
+       xxh3sum: 7ee78aa7b53507b6
+       process: false
+     - uri: "file://setup_deus_ex_human_revolution_-_directors_cut_2.0_(37758).exe"
+       xxh3sum: 721ff37d0713344e
+       exclude:
+         - app
+         - commonappdata
+         - 'goggame*'
+         - '__redist'
+         - '__support'
+         - tmp
+         - MakeAppXml.exe
+         - DX3HTML.zip
+         - dxhr.ico
+     - type: inline # the settings window opens at the first start without these
+       destination: .kazeta/share/registry/user.reg.d/50-cart.reg
+       content: |
+         [Software\\Eidos\\Deus Ex: HRDC\\Graphics] 0
+         "AdapterId"=dword:00000000
+         "AdapterIdentifier"="{00000000-0000-0000-0000-000000000000}"
+         "AntiAliasingMode"=dword:00000005
+         "DX11AdapterId"=dword:00000000
+         "DX11OutputId"=dword:00000000
+         "EnableDirectX11"=dword:00000001
+         "EnableTessellation"=dword:00000001
+         "EnableVSync"=dword:00000001
+         "Fullscreen"=dword:00000001
+         "FullscreenHeight"=dword:00000438
+         "FullscreenRefreshRate"=dword:0000003c
+         "FullscreenWidth"=dword:00000780
+
  - name: "Diablo"
    id: diablo
    provider: gog
