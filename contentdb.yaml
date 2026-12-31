@@ -9063,14 +9063,18 @@
        destination: steam_settings/force_account_name.txt
        content: Player
 
- - name: "LEGO® The Lord of the Rings™"
+ - name: "LEGO The Lord of the Rings"
    id: lego-the-lord-of-the-rings
-   xxh3sum: ce67ad647e1f2cd6
+   xxh3sum: 00c9871f5521919c
    provider: steam
    platform: windows
    exec: LEGOLOTR.exe
    runtime: windows
    steam_app_id: 214510
+   patches:
+     LEGOLOTR.exe:
+       # "Quit" instead of "Quit to Windows" in the main menu: the text's name PCSTRING_QUITWINDOWS becomes PCSTRING_QUIT
+       - 0xccf285 57 00
    post: | # goldberg needs the interface versions of the original steam_api.dll for old SDKs
      LC_ALL=C grep -a -o -E '(Steam|STEAM)[A-Za-z_]*[0-9]{3}' steam_api_original.dll | LC_ALL=C sort -u > steam_interfaces.txt
      rm steam_api_original.dll
