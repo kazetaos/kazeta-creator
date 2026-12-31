@@ -6070,6 +6070,22 @@
        include: linux/x86_64/libsteam_api.so
        destination: Steredenn_Data/Plugins/
 
+ - name: "Strange Horticulture"
+   id: strange-horticulture
+   xxh3sum: 0f25130a3c61002b
+   provider: epic
+   platform: windows
+   exec: '"Strange Horticulture.exe"'
+   runtime: windows
+   sources:
+     - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/1574580/0db37c5f2cfd4adc6691799a0d66a5a87f6080ef.ico"
+       xxh3sum: 1bd931ef102690e0
+       include: 1
+       destination: org.kazeta.icon.png
+     - uri: "epic://StrangeHorticulture8ijtv"
+       exclude:
+         - UnityCrashHandler64.exe
+
  - name: "Sunblaze"
    id: sunblaze
    xxh3sum: 071c9954fb332b81
