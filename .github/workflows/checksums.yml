@@ -1,0 +1,49 @@
+# Adds the recipes' new checksums to checksums.txt, which tells older packages from damaged ones.
+# Runs on every push to main, and only commits if there are new ones.
+name: Checksums
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one at a time; a run finds what the ones before it missed
+concurrency: checksums
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # they're taken from the whole history
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      # (a push by this token starts no other workflow)
+      - name: Add the new checksums
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            # starts over from the latest commit if something else was pushed in the meantime
+            git fetch origin main
+            git reset --hard origin/main
+            packaging/update-checksums.py
+            git add checksums.txt
+            if git diff --cached --quiet; then
+              exit 0
+            fi
+            git commit -m "Update checksums.txt"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+          echo "::error::Couldn't push checksums.txt"
+          exit 1

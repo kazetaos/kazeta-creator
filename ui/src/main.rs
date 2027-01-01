@@ -7,6 +7,7 @@ mod build;
 mod builds;
 mod burn;
 mod catalog;
+mod checksums;
 mod cli;
 mod collection;
 mod command;

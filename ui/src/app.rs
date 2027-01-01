@@ -14,6 +14,7 @@ use crate::build::tools;
 use crate::builds::{Builds, Unverified};
 use crate::burn;
 use crate::catalog::{self, Filter, Game, Libraries, Library, STORES, Show, has_library, platform_title, store_title};
+use crate::checksums::{Checksums, Mark};
 use crate::collection::{Collection, Entry, FLASHED, Medium, Outcome, Standing, date};
 use crate::command::{Task, lock};
 use crate::contents::{self, Kind};
@@ -329,6 +330,7 @@ pub struct App {
     places: Places,
     stores: Stores,
     recipes: Arc<Vec<Recipe>>,
+    checksums: Arc<Checksums>,
     dirs: SourceDirs,
     local: Vec<Local>,
     /// What was written to drives, or why that can't be read
@@ -395,13 +397,14 @@ impl App {
         let own_files = local::state(&local::dir());
         let loaded = recipes::load(&creator, &local::dir())?;
         let recipes = Arc::new(loaded.recipes);
+        let checksums = Arc::new(Checksums::load(&creator));
         let dirs = SourceDirs::load(&config_dir(), &data_dir())?;
         let places = Places::new(creator);
         let stores = Stores::new();
         let (tx, rx) = mpsc::channel();
         let (job_tx, job_ctx) = (tx.clone(), ctx.clone());
         let context = Context {
-            places: places.clone(), recipes: recipes.clone(), dirs: dirs.clone(), stores: stores.clone(), builder: builder()?, legacy: false,
+            places: places.clone(), recipes: recipes.clone(), checksums: checksums.clone(), dirs: dirs.clone(), stores: stores.clone(), builder: builder()?, legacy: false,
         };
         let queue = Queue::new(context, move || {
             let _ = job_tx.send(Message::JobChanged);
@@ -411,6 +414,7 @@ impl App {
         let mut app = App {
             local: Vec::new(),
             collection: Ok(Collection::default()),
+            checksums,
             on_media: Vec::new(),
             shown_media: Vec::new(),
             selected_cart: None,
@@ -613,7 +617,7 @@ impl App {
     fn set_collection(&mut self, collection: Result<Collection, String>) {
         self.collection = collection;
         self.on_media = self.recipes.iter().map(|r| {
-            self.collection.as_ref().ok()?.of(r).iter().map(|(_, e)| e.standing(&self.recipes)).max()
+            self.collection.as_ref().ok()?.of(r).iter().map(|(_, e)| e.standing(&self.recipes, &self.checksums)).max()
         }).collect();
     }
 
@@ -980,7 +984,7 @@ impl App {
                         below += &format!("  ·  {}", medium_text(medium));
                     }
                     let icon = self.recipes.iter().filter(|r| entry.is_of(r)).find_map(Recipe::icon_url);
-                    let row = draw_row(ui, selected, &entry.name, icon.as_deref(), (&below, false), cart_status(entry, &self.recipes), &mut self.icons);
+                    let row = draw_row(ui, selected, &entry.name, icon.as_deref(), (&below, false), cart_status(entry, &self.recipes, &self.checksums), &mut self.icons);
                     if row.clicked() {
                         clicked = Some((uuid.clone(), path.clone()));
                     }
@@ -1160,7 +1164,7 @@ impl App {
                 ui.add_space(4.0);
                 card().show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    cart_lines(ui, medium, path, entry, &self.recipes);
+                    cart_lines(ui, medium, path, entry, &self.recipes, &self.checksums);
                     ui.add_space(4.0);
                     let kind = if medium.is_disc { "disc" } else { "cart" };
                     if self.forget.as_ref() != Some(uuid) {
@@ -1374,7 +1378,7 @@ impl App {
                     ui.horizontal_wrapped(|ui| {
                         ui.label(format!("{what} {}{}", medium.name, entry.written.map_or(String::new(), |t| format!(", {}", date(t)))))
                             .on_hover_text(&entry.hash);
-                        standing(ui, entry, &recipes);
+                        standing(ui, entry, &recipes, &self.checksums);
                     });
                 }
             }
@@ -2748,24 +2752,24 @@ fn origin(recipe: &str) -> String {
 }
 
 /// How a cart on a drive compares with its recipe's
-fn standing(ui: &mut egui::Ui, entry: &Entry, recipes: &[Recipe]) {
-    let (text, color) = cart_status(entry, recipes);
+fn standing(ui: &mut egui::Ui, entry: &Entry, recipes: &[Recipe], checksums: &Checksums) {
+    let (text, color) = cart_status(entry, recipes, checksums);
     let label = ui.colored_label(color, text);
     if is_damaged(entry) {
         return;
     }
-    match entry.standing(recipes) {
+    match entry.standing(recipes, checksums) {
         Standing::Current | Standing::Unknown => {}
         Standing::Unverified => { label.on_hover_text("It isn't the package the recipe was tested with, or the recipe has no checksum yet"); }
-        Standing::Outdated => { label.on_hover_text("The recipe has changed since and builds a different package now"); }
+        Standing::Outdated => { label.on_hover_text("An older version: the recipe has changed since and builds a different package now"); }
     }
 }
 
-fn cart_status(entry: &Entry, recipes: &[Recipe]) -> (&'static str, Color32) {
+fn cart_status(entry: &Entry, recipes: &[Recipe], checksums: &Checksums) -> (&'static str, Color32) {
     if is_damaged(entry) {
         return ("✖ Damaged", BAD);
     }
-    match entry.standing(recipes) {
+    match entry.standing(recipes, checksums) {
         Standing::Current => ("✔ Up to date", GOOD),
         Standing::Unknown => ("No recipe known", Color32::from_gray(0xb0)),
         Standing::Unverified => ("⚠ Not verified", WARN),
@@ -2842,10 +2846,10 @@ fn files_text<'a>(files: impl IntoIterator<Item = &'a SourceFile>) -> String {
 }
 
 /// What's known of a cart on a drive
-fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, recipes: &[Recipe]) {
+fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, recipes: &[Recipe], checksums: &Checksums) {
     ui.horizontal_wrapped(|ui| {
         ui.label(RichText::new(build_title(entry)).strong().family(bold()).size(SUBTITLE));
-        standing(ui, entry, recipes);
+        standing(ui, entry, recipes, checksums);
     });
     let mut line = |name: &str, value: &str| line(ui, name, value);
     line(if medium.is_disc { "Disc" } else { "Drive" }, &medium_text(medium));
@@ -2856,7 +2860,7 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
         let on_drive = medium.files.iter().find(|(p, _)| p.rsplit('/').next() == Some(runtime)).map(|(_, e)| e);
         let state = match on_drive {
             Some(e) if is_damaged(e) => ", damaged",
-            Some(e) if e.standing(recipes) == Standing::Outdated => ", outdated",
+            Some(e) if e.standing(recipes, checksums) == Standing::Outdated => ", outdated",
             _ => "",
         };
         line("Runtime", &format!("{runtime}, on the {}{state}", if medium.is_disc { "disc" } else { "drive" }));
@@ -2874,8 +2878,14 @@ fn cart_lines(ui: &mut egui::Ui, medium: &Medium, path: &str, entry: &Entry, rec
         };
         line("Checked", &format!("{}, {outcome}", date(check.time)));
     }
+    if let Some((found, _)) = checksums.find(&entry.hash, recipes) {
+        line("Version", &match &found.mark {
+            Mark::Withdrawn(reason) => format!("{}, which has a known problem: {reason}", found.since),
+            _ => found.since.clone(),
+        });
+    }
     line("Checksum", &entry.hash);
-    if entry.standing(recipes) == Standing::Outdated {
+    if entry.standing(recipes, checksums) == Standing::Outdated {
         for r in recipes.iter().filter(|r| entry.is_of(r)) {
             line("Expected", r.hash.as_deref().unwrap_or("no checksum"));
         }

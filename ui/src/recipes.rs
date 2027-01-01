@@ -10,6 +10,7 @@ use serde::Deserialize;
 use serde::de::{Deserializer, Error, MapAccess, SeqAccess, Visitor};
 
 use crate::build::is_safe_id;
+use crate::checksums::{self, Checksums};
 use crate::host::{VERSION, packaged_recipes};
 use crate::local;
 use crate::places::cache_dir;
@@ -294,7 +295,7 @@ impl Recipe {
 }
 
 /// The latest recipes
-const URL: &str = "https://raw.githubusercontent.com/kazetaos/kazeta-creator/main/contentdb.yaml";
+const URL: &str = "https://raw.githubusercontent.com/kazetaos/kazeta-creator/main";
 
 /// The package's recipes, if that's what is used: not in a copy of the repository, or with a file in the
 /// directory where a package's carts are made
@@ -314,7 +315,29 @@ pub fn update(creator: &Path) -> Result<(), String> {
     if packaged(creator).is_none() {
         return Ok(());
     }
-    update_from(URL, &downloaded()).map_err(|e| format!("Couldn't get the latest recipes, using those from before: {e}"))
+    update_from(&format!("{URL}/contentdb.yaml"), &downloaded()).map_err(|e| format!("Couldn't get the latest recipes, using those from before: {e}"))?;
+    update_checksums(&format!("{URL}/{}", checksums::FILE), &downloaded_checksums())
+        .map_err(|e| format!("Couldn't get the latest list of older checksums, using the one from before: {e}"))
+}
+
+fn downloaded_checksums() -> PathBuf {
+    downloaded().with_extension(checksums::FILE)
+}
+
+/// Where the checksums are that go with the recipes, the best file first
+pub fn checksum_files(creator: &Path) -> Vec<PathBuf> {
+    match packaged(creator) {
+        Some(packaged) => vec![downloaded_checksums(), packaged.with_file_name(checksums::FILE)],
+        None => vec![creator.join(checksums::FILE)],
+    }
+}
+
+fn update_checksums(url: &str, file: &Path) -> Result<(), String> {
+    let text = crate::store::get_text(url, Duration::from_secs(10))?;
+    if Checksums::parse(&text).is_empty() {
+        return Err("there are none".into());
+    }
+    replace(file, &text)
 }
 
 fn update_from(url: &str, file: &Path) -> Result<(), String> {
@@ -323,6 +346,10 @@ fn update_from(url: &str, file: &Path) -> Result<(), String> {
     if parse(&text).map_err(|e| format!("they may need a newer Kazeta Creator ({e})"))?.is_empty() {
         return Err("there are none".into());
     }
+    replace(file, &text)
+}
+
+fn replace(file: &Path, text: &str) -> Result<(), String> {
     let dir = file.parent().unwrap_or(Path::new("."));
     let part = file.with_extension(format!("part{}", std::process::id()));
     let result = fs::create_dir_all(dir).and_then(|_| fs::write(&part, text)).and_then(|_| fs::rename(&part, file));
@@ -657,6 +684,7 @@ mod tests {
             assert!(update_from(&serve(bad), &file).is_err(), "{bad}");
         }
         assert_eq!(fs::read_to_string(&file).unwrap(), "- {name: A, id: a}\n");
+        assert!(update_checksums(&serve("HTTP/1.1 200 OK\r\nContent-Length: 13\r\nConnection: close\r\n\r\n<html></html>"), &file).is_err());
         assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
         fs::remove_dir_all(dir).unwrap();
     }

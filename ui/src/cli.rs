@@ -10,6 +10,7 @@ use serde_json::json;
 use crate::build::{self, system};
 use crate::builds::Builds;
 use crate::catalog::{STORES, has_library, norm, store_title};
+use crate::checksums::Checksums;
 use crate::collection::{Collection, FLASHED, Outcome, Standing, date};
 use crate::command::{Task, find_creator_dir};
 use crate::contents::{self, Kind};
@@ -174,6 +175,7 @@ fn context(output: Option<PathBuf>, legacy: bool) -> Result<Context, String> {
     let creator = creator_dir()?;
     Ok(Context {
         recipes: Arc::new(latest_recipes(&creator)?),
+        checksums: Arc::new(Checksums::load(&creator)),
         dirs: SourceDirs::load(&config_dir(), &data_dir())?,
         stores: Stores::new(),
         places: Places { output, ..Places::new(creator) },
@@ -359,6 +361,7 @@ fn media(args: &[String]) -> Result<bool, String> {
     let args = parse(args, &["--json"], &[])?;
     let creator = creator_dir()?;
     let recipes = latest_recipes(&creator)?;
+    let checksums = Checksums::load(&creator);
     let collection = Collection::load(&Places::new(creator).collection)?;
     end_with_the_pipe();
     if !args.flags.is_empty() {
@@ -372,7 +375,7 @@ fn media(args: &[String]) -> Result<bool, String> {
             parts.extend([&e.recipe, &e.hash].into_iter().filter(|t| !t.is_empty()).cloned());
             parts.extend(e.runtime.clone());
             parts.extend(e.written.map(|t| format!("written {}", date(t))));
-            parts.push(match e.standing(&recipes) {
+            parts.push(match e.standing(&recipes, &checksums) {
                 Standing::Current => "up to date",
                 Standing::Unknown => "no recipe known",
                 Standing::Unverified => "not verified",

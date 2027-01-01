@@ -5,19 +5,12 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use crate::builds::{Builds, hash_in_name};
+use crate::checksums::{Checksums, Mark};
 use crate::command::{Task, lock};
 use crate::jobs::State;
 use crate::media::{self, size_text};
 use crate::places::Places;
 use crate::recipes::Recipe;
-
-/// Released runtimes that differ from what their recipe makes now: (id, hash). The released windows-3.0
-/// was made before runtimes were reproducible
-const RELEASED: [(&str, &str); 1] = [("windows-3.0", "0019c1c9a7a7cb10")];
-
-pub fn is_released(hash: &str) -> bool {
-    RELEASED.iter().any(|(_, h)| *h == hash)
-}
 
 /// A cart or runtime that was checked
 #[derive(Clone, Debug)]
@@ -35,6 +28,8 @@ pub struct Checked {
 pub enum Verdict {
     /// Known to be as it was made, with how that's known
     Intact(String),
+    /// As it was made too, but its recipe makes a newer one
+    Older(String),
     /// Nothing tells whether it's as it was made
     Unknown(String),
     Damaged(String),
@@ -45,6 +40,7 @@ pub struct Checker<'a> {
     pub task: &'a Task,
     pub places: &'a Places,
     pub recipes: &'a [Recipe],
+    pub checksums: &'a Checksums,
     pub builds: Builds,
 }
 
@@ -115,7 +111,7 @@ impl Checker<'_> {
 
     fn report(&self, verdict: &Verdict) {
         self.task.say(&match verdict {
-            Verdict::Intact(m) => format!("  OK: {m}"),
+            Verdict::Intact(m) | Verdict::Older(m) => format!("  OK: {m}"),
             Verdict::Unknown(m) => format!("  Unknown: {m}"),
             Verdict::Damaged(m) => format!("  DAMAGED: {m}"),
         });
@@ -139,8 +135,20 @@ impl Checker<'_> {
         if let Some(r) = self.recipes.iter().find(|r| r.hash.as_deref() == Some(hash)) {
             return Ok(Verdict::Intact(format!("{}, verified", r.full_id())));
         }
-        if let Some((id, _)) = RELEASED.iter().find(|(_, h)| *h == hash) {
-            return Ok(Verdict::Intact(format!("{id}, the released version")));
+        if let Some((found, recipe)) = self.checksums.find(hash, self.recipes) {
+            let id = &found.recipe;
+            if found.mark == Mark::Released {
+                return Ok(Verdict::Intact(format!("{id}, the released version")));
+            }
+            let mut text = format!("{id}, verified, the version from {}", found.since);
+            if let Mark::Withdrawn(reason) = &found.mark {
+                text += &format!(", which has a known problem: {reason}");
+            }
+            return Ok(match recipe {
+                Some(r) if r.hash.is_some() => Verdict::Older(format!("{text}. Its recipe builds a newer one")),
+                Some(_) => Verdict::Intact(format!("{text}. Its recipe has changed since, and has no checksum yet")),
+                None => Verdict::Intact(format!("{text}. There's no recipe for it anymore")),
+            });
         }
         if let Some(recipe) = self.builds.recipe_of(hash) {
             return Ok(Verdict::Intact(format!("{recipe}, as built here, but not the recipe's verified one")));
@@ -188,7 +196,9 @@ pub fn summary(results: &[Checked]) -> Result<State, String> {
         return Err(format!("{} of {count} damaged: {}", damaged.len(), damaged.join(", ")));
     }
     Ok(if unknown.is_empty() {
-        State::Done(format!("{count} checked, no damage found"))
+        let older = list(|v| matches!(v, Verdict::Older(_)));
+        let update = if older.is_empty() { String::new() } else { format!(". Newer versions can be built of {}: {}", older.len(), older.join(", ")) };
+        State::Done(format!("{count} checked, no damage found{update}"))
     } else {
         State::Unverified(format!("Can't tell whether {} of {count} is damaged, see the log: {}", unknown.len(), unknown.join(", ")))
     })
@@ -218,6 +228,7 @@ mod tests {
         dir: PathBuf,
         places: Places,
         task: Task,
+        checksums: Checksums,
     }
 
     impl Setup {
@@ -227,11 +238,11 @@ mod tests {
                 fs::create_dir_all(dir.join(d)).unwrap();
             }
             let places = Places { creator: dir.join("creator"), content: dir.join("content"), runtimes: dir.join("runtimes"), builds: dir.join("b.json"), collection: dir.join("m.json"), output: None };
-            Setup { dir, places, task: Task::default() }
+            Setup { dir, places, task: Task::default(), checksums: Checksums::default() }
         }
 
         fn checker<'a>(&'a self, recipes: &'a [Recipe]) -> Checker<'a> {
-            Checker { task: &self.task, places: &self.places, recipes, builds: Builds::load(&self.places.builds) }
+            Checker { task: &self.task, places: &self.places, recipes, checksums: &self.checksums, builds: Builds::load(&self.places.builds) }
         }
     }
 
@@ -281,12 +292,37 @@ mod tests {
 
     #[test]
     fn accepts_the_released_runtime() {
-        let s = Setup::new("verify-released");
+        let mut s = Setup::new("verify-released");
+        s.checksums = Checksums::parse("0019c1c9a7a7cb10 windows-3.0 2026-11-09 released");
         let recipes = crate::recipes::parse("- {name: W, id: windows-3.0, kind: runtime, xxh3sum: cfa7e28a8df005e2}").unwrap();
         let judge = |hash| s.checker(&recipes).judge(Some("windows-3.0.kzr"), 1, hash).unwrap();
         assert!(matches!(judge("cfa7e28a8df005e2"), Verdict::Intact(_)));
         assert!(matches!(judge("0019c1c9a7a7cb10"), Verdict::Intact(m) if m.contains("released")));
         assert!(matches!(judge("0019c1c9a7a7cb11"), Verdict::Unknown(_)));
+    }
+
+    #[test]
+    fn knows_older_versions() {
+        let mut s = Setup::new("verify-older");
+        let (old, gone, bad) = (image(3, 1), image(3, 2), image(3, 3));
+        s.checksums = Checksums::parse(&format!("{} a:gog:linux 2026-06-10\n{} g:gog:linux 2026-06-11\n{} a:gog:linux 2026-06-12 withdrawn no sound\n",
+            hash(&old), hash(&gone), hash(&bad)));
+        let recipes = crate::recipes::parse("- {name: A, id: a, provider: gog, platform: linux, xxh3sum: aaaaa00000000000}").unwrap();
+        let drive = s.dir.join("drive");
+        // (also under names that don't have their hash)
+        for (name, data) in [("bad.kzp", &bad), ("gone.kzp", &gone), ("old.kzp", &old)] {
+            fs::write(drive.join(name), data).unwrap();
+        }
+        let results = s.checker(&recipes).files(&drive).unwrap();
+        assert!(matches!(&results[0].verdict, Verdict::Older(m) if m.contains("no sound")), "{results:?}");
+        assert!(matches!(&results[1].verdict, Verdict::Intact(m) if m.contains("no recipe")), "{results:?}");
+        assert!(matches!(&results[2].verdict, Verdict::Older(m) if m.contains("2026-06-10")), "{results:?}");
+        assert!(matches!(summary(&results), Ok(State::Done(m)) if m.ends_with("of 2: bad.kzp, old.kzp")));
+
+        let path = s.dir.join("device");
+        fs::write(&path, &old).unwrap();
+        let flashed = s.checker(&recipes).flashed(&mut File::open(&path).unwrap(), old.len() as u64).unwrap();
+        assert!(matches!(flashed.verdict, Verdict::Older(_)));
     }
 
     #[test]

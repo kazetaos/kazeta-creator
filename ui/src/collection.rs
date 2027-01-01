@@ -15,10 +15,11 @@ use serde::{Deserialize, Serialize};
 use crate::build::image_uuid;
 use crate::builds::Builds;
 use crate::catalog::norm;
+use crate::checksums::Checksums;
 use crate::command::lock;
 use crate::media::Volume;
 use crate::recipes::Recipe;
-use crate::verify::{self, Checked, Verdict};
+use crate::verify::{Checked, Verdict};
 
 /// The path of a flashed cart, which isn't a file
 pub const FLASHED: &str = "";
@@ -121,13 +122,13 @@ impl Entry {
         self.recipe == recipe.full_id() || self.recipe == recipe.id
     }
 
-    pub fn standing(&self, recipes: &[Recipe]) -> Standing {
+    pub fn standing(&self, recipes: &[Recipe], checksums: &Checksums) -> Standing {
         let of: Vec<&Recipe> = recipes.iter().filter(|r| self.is_of(r)).collect();
         if of.is_empty() {
             Standing::Unknown
-        } else if of.iter().any(|r| r.is_own() || r.hash.as_ref() == Some(&self.hash)) || verify::is_released(&self.hash) {
+        } else if of.iter().any(|r| r.is_own() || r.hash.as_ref() == Some(&self.hash)) || checksums.is_released(&self.hash) {
             Standing::Current
-        } else if !self.verified || of.iter().all(|r| r.hash.is_none()) {
+        } else if !(self.verified || checksums.find(&self.hash, recipes).is_some()) || of.iter().all(|r| r.hash.is_none()) {
             Standing::Unverified
         } else {
             Standing::Outdated
@@ -189,18 +190,18 @@ impl Collection {
     }
 
     /// Records a disc that was burned
-    pub fn add_disc(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>) {
+    pub fn add_disc(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>, checksums: &Checksums) {
         self.medium(uuid, name, size).is_disc = true;
-        self.add(uuid, name, size, files);
+        self.add(uuid, name, size, files, checksums);
     }
 
-    pub fn add(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>) {
+    pub fn add(&mut self, uuid: &str, name: &str, size: u64, files: Vec<Written>, checksums: &Checksums) {
         let is_disc = self.media.get(uuid).is_some_and(|m| m.is_disc);
         for w in files {
             let entry = Entry {
                 name: w.recipe.map_or(w.name, |r| r.name.clone()),
                 recipe: w.recipe.map(Recipe::full_id).unwrap_or_default(),
-                verified: w.recipe.is_some_and(|r| r.hash.as_ref() == Some(&w.hash)) || verify::is_released(&w.hash),
+                verified: w.recipe.is_some_and(|r| r.hash.as_ref() == Some(&w.hash)) || checksums.find(&w.hash, &[]).is_some(),
                 hash: w.hash, runtime: w.runtime, written: Some(now()), checked: None,
             };
             self.log(if is_disc { "burned" } else if w.path == FLASHED { "flashed" } else { "copied" }, uuid, name, &entry);
@@ -216,19 +217,21 @@ impl Collection {
     }
 
     /// Records what a check of the whole drive found, also what wasn't written here
-    pub fn check(&mut self, uuid: &str, name: &str, size: u64, found: &[Checked], recipes: &[Recipe], builds: &Builds,
+    pub fn check(&mut self, uuid: &str, name: &str, size: u64, found: &[Checked], recipes: &[Recipe], checksums: &Checksums, builds: &Builds,
                  runtime: impl Fn(&Recipe) -> Option<String>) {
         let mut files = BTreeMap::new();
         for c in found {
             let known = self.media.get(uuid).and_then(|m| m.files.get(&c.path)).cloned();
             let outcome = match c.verdict {
-                Verdict::Intact(_) => Outcome::Intact,
+                Verdict::Intact(_) | Verdict::Older(_) => Outcome::Intact,
                 Verdict::Unknown(_) => Outcome::Unknown,
                 Verdict::Damaged(_) => Outcome::Damaged,
             };
             // what a file that isn't as it was made holds tells nothing: what's known of it stays
             let known = known.filter(|k| outcome != Outcome::Intact || (c.hash.as_ref() == Some(&k.hash) && !k.recipe.is_empty()));
-            let Some(mut entry) = known.or_else(|| if outcome == Outcome::Damaged { None } else { identify(c, recipes, builds) }) else { continue };
+            // and what was only guessed from its id makes way for what its checksum tells
+            let known = known.filter(|k| k.written.is_some() || checksums.find(&k.hash, recipes).is_none());
+            let Some(mut entry) = known.or_else(|| if outcome == Outcome::Damaged { None } else { identify(c, recipes, checksums, builds) }) else { continue };
             let recipe = recipes.iter().find(|r| entry.is_of(r));
             entry.runtime = recipe.and_then(&runtime);
             entry.checked = Some(Check { time: now(), outcome });
@@ -264,7 +267,7 @@ impl Collection {
 }
 
 /// What a file is that was found on a drive
-fn identify(c: &Checked, recipes: &[Recipe], builds: &Builds) -> Option<Entry> {
+fn identify(c: &Checked, recipes: &[Recipe], checksums: &Checksums, builds: &Builds) -> Option<Entry> {
     let hash = c.hash.clone()?;
     let entry = |name: &str, recipe: String, verified| Entry {
         name: name.into(), recipe, verified, hash: hash.clone(), runtime: None, written: None, checked: None,
@@ -272,14 +275,18 @@ fn identify(c: &Checked, recipes: &[Recipe], builds: &Builds) -> Option<Entry> {
     if let Some(r) = recipes.iter().find(|r| r.hash.as_ref() == Some(&hash)) {
         return Some(entry(&r.name, r.full_id(), true));
     }
+    if let Some((found, recipe)) = checksums.find(&hash, recipes) {
+        let name = recipe.map_or(found.recipe.split(':').next().unwrap_or_default(), |r| &r.name);
+        return Some(entry(name, found.recipe.clone(), true));
+    }
     if let Some(r) = builds.recipe_of(&hash).and_then(|id| recipes.iter().find(|r| r.full_id() == id)) {
         return Some(entry(&r.name, r.full_id(), false));
     }
     let same_id: Vec<&Recipe> = recipes.iter().filter(|r| c.uuid.as_ref().is_some_and(|u| *u == image_uuid(&r.id))).collect();
     Some(match same_id[..] {
-        // most likely the recipe's tested cart from before the recipe changed
-        [r] => entry(&r.name, r.full_id(), true),
-        [r, ..] => entry(&r.name, r.id.clone(), true),
+        // without the older checksums, it's most likely the recipe's tested cart from before the recipe changed
+        [r] => entry(&r.name, r.full_id(), checksums.is_empty()),
+        [r, ..] => entry(&r.name, r.id.clone(), checksums.is_empty()),
         [] => entry(if c.path == FLASHED { "Unknown cart" } else { c.path.rsplit('/').next().unwrap_or(&c.path) }, String::new(), false),
     })
 }
@@ -330,6 +337,10 @@ mod tests {
 ")).unwrap()
     }
 
+    fn none() -> Checksums {
+        Checksums::default()
+    }
+
     fn written<'a>(path: &str, recipe: &'a Recipe, hash: &str) -> Written<'a> {
         Written { path: path.into(), recipe: Some(recipe), name: String::new(), hash: hash.into(), runtime: None }
     }
@@ -342,9 +353,9 @@ mod tests {
     fn tells_outdated_carts() {
         let old = recipes("aaaaa00000000000");
         let mut c = Collection::default();
-        c.add("1", "Card", 1, vec![written(FLASHED, &old[0], "aaaaa00000000000")]);
-        c.add("2", "Card", 1, vec![written(FLASHED, &old[3], "ddddd00000000000")]);
-        let standing = |r: &[Recipe], uuid: &str| c.media[uuid].files[FLASHED].standing(r);
+        c.add("1", "Card", 1, vec![written(FLASHED, &old[0], "aaaaa00000000000")], &none());
+        c.add("2", "Card", 1, vec![written(FLASHED, &old[3], "ddddd00000000000")], &none());
+        let standing = |r: &[Recipe], uuid: &str| c.media[uuid].files[FLASHED].standing(r, &none());
         assert_eq!((standing(&old, "1"), standing(&old, "2")), (Standing::Current, Standing::Unverified));
         assert_eq!(standing(&recipes("aaaaa11111111111"), "1"), Standing::Outdated);
         assert_eq!(standing(&[], "1"), Standing::Unknown);
@@ -357,7 +368,7 @@ mod tests {
         // another game over the same card
         c.erase(["1", "other"].into_iter());
         assert!(!c.media.contains_key("1"));
-        c.add_disc("3", "DVD-R", 1, vec![written("a.kzp", &old[0], "aaaaa00000000000")]);
+        c.add_disc("3", "DVD-R", 1, vec![written("a.kzp", &old[0], "aaaaa00000000000")], &none());
         assert!(c.media["3"].is_disc && !c.media["2"].is_disc);
         assert_eq!(c.history.iter().map(|e| e.action.as_str()).collect::<Vec<_>>(), ["flashed", "flashed", "erased", "burned"]);
     }
@@ -366,9 +377,9 @@ mod tests {
     fn groups_by_drive() {
         let r = recipes("aaaaa00000000000");
         let mut c = Collection::default();
-        c.add("1", "One", 1, vec![written("n.kzp", &r[3], "x"), written("b.kzp", &r[1], "x"), written("w.kzr", &r[0], "x")]);
-        c.add("2", "Two", 1, vec![written(FLASHED, &r[0], "x")]);
-        c.add("3", "Three", 1, vec![written("w.kzr", &r[3], "x")]);
+        c.add("1", "One", 1, vec![written("n.kzp", &r[3], "x"), written("b.kzp", &r[1], "x"), written("w.kzr", &r[0], "x")], &none());
+        c.add("2", "Two", 1, vec![written(FLASHED, &r[0], "x")], &none());
+        c.add("3", "Three", 1, vec![written("w.kzr", &r[3], "x")], &none());
         // written at the same time: by name
         c.media.values_mut().flat_map(|m| m.files.values_mut()).for_each(|e| e.written = Some(1));
         let list = |c: &Collection, shown: fn(&Medium, &Entry) -> bool| {
@@ -394,7 +405,7 @@ mod tests {
         let ok = || Verdict::Intact(String::new());
         let mut c = Collection::default();
         let check = |c: &mut Collection, found: &[Checked]| {
-            c.check("1", "Card", 1, found, &r, &Builds::default(), |r| r.runtime.as_ref().map(|n| format!("{n}-3.0.kzr")));
+            c.check("1", "Card", 1, found, &r, &none(), &Builds::default(), |r| r.runtime.as_ref().map(|n| format!("{n}-3.0.kzr")));
         };
         check(&mut c, &[
             found("a.kzp", "a", "aaaaa00000000000", ok()), found("b.kzp", "b", "ccccc00000000000", ok()),
@@ -402,7 +413,7 @@ mod tests {
             found("bad.kzp", "a", "0000000000000000", Verdict::Damaged(String::new())),
         ]);
         let files = &c.media["1"].files;
-        assert_eq!(files.iter().map(|(p, e)| (p.as_str(), e.recipe.as_str(), e.standing(&r))).collect::<Vec<_>>(), [
+        assert_eq!(files.iter().map(|(p, e)| (p.as_str(), e.recipe.as_str(), e.standing(&r, &none()))).collect::<Vec<_>>(), [
             ("a.kzp", "a:gog:windows", Standing::Current), ("b.kzp", "b:itch:linux", Standing::Current),
             ("old.kzp", "b", Standing::Outdated), ("x.kzp", "", Standing::Unknown),
         ]);
@@ -419,12 +430,38 @@ mod tests {
     }
 
     #[test]
+    fn knows_older_checksums() {
+        let r = recipes("aaaaa00000000000");
+        let all = Checksums::parse("a0000000000000aa a:gog:windows 2026-06-10\nc0000000000000cc b:itch:linux 2026-06-11\n\
+            d0000000000000dd gone:gog:linux 2026-06-12\ne0000000000000ee a:gog:windows 2026-06-13 released\n");
+        let found = [("a.kzp", "a", "a0000000000000aa"), ("b.kzp", "b", "c0000000000000cc"), ("gone.kzp", "gone", "d0000000000000dd"),
+            ("other.kzp", "b", "fffff00000000000"), ("rel.kzp", "a", "e0000000000000ee")].map(|(p, id, h)| found(p, id, h, Verdict::Intact(String::new())));
+        let mut c = Collection::default();
+        // recorded before the older checksums were known: the store was a guess
+        c.check("1", "Card", 1, &found, &r, &none(), &Builds::default(), |_| None);
+        assert_eq!(c.media["1"].files["b.kzp"].recipe, "b");
+        c.check("1", "Card", 1, &found, &r, &all, &Builds::default(), |_| None);
+        // what isn't in the list is no older version
+        c.media.get_mut("1").unwrap().files.remove("other.kzp");
+        c.check("1", "Card", 1, &found, &r, &all, &Builds::default(), |_| None);
+        assert_eq!(c.media["1"].files.iter().map(|(p, e)| (p.as_str(), e.recipe.as_str(), e.standing(&r, &all))).collect::<Vec<_>>(), [
+            ("a.kzp", "a:gog:windows", Standing::Outdated), ("b.kzp", "b:itch:linux", Standing::Outdated),
+            ("gone.kzp", "gone:gog:linux", Standing::Unknown), ("other.kzp", "b", Standing::Unverified),
+            ("rel.kzp", "a:gog:windows", Standing::Current),
+        ]);
+
+        // an older package that was copied here
+        c.add("2", "Card", 1, vec![written("a.kzp", &r[0], "a0000000000000aa")], &all);
+        assert!(c.media["2"].files["a.kzp"].verified);
+    }
+
+    #[test]
     fn never_replaces_a_damaged_record() {
         let dir = std::env::temp_dir().join(format!("kazeta-creator-ui-{}-collection", std::process::id()));
         let store = dir.join("state/media.json");
         assert_eq!(Collection::load(&store), Ok(Collection::default()));
         let r = recipes("aaaaa00000000000");
-        let saved = Collection::update(&store, |c| c.add("1", "Card", 1, vec![written("a.kzp", &r[0], "x")])).unwrap();
+        let saved = Collection::update(&store, |c| c.add("1", "Card", 1, vec![written("a.kzp", &r[0], "x")], &none())).unwrap();
         assert_eq!(Collection::load(&store), Ok(saved));
         fs::write(&store, "{").unwrap();
         assert!(Collection::update(&store, |_| {}).is_err());

@@ -14,6 +14,7 @@ use crate::builds;
 use crate::burn;
 use crate::catalog::{has_library, store_title};
 use crate::discs;
+use crate::checksums::Checksums;
 use crate::collection::{Collection, FLASHED, Written, volume_name};
 use crate::command::{Task, lock};
 use crate::media::{self, Burner, Drive, Volume};
@@ -123,6 +124,7 @@ pub struct Queue {
 pub struct Context {
     pub places: Places,
     pub recipes: Arc<Vec<Recipe>>,
+    pub checksums: Arc<Checksums>,
     pub dirs: SourceDirs,
     pub stores: Stores,
     /// The command that makes a recipe, given its id and a file for the outcome: this program itself
@@ -283,7 +285,7 @@ impl Context {
                 if let Some(uuid) = fs::File::open(cart).ok().and_then(|mut f| media::image_uuid(&mut f)) {
                     self.record(task, |c| c.add(&uuid, &drive.name, drive.size, vec![
                         Written { path: FLASHED.into(), recipe: Some(recipe), name: String::new(), hash, runtime: None },
-                    ]));
+                    ], &self.checksums));
                 }
                 format!("Flashed to {}. You can remove it now", drive.name)
             }
@@ -378,7 +380,7 @@ impl Context {
 
     fn verify(&self, task: &Task, drive: &Drive, volume: &str, eject: bool) -> Result<State, String> {
         let volume = volume_now(drive, volume)?;
-        let checker = Checker { task, places: &self.places, recipes: &self.recipes, builds: builds::Builds::load(&self.places.builds) };
+        let checker = Checker { task, places: &self.places, recipes: &self.recipes, checksums: &self.checksums, builds: builds::Builds::load(&self.places.builds) };
         let mut root = None;
         let results = if volume.is_cart() {
             let mut device = media::open_for_read(drive, &volume)?;
@@ -391,7 +393,7 @@ impl Context {
         if let Ok(found) = &results && !volume.uuid.is_empty() {
             self.record(task, |c| {
                 c.check(&volume.uuid, &volume_name(&volume, &drive.name), if volume.is_cart() { drive.size } else { volume.size }, found,
-                    &self.recipes, &checker.builds, |r| runtime_on(root.as_deref()?, r));
+                    &self.recipes, &self.checksums, &checker.builds, |r| runtime_on(root.as_deref()?, r));
             });
         }
         if eject && let Err(e) = media::eject(drive) {
@@ -449,7 +451,7 @@ impl Context {
             }
         }).collect();
         self.record(task, |c| {
-            c.add(&volume.uuid, &volume_name(volume, &drive.name), volume.size, written);
+            c.add(&volume.uuid, &volume_name(volume, &drive.name), volume.size, written, &self.checksums);
             // files may have been deleted from the drive since the last time
             if let Some(m) = c.media.get_mut(&volume.uuid) {
                 m.files.retain(|path, _| root.join(path).is_file());
@@ -488,7 +490,7 @@ impl Context {
             let recipe = f.recipe.as_ref().or_else(|| self.recipes.iter().find(|r| r.is_runtime && Some(r.id.as_str()) == name.strip_suffix(".kzr")));
             Written { path: name.clone(), recipe, runtime: runtime.clone().filter(|_| f.recipe.is_some()), name, hash }
         }).collect();
-        self.record(task, |c| c.add_disc(&id.uuid, disc.kind.name, disc.kind.size, written));
+        self.record(task, |c| c.add_disc(&id.uuid, disc.kind.name, disc.kind.size, written, &self.checksums));
         if checked {
             task.say("Burned and checked");
             Ok(State::Done(format!("Burned to a {}", disc.kind.name)))
@@ -557,7 +559,7 @@ mod tests {
         let dirs = SourceDirs { sources: dir.join("sources"), files: vec![files.clone()], steam: files.clone(), heroic: files, installers: None };
         let stores = Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") };
         let mut q = Queue::new(Context {
-            places: places(dir), recipes: recipes.clone(), dirs, stores, legacy: false,
+            places: places(dir), recipes: recipes.clone(), checksums: Arc::default(), dirs, stores, legacy: false,
             builder: vec!["python3".into(), dir.join("builder").into()],
         }, || {});
         q.add("x".into(), Action::Make(recipes[make].clone()));
@@ -646,7 +648,7 @@ made(id + '_' + hash[:5] + '.kzp', hash, True)
         let dir = creator("ask", made, &[]);
         let recipes = crate::recipes::parse("- {name: Key, id: key, provider: disc, platform: windows, ask: {CD_KEY: {question: 'Your key?', length: 6}}}").unwrap();
         let ctx = Context {
-            places: places(&dir), recipes: Arc::new(recipes.clone()), legacy: false,
+            places: places(&dir), recipes: Arc::new(recipes.clone()), checksums: Arc::default(), legacy: false,
             dirs: SourceDirs { sources: dir.clone(), files: vec![dir.clone()], steam: dir.clone(), heroic: dir.clone(), installers: None },
             stores: Stores { config: dir.join("config"), cache: dir.join("cache"), steamcmd: dir.join("steamcmd") },
             builder: vec!["python3".into(), dir.join("builder").into()],
