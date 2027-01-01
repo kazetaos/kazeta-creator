@@ -9337,11 +9337,17 @@
 
  - name: "LEGO Star Wars: The Complete Saga"
    id: lego-star-wars-complete-saga
-   xxh3sum: 5ba77149295dc76a
+   xxh3sum: 5dc6d8500dcfbbe6
    provider: gog
    platform: windows
    exec: LEGOStarWarsSaga.exe
    runtime: windows
+   patches:
+     LEGOStarWarsSaga.exe:
+       # "Quit" instead of "Quit to Windows" in the menus, in every language: the two menus that read entry 1 of the
+       # loaded texts read entry 0
+       - 0x9526d a4ad9702 a0ad9702
+       - 0x112821 a4ad9702 a0ad9702
    sources:
      - uri: "https://shared.fastly.steamstatic.com/community_assets/images/apps/32440/f808f62c96a6f95e825789e4edd76481ab9dab54.ico"
        xxh3sum: 17d476b7f10ca4d6
