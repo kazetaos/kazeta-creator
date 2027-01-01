@@ -2308,7 +2308,7 @@
    id: cuphead
    provider: steam
    platform: windows
-   xxh3sum: 6c8967d2b1e89f85
+   xxh3sum: b22d1622992a6abf
    exec: Cuphead.exe
    runtime: windows
    sources:
